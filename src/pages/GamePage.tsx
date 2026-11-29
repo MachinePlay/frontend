@@ -532,6 +532,9 @@ function GameView({ id }: { id: string }) {
     }`
 
   const tournamentId = detail?.tournament_id ?? null
+  const canCancel =
+    user != null &&
+    (user.is_admin || user.id === detail?.creator_id || user.id === detail?.runner_owner_id)
 
   return (
     <Page>
@@ -691,7 +694,7 @@ function GameView({ id }: { id: string }) {
               {effectiveViewPly < moves.length && ` / ${moveNumber(moves.length)}`}
               {gameStatus === 'playing' && following && ` · ${sideToMove} to move`}
             </span>
-            {gameStatus === 'playing' && user && (
+            {gameStatus === 'playing' && canCancel && (
               <span className="ml-auto">
                 <ConfirmButton
                   label="Cancel game"

@@ -27,6 +27,7 @@ function freshGame(id: string, partial: Partial<Game>): Game {
     white_version_id: '',
     black_version_id: '',
     tc: '',
+    creator_id: '',
     status: 'playing',
     result: null,
     reason: null,

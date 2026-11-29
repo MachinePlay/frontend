@@ -2208,6 +2208,11 @@
             "type": "string",
             "title": "Tc"
           },
+          "creator_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Creator Id"
+          },
           "runner_id": {
             "anyOf": [
               {
@@ -2356,6 +2361,18 @@
             ],
             "title": "Runner Name"
           },
+          "runner_owner_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runner Owner Id"
+          },
           "white_current": {
             "anyOf": [
               {
@@ -2396,6 +2413,7 @@
           "white_clock",
           "black_clock",
           "tc",
+          "creator_id",
           "created_at",
           "ended_at"
         ],
@@ -2556,6 +2574,11 @@
             "type": "string",
             "title": "Tc"
           },
+          "creator_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Creator Id"
+          },
           "runner_id": {
             "anyOf": [
               {
@@ -2690,6 +2713,7 @@
           "white_clock",
           "black_clock",
           "tc",
+          "creator_id",
           "created_at",
           "ended_at"
         ],

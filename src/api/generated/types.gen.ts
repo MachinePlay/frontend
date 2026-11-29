@@ -463,6 +463,10 @@ export type GameDetailOut = {
      */
     tc: string;
     /**
+     * Creator Id
+     */
+    creator_id: string;
+    /**
      * Runner Id
      */
     runner_id?: string | null;
@@ -513,6 +517,10 @@ export type GameDetailOut = {
      * Runner Name
      */
     runner_name?: string | null;
+    /**
+     * Runner Owner Id
+     */
+    runner_owner_id?: string | null;
     white_current?: Rating | null;
     black_current?: Rating | null;
 };
@@ -613,6 +621,10 @@ export type GameOut = {
      * Tc
      */
     tc: string;
+    /**
+     * Creator Id
+     */
+    creator_id: string;
     /**
      * Runner Id
      */
