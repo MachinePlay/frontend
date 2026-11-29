@@ -69,6 +69,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
     throw new ApiError(message, r.status)
   }
+  if (r.status === 204) return undefined as T
   return (await r.json()) as T
 }
 
@@ -98,7 +99,7 @@ export const githubLoginUrl = (): string => `${API_URL}/auth/github/login`
 export const fetchMe = (): Promise<User | null> =>
   request<User>('/me', { credentials: 'include' }).catch(nullOn401)
 
-export const logout = (): Promise<unknown> =>
+export const logout = (): Promise<void> =>
   request('/auth/logout', post())
 
 /** Mirrors `DELETED_LOGIN` in the backend's `app/accounts.py`. */
@@ -108,7 +109,7 @@ export const DELETED_LOGIN = '[deleted]'
 export const isDeletedLogin = (login: string): boolean =>
   login === DELETED_LOGIN
 
-export const deleteAccount = (): Promise<unknown> =>
+export const deleteAccount = (): Promise<void> =>
   request('/me', { method: 'DELETE', credentials: 'include' })
 
 export const fetchEngines = (): Promise<Engine[]> => request('/engine')
@@ -132,7 +133,7 @@ export const updateEngine = (
     body: JSON.stringify(patch),
   })
 
-export const deleteEngine = (login: string, name: string): Promise<unknown> =>
+export const deleteEngine = (login: string, name: string): Promise<void> =>
   request(`/user/${encodeURIComponent(login)}/${encodeURIComponent(name)}`, {
     method: 'DELETE',
     credentials: 'include',
@@ -158,7 +159,7 @@ export const deleteEngineVersion = (
   login: string,
   name: string,
   versionId: string,
-): Promise<unknown> =>
+): Promise<void> =>
   request(versionPath(login, name, versionId), {
     method: 'DELETE',
     credentials: 'include',
@@ -211,7 +212,7 @@ export const startGame = async (req: {
   return r.id
 }
 
-export const cancelGame = (id: string): Promise<unknown> =>
+export const cancelGame = (id: string): Promise<void> =>
   request(`/game/${id}/cancel`, post())
 
 // Static for the life of a deploy, so callers cache it hard.
@@ -239,7 +240,7 @@ export const createTournament = (
   req: TournamentCreateRequest,
 ): Promise<TournamentDetail> => request('/tournament', post(req))
 
-export const cancelTournament = (id: string): Promise<unknown> =>
+export const cancelTournament = (id: string): Promise<void> =>
   request(`/tournament/${id}/cancel`, post())
 
 export const createCliToken = async (): Promise<string> =>
@@ -248,7 +249,7 @@ export const createCliToken = async (): Promise<string> =>
 export const fetchTokens = (): Promise<ApiToken[]> =>
   request('/me/tokens', { credentials: 'include' })
 
-export const revokeToken = (id: string): Promise<unknown> =>
+export const revokeToken = (id: string): Promise<void> =>
   request(`/me/tokens/${id}`, { method: 'DELETE', credentials: 'include' })
 
 export const fetchPendingSignup = (): Promise<PendingSignup | null> =>

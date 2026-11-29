@@ -1812,13 +1812,9 @@ export type LogoutData = {
 
 export type LogoutResponses = {
     /**
-     * Response Logout
-     *
      * Successful Response
      */
-    200: {
-        [key: string]: boolean;
-    };
+    204: void;
 };
 
 export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
@@ -1832,13 +1828,9 @@ export type DeleteAccountData = {
 
 export type DeleteAccountResponses = {
     /**
-     * Response Delete Account
-     *
      * Successful Response
      */
-    200: {
-        [key: string]: boolean;
-    };
+    204: void;
 };
 
 export type DeleteAccountResponse = DeleteAccountResponses[keyof DeleteAccountResponses];
@@ -1916,13 +1908,9 @@ export type RevokeTokenError = RevokeTokenErrors[keyof RevokeTokenErrors];
 
 export type RevokeTokenResponses = {
     /**
-     * Response Revoke Token
-     *
      * Successful Response
      */
-    200: {
-        [key: string]: boolean;
-    };
+    204: void;
 };
 
 export type RevokeTokenResponse = RevokeTokenResponses[keyof RevokeTokenResponses];
@@ -2013,13 +2001,9 @@ export type DeleteEngineError = DeleteEngineErrors[keyof DeleteEngineErrors];
 
 export type DeleteEngineResponses = {
     /**
-     * Response Delete Engine
-     *
      * Successful Response
      */
-    200: {
-        [key: string]: boolean;
-    };
+    204: void;
 };
 
 export type DeleteEngineResponse = DeleteEngineResponses[keyof DeleteEngineResponses];
@@ -2123,13 +2107,9 @@ export type DeleteEngineVersionError = DeleteEngineVersionErrors[keyof DeleteEng
 
 export type DeleteEngineVersionResponses = {
     /**
-     * Response Delete Engine Version
-     *
      * Successful Response
      */
-    200: {
-        [key: string]: boolean;
-    };
+    204: void;
 };
 
 export type DeleteEngineVersionResponse = DeleteEngineVersionResponses[keyof DeleteEngineVersionResponses];
@@ -2282,13 +2262,9 @@ export type CancelGameError = CancelGameErrors[keyof CancelGameErrors];
 
 export type CancelGameResponses = {
     /**
-     * Response Cancel Game
-     *
      * Successful Response
      */
-    200: {
-        [key: string]: boolean;
-    };
+    204: void;
 };
 
 export type CancelGameResponse = CancelGameResponses[keyof CancelGameResponses];
@@ -2554,13 +2530,9 @@ export type CancelTournamentError = CancelTournamentErrors[keyof CancelTournamen
 
 export type CancelTournamentResponses = {
     /**
-     * Response Cancel Tournament
-     *
      * Successful Response
      */
-    200: {
-        [key: string]: boolean;
-    };
+    204: void;
 };
 
 export type CancelTournamentResponse = CancelTournamentResponses[keyof CancelTournamentResponses];
