@@ -22,8 +22,8 @@ function freshGame(id: string, partial: Partial<Game>): Game {
     black_name: '',
     // Live events don't carry versions or tc; '' renders as "no version tag"
     // and hides the tc.
-    white_version: '',
-    black_version: '',
+    white_version_name: '',
+    black_version_name: '',
     white_version_id: '',
     black_version_id: '',
     tc: '',

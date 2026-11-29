@@ -2131,13 +2131,13 @@
             "type": "string",
             "title": "Black Name"
           },
-          "white_version": {
+          "white_version_name": {
             "type": "string",
-            "title": "White Version"
+            "title": "White Version Name"
           },
-          "black_version": {
+          "black_version_name": {
             "type": "string",
-            "title": "Black Version"
+            "title": "Black Version Name"
           },
           "white_version_id": {
             "type": "string",
@@ -2384,8 +2384,8 @@
           "black_id",
           "white_name",
           "black_name",
-          "white_version",
-          "black_version",
+          "white_version_name",
+          "black_version_name",
           "white_version_id",
           "black_version_id",
           "status",
@@ -2479,13 +2479,13 @@
             "type": "string",
             "title": "Black Name"
           },
-          "white_version": {
+          "white_version_name": {
             "type": "string",
-            "title": "White Version"
+            "title": "White Version Name"
           },
-          "black_version": {
+          "black_version_name": {
             "type": "string",
-            "title": "Black Version"
+            "title": "Black Version Name"
           },
           "white_version_id": {
             "type": "string",
@@ -2678,8 +2678,8 @@
           "black_id",
           "white_name",
           "black_name",
-          "white_version",
-          "black_version",
+          "white_version_name",
+          "black_version_name",
           "white_version_id",
           "black_version_id",
           "status",
@@ -3454,9 +3454,9 @@
             "format": "uuid",
             "title": "Version Id"
           },
-          "version": {
+          "version_name": {
             "type": "string",
-            "title": "Version"
+            "title": "Version Name"
           },
           "played": {
             "type": "integer",
@@ -3505,7 +3505,7 @@
           "engine_id",
           "engine_name",
           "version_id",
-          "version",
+          "version_name",
           "played",
           "wins",
           "draws",
@@ -3902,13 +3902,13 @@
             "type": "string",
             "title": "Black Name"
           },
-          "white_version": {
+          "white_version_name": {
             "type": "string",
-            "title": "White Version"
+            "title": "White Version Name"
           },
-          "black_version": {
+          "black_version_name": {
             "type": "string",
-            "title": "Black Version"
+            "title": "Black Version Name"
           },
           "white_version_id": {
             "type": "string",
@@ -3968,8 +3968,8 @@
           "id",
           "white_name",
           "black_name",
-          "white_version",
-          "black_version",
+          "white_version_name",
+          "black_version_name",
           "white_version_id",
           "black_version_id",
           "status",
@@ -4104,9 +4104,9 @@
             "format": "uuid",
             "title": "Version Id"
           },
-          "version": {
+          "version_name": {
             "type": "string",
-            "title": "Version"
+            "title": "Version Name"
           }
         },
         "type": "object",
@@ -4114,7 +4114,7 @@
           "engine_id",
           "engine_name",
           "version_id",
-          "version"
+          "version_name"
         ],
         "title": "TournamentParticipantOut"
       },

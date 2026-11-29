@@ -93,7 +93,7 @@ function StandingsTable({
           <span className="text-faint">{i + 1}</span>
           <span className="min-w-0 truncate">
             {s.engine_name}{' '}
-            <span className="num text-xs text-faint">{s.version}</span>
+            <span className="num text-xs text-faint">{s.version_name}</span>
             {headVersionId === s.version_id && (
               <span className="ml-2 text-xs text-muted">head</span>
             )}

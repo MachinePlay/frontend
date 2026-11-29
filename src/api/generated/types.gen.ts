@@ -414,13 +414,13 @@ export type GameDetailOut = {
      */
     black_name: string;
     /**
-     * White Version
+     * White Version Name
      */
-    white_version: string;
+    white_version_name: string;
     /**
-     * Black Version
+     * Black Version Name
      */
-    black_version: string;
+    black_version_name: string;
     /**
      * White Version Id
      */
@@ -565,13 +565,13 @@ export type GameOut = {
      */
     black_name: string;
     /**
-     * White Version
+     * White Version Name
      */
-    white_version: string;
+    white_version_name: string;
     /**
-     * Black Version
+     * Black Version Name
      */
-    black_version: string;
+    black_version_name: string;
     /**
      * White Version Id
      */
@@ -1115,9 +1115,9 @@ export type StandingRow = {
      */
     version_id: string;
     /**
-     * Version
+     * Version Name
      */
-    version: string;
+    version_name: string;
     /**
      * Played
      */
@@ -1383,13 +1383,13 @@ export type TournamentGameRow = {
      */
     black_name: string;
     /**
-     * White Version
+     * White Version Name
      */
-    white_version: string;
+    white_version_name: string;
     /**
-     * Black Version
+     * Black Version Name
      */
-    black_version: string;
+    black_version_name: string;
     /**
      * White Version Id
      */
@@ -1505,9 +1505,9 @@ export type TournamentParticipantOut = {
      */
     version_id: string;
     /**
-     * Version
+     * Version Name
      */
-    version: string;
+    version_name: string;
 };
 
 /**
