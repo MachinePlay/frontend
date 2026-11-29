@@ -424,11 +424,11 @@ export type GameDetailOut = {
     /**
      * White Version Id
      */
-    white_version_id?: string | null;
+    white_version_id: string;
     /**
      * Black Version Id
      */
-    black_version_id?: string | null;
+    black_version_id: string;
     status: GameStatus;
     /**
      * Result
@@ -461,7 +461,7 @@ export type GameDetailOut = {
     /**
      * Tc
      */
-    tc?: string | null;
+    tc: string;
     /**
      * Runner Id
      */
@@ -575,11 +575,11 @@ export type GameOut = {
     /**
      * White Version Id
      */
-    white_version_id?: string | null;
+    white_version_id: string;
     /**
      * Black Version Id
      */
-    black_version_id?: string | null;
+    black_version_id: string;
     status: GameStatus;
     /**
      * Result
@@ -612,7 +612,7 @@ export type GameOut = {
     /**
      * Tc
      */
-    tc?: string | null;
+    tc: string;
     /**
      * Runner Id
      */
@@ -1172,7 +1172,7 @@ export type StartGameRequest = {
     /**
      * Tc
      */
-    tc?: string | null;
+    tc?: string;
     /**
      * Book
      */
@@ -1263,7 +1263,7 @@ export type TournamentCreateRequest = {
     /**
      * Tc
      */
-    tc?: string | null;
+    tc?: string;
     /**
      * Book
      */
@@ -1393,11 +1393,11 @@ export type TournamentGameRow = {
     /**
      * White Version Id
      */
-    white_version_id?: string | null;
+    white_version_id: string;
     /**
      * Black Version Id
      */
-    black_version_id?: string | null;
+    black_version_id: string;
     status: GameStatus;
     /**
      * Result

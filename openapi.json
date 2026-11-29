@@ -2140,27 +2140,13 @@
             "title": "Black Version"
           },
           "white_version_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "format": "uuid",
             "title": "White Version Id"
           },
           "black_version_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "format": "uuid",
             "title": "Black Version Id"
           },
           "status": {
@@ -2219,14 +2205,7 @@
             "title": "Black Clock"
           },
           "tc": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Tc"
           },
           "runner_id": {
@@ -2407,6 +2386,8 @@
           "black_name",
           "white_version",
           "black_version",
+          "white_version_id",
+          "black_version_id",
           "status",
           "result",
           "moves",
@@ -2414,6 +2395,7 @@
           "pgn",
           "white_clock",
           "black_clock",
+          "tc",
           "created_at",
           "ended_at"
         ],
@@ -2506,27 +2488,13 @@
             "title": "Black Version"
           },
           "white_version_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "format": "uuid",
             "title": "White Version Id"
           },
           "black_version_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "format": "uuid",
             "title": "Black Version Id"
           },
           "status": {
@@ -2585,14 +2553,7 @@
             "title": "Black Clock"
           },
           "tc": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Tc"
           },
           "runner_id": {
@@ -2719,6 +2680,8 @@
           "black_name",
           "white_version",
           "black_version",
+          "white_version_id",
+          "black_version_id",
           "status",
           "result",
           "moves",
@@ -2726,6 +2689,7 @@
           "pgn",
           "white_clock",
           "black_clock",
+          "tc",
           "created_at",
           "ended_at"
         ],
@@ -3593,14 +3557,7 @@
             "title": "Black Version Id"
           },
           "tc": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Tc"
           },
           "book": {
@@ -3729,14 +3686,7 @@
             "title": "Runner Id"
           },
           "tc": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Tc"
           },
           "book": {
@@ -3961,27 +3911,13 @@
             "title": "Black Version"
           },
           "white_version_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "format": "uuid",
             "title": "White Version Id"
           },
           "black_version_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "format": "uuid",
             "title": "Black Version Id"
           },
           "status": {
@@ -4034,6 +3970,8 @@
           "black_name",
           "white_version",
           "black_version",
+          "white_version_id",
+          "black_version_id",
           "status",
           "result",
           "created_at",

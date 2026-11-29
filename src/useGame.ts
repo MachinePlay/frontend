@@ -77,7 +77,7 @@ export function useGame(id: string | undefined) {
         setBlackName(g.black_name)
         setWhiteVersion(g.white_version)
         setBlackVersion(g.black_version)
-        setTc(g.tc ?? null)
+        setTc(g.tc)
         setWhiteRating(g.white_rating ?? null)
         setBlackRating(g.black_rating ?? null)
         setRunnerId(g.runner_id ?? null)

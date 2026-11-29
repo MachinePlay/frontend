@@ -20,9 +20,13 @@ function freshGame(id: string, partial: Partial<Game>): Game {
     black_id: '',
     white_name: '',
     black_name: '',
-    // Live events don't carry versions; '' renders as "no version tag".
+    // Live events don't carry versions or tc; '' renders as "no version tag"
+    // and hides the tc.
     white_version: '',
     black_version: '',
+    white_version_id: '',
+    black_version_id: '',
+    tc: '',
     status: 'playing',
     result: null,
     reason: null,

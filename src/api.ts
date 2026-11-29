@@ -206,7 +206,7 @@ export const startGame = async (req: {
       runner_id: req.runnerId,
       white_version_id: req.whiteVersionId ?? null,
       black_version_id: req.blackVersionId ?? null,
-      tc: req.tc ?? null,
+      tc: req.tc,
     }),
   )
   return r.id
