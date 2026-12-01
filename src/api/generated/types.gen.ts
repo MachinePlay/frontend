@@ -2092,6 +2092,10 @@ export type DeleteEngineVersionData = {
     body?: never;
     path: {
         /**
+         * Version Id
+         */
+        version_id: string;
+        /**
          * Login
          */
         login: string;
@@ -2099,10 +2103,6 @@ export type DeleteEngineVersionData = {
          * Engine Name
          */
         engine_name: string;
-        /**
-         * Version Id
-         */
-        version_id: string;
     };
     query?: never;
     url: '/user/{login}/{engine_name}/version/{version_id}';
@@ -2130,6 +2130,10 @@ export type UpdateEngineVersionData = {
     body: EngineVersionUpdateRequest;
     path: {
         /**
+         * Version Id
+         */
+        version_id: string;
+        /**
          * Login
          */
         login: string;
@@ -2137,10 +2141,6 @@ export type UpdateEngineVersionData = {
          * Engine Name
          */
         engine_name: string;
-        /**
-         * Version Id
-         */
-        version_id: string;
     };
     query?: never;
     url: '/user/{login}/{engine_name}/version/{version_id}';

@@ -565,6 +565,16 @@
         "operationId": "update_engine_version",
         "parameters": [
           {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Version Id"
+            }
+          },
+          {
             "name": "login",
             "in": "path",
             "required": true,
@@ -580,16 +590,6 @@
             "schema": {
               "type": "string",
               "title": "Engine Name"
-            }
-          },
-          {
-            "name": "version_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Version Id"
             }
           }
         ],
@@ -635,6 +635,16 @@
         "operationId": "delete_engine_version",
         "parameters": [
           {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Version Id"
+            }
+          },
+          {
             "name": "login",
             "in": "path",
             "required": true,
@@ -650,16 +660,6 @@
             "schema": {
               "type": "string",
               "title": "Engine Name"
-            }
-          },
-          {
-            "name": "version_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Version Id"
             }
           }
         ],
