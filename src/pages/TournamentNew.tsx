@@ -31,7 +31,7 @@ import {
   Switch,
 } from '../ui'
 
-// Mirrors MAX_GAMES_PER_TOURNAMENT in backend/app/tournaments/service.py.
+// Mirrors MAX_GAMES_PER_TOURNAMENT in backend/app/tournaments/schemas.py.
 const MAX_GAMES = 2000
 
 // Mirrors books.NO_BOOK in backend/app/books/service.py.
