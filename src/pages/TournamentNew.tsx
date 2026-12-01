@@ -31,10 +31,10 @@ import {
   Switch,
 } from '../ui'
 
-// Mirrors MAX_GAMES_PER_TOURNAMENT in backend/app/tournaments.py.
+// Mirrors MAX_GAMES_PER_TOURNAMENT in backend/app/tournaments/service.py.
 const MAX_GAMES = 2000
 
-// Mirrors books.NO_BOOK in backend/app/books.py.
+// Mirrors books.NO_BOOK in backend/app/books/service.py.
 const NO_BOOK = 'none'
 
 // `key` keeps a row's identity (and the gauntlet head) across removals;

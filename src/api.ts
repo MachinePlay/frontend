@@ -102,7 +102,7 @@ export const fetchMe = (): Promise<User | null> =>
 export const logout = (): Promise<void> =>
   request('/auth/logout', post())
 
-/** Mirrors `DELETED_LOGIN` in the backend's `app/accounts.py`. */
+/** Mirrors `DELETED_LOGIN` in the backend's `app/users/deletion.py`. */
 export const DELETED_LOGIN = '[deleted]'
 
 /** Render such a handle as text, not a link to a 404 or its next owner. */

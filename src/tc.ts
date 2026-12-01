@@ -19,7 +19,7 @@ export function formatTc(tc: string): string {
   return inc && Number(inc) !== 0 ? `${head}+${inc}` : head
 }
 
-// Mirrors `category` in backend/app/ratings.py.
+// Mirrors `category` in backend/app/ratings/service.py.
 export function ratingCategory(tc: string): RatingCategory {
   const [base, inc] = tc.split('+')
   const estimate = Number(base) + 40 * Number(inc ?? 0)
@@ -28,7 +28,7 @@ export function ratingCategory(tc: string): RatingCategory {
   return 'rapid'
 }
 
-// Mirrors `estimate_game_seconds` in backend/app/tournaments.py, for the form
+// Mirrors `estimate_game_seconds` in backend/app/tournaments/standings.py, for the form
 // that runs before the tournament exists.
 const ETA_MOVES_PER_SIDE = 40
 const ETA_STARTUP_SECONDS = 10
