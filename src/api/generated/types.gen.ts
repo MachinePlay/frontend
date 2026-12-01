@@ -337,6 +337,33 @@ export type EngineVersionUpdateRequest = {
 };
 
 /**
+ * ErrorBody
+ */
+export type ErrorBody = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Details
+     */
+    details?: {
+        [key: string]: unknown;
+    };
+};
+
+/**
+ * ErrorOut
+ */
+export type ErrorOut = {
+    error: ErrorBody;
+};
+
+/**
  * FenEvent
  */
 export type FenEvent = {
@@ -692,16 +719,6 @@ export type GameStartEvent = {
  * GameStatus
  */
 export type GameStatus = 'pending' | 'playing' | 'ended' | 'aborted';
-
-/**
- * HTTPValidationError
- */
-export type HttpValidationError = {
-    /**
-     * Detail
-     */
-    detail?: Array<ValidationError>;
-};
 
 /**
  * HandleCheckOut
@@ -1670,40 +1687,21 @@ export type UserProfileOut = {
     tournament_count: number;
 };
 
-/**
- * ValidationError
- */
-export type ValidationError = {
-    /**
-     * Location
-     */
-    loc: Array<string | number>;
-    /**
-     * Message
-     */
-    msg: string;
-    /**
-     * Error Type
-     */
-    type: string;
-    /**
-     * Input
-     */
-    input?: unknown;
-    /**
-     * Context
-     */
-    ctx?: {
-        [key: string]: unknown;
-    };
-};
-
 export type GithubLoginData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/auth/github/login';
 };
+
+export type GithubLoginErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type GithubLoginError = GithubLoginErrors[keyof GithubLoginErrors];
 
 export type GithubLoginResponses = {
     /**
@@ -1730,9 +1728,9 @@ export type GithubCallbackData = {
 
 export type GithubCallbackErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type GithubCallbackError = GithubCallbackErrors[keyof GithubCallbackErrors];
@@ -1750,6 +1748,15 @@ export type PendingSignupData = {
     query?: never;
     url: '/auth/pending';
 };
+
+export type PendingSignupErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type PendingSignupError = PendingSignupErrors[keyof PendingSignupErrors];
 
 export type PendingSignupResponses = {
     /**
@@ -1774,9 +1781,9 @@ export type CheckHandleData = {
 
 export type CheckHandleErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type CheckHandleError = CheckHandleErrors[keyof CheckHandleErrors];
@@ -1799,9 +1806,9 @@ export type RegisterData = {
 
 export type RegisterErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type RegisterError = RegisterErrors[keyof RegisterErrors];
@@ -1822,6 +1829,15 @@ export type LogoutData = {
     url: '/auth/logout';
 };
 
+export type LogoutErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type LogoutError = LogoutErrors[keyof LogoutErrors];
+
 export type LogoutResponses = {
     /**
      * Successful Response
@@ -1831,44 +1847,21 @@ export type LogoutResponses = {
 
 export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
 
-export type DeleteAccountData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/me';
-};
-
-export type DeleteAccountResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type DeleteAccountResponse = DeleteAccountResponses[keyof DeleteAccountResponses];
-
-export type MeData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/me';
-};
-
-export type MeResponses = {
-    /**
-     * Successful Response
-     */
-    200: UserOut;
-};
-
-export type MeResponse = MeResponses[keyof MeResponses];
-
 export type ListTokensData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/me/tokens';
 };
+
+export type ListTokensErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type ListTokensError = ListTokensErrors[keyof ListTokensErrors];
 
 export type ListTokensResponses = {
     /**
@@ -1887,6 +1880,15 @@ export type CreateTokenData = {
     query?: never;
     url: '/me/tokens';
 };
+
+export type CreateTokenErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type CreateTokenError = CreateTokenErrors[keyof CreateTokenErrors];
 
 export type CreateTokenResponses = {
     /**
@@ -1911,9 +1913,9 @@ export type RevokeTokenData = {
 
 export type RevokeTokenErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type RevokeTokenError = RevokeTokenErrors[keyof RevokeTokenErrors];
@@ -1927,12 +1929,101 @@ export type RevokeTokenResponses = {
 
 export type RevokeTokenResponse = RevokeTokenResponses[keyof RevokeTokenResponses];
 
+export type DeleteAccountData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/me';
+};
+
+export type DeleteAccountErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type DeleteAccountError = DeleteAccountErrors[keyof DeleteAccountErrors];
+
+export type DeleteAccountResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteAccountResponse = DeleteAccountResponses[keyof DeleteAccountResponses];
+
+export type MeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/me';
+};
+
+export type MeErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type MeError = MeErrors[keyof MeErrors];
+
+export type MeResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserOut;
+};
+
+export type MeResponse = MeResponses[keyof MeResponses];
+
+export type UserProfileData = {
+    body?: never;
+    path: {
+        /**
+         * Login
+         */
+        login: string;
+    };
+    query?: never;
+    url: '/user/{login}';
+};
+
+export type UserProfileErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type UserProfileError = UserProfileErrors[keyof UserProfileErrors];
+
+export type UserProfileResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserProfileOut;
+};
+
+export type UserProfileResponse = UserProfileResponses[keyof UserProfileResponses];
+
 export type RegistryTokenData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/registry/token';
 };
+
+export type RegistryTokenErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type RegistryTokenError = RegistryTokenErrors[keyof RegistryTokenErrors];
 
 export type RegistryTokenResponses = {
     /**
@@ -1949,6 +2040,15 @@ export type ListEnginesData = {
     query?: never;
     url: '/engine';
 };
+
+export type ListEnginesErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type ListEnginesError = ListEnginesErrors[keyof ListEnginesErrors];
 
 export type ListEnginesResponses = {
     /**
@@ -1970,9 +2070,9 @@ export type RegisterEngineData = {
 
 export type RegisterEngineErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type RegisterEngineError = RegisterEngineErrors[keyof RegisterEngineErrors];
@@ -2004,9 +2104,9 @@ export type DeleteEngineData = {
 
 export type DeleteEngineErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type DeleteEngineError = DeleteEngineErrors[keyof DeleteEngineErrors];
@@ -2038,9 +2138,9 @@ export type GetEngineByNameData = {
 
 export type GetEngineByNameErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type GetEngineByNameError = GetEngineByNameErrors[keyof GetEngineByNameErrors];
@@ -2072,9 +2172,9 @@ export type UpdateEngineData = {
 
 export type UpdateEngineErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type UpdateEngineError = UpdateEngineErrors[keyof UpdateEngineErrors];
@@ -2110,9 +2210,9 @@ export type DeleteEngineVersionData = {
 
 export type DeleteEngineVersionErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type DeleteEngineVersionError = DeleteEngineVersionErrors[keyof DeleteEngineVersionErrors];
@@ -2148,9 +2248,9 @@ export type UpdateEngineVersionData = {
 
 export type UpdateEngineVersionErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type UpdateEngineVersionError = UpdateEngineVersionErrors[keyof UpdateEngineVersionErrors];
@@ -2163,36 +2263,6 @@ export type UpdateEngineVersionResponses = {
 };
 
 export type UpdateEngineVersionResponse = UpdateEngineVersionResponses[keyof UpdateEngineVersionResponses];
-
-export type UserProfileData = {
-    body?: never;
-    path: {
-        /**
-         * Login
-         */
-        login: string;
-    };
-    query?: never;
-    url: '/user/{login}';
-};
-
-export type UserProfileErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type UserProfileError = UserProfileErrors[keyof UserProfileErrors];
-
-export type UserProfileResponses = {
-    /**
-     * Successful Response
-     */
-    200: UserProfileOut;
-};
-
-export type UserProfileResponse = UserProfileResponses[keyof UserProfileResponses];
 
 export type ListGamesData = {
     body?: never;
@@ -2208,9 +2278,9 @@ export type ListGamesData = {
 
 export type ListGamesErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type ListGamesError = ListGamesErrors[keyof ListGamesErrors];
@@ -2235,9 +2305,9 @@ export type StartGameData = {
 
 export type StartGameErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type StartGameError = StartGameErrors[keyof StartGameErrors];
@@ -2265,9 +2335,9 @@ export type CancelGameData = {
 
 export type CancelGameErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type CancelGameError = CancelGameErrors[keyof CancelGameErrors];
@@ -2295,9 +2365,9 @@ export type GetGameData = {
 
 export type GetGameErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type GetGameError = GetGameErrors[keyof GetGameErrors];
@@ -2317,6 +2387,15 @@ export type ListRunnersData = {
     query?: never;
     url: '/runners';
 };
+
+export type ListRunnersErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type ListRunnersError = ListRunnersErrors[keyof ListRunnersErrors];
 
 export type ListRunnersResponses = {
     /**
@@ -2343,9 +2422,9 @@ export type GetRunnerData = {
 
 export type GetRunnerErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type GetRunnerError = GetRunnerErrors[keyof GetRunnerErrors];
@@ -2373,9 +2452,9 @@ export type UpdateRunnerData = {
 
 export type UpdateRunnerErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type UpdateRunnerError = UpdateRunnerErrors[keyof UpdateRunnerErrors];
@@ -2403,9 +2482,9 @@ export type ListTournamentsData = {
 
 export type ListTournamentsErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type ListTournamentsError = ListTournamentsErrors[keyof ListTournamentsErrors];
@@ -2430,9 +2509,9 @@ export type CreateTournamentData = {
 
 export type CreateTournamentErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type CreateTournamentError = CreateTournamentErrors[keyof CreateTournamentErrors];
@@ -2460,9 +2539,9 @@ export type GetTournamentData = {
 
 export type GetTournamentErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type GetTournamentError = GetTournamentErrors[keyof GetTournamentErrors];
@@ -2503,9 +2582,9 @@ export type GetTournamentGamesData = {
 
 export type GetTournamentGamesErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type GetTournamentGamesError = GetTournamentGamesErrors[keyof GetTournamentGamesErrors];
@@ -2533,9 +2612,9 @@ export type CancelTournamentData = {
 
 export type CancelTournamentErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type CancelTournamentError = CancelTournamentErrors[keyof CancelTournamentErrors];
@@ -2556,6 +2635,15 @@ export type ListBooksData = {
     url: '/book';
 };
 
+export type ListBooksErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type ListBooksError = ListBooksErrors[keyof ListBooksErrors];
+
 export type ListBooksResponses = {
     /**
      * Response List Books
@@ -2573,6 +2661,15 @@ export type RebuildRatingsData = {
     query?: never;
     url: '/admin/ratings/rebuild';
 };
+
+export type RebuildRatingsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type RebuildRatingsError = RebuildRatingsErrors[keyof RebuildRatingsErrors];
 
 export type RebuildRatingsResponses = {
     /**
@@ -2597,9 +2694,9 @@ export type SseStreamData = {
 
 export type SseStreamErrors = {
     /**
-     * Validation Error
+     * Error
      */
-    422: HttpValidationError;
+    default: ErrorOut;
 };
 
 export type SseStreamError = SseStreamErrors[keyof SseStreamErrors];
@@ -2634,6 +2731,15 @@ export type SseLiveStreamData = {
     url: '/stream/live';
 };
 
+export type SseLiveStreamErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type SseLiveStreamError = SseLiveStreamErrors[keyof SseLiveStreamErrors];
+
 export type SseLiveStreamResponses = {
     /**
      * Successful Response
@@ -2649,6 +2755,15 @@ export type SseRunnerStreamData = {
     query?: never;
     url: '/stream/runners';
 };
+
+export type SseRunnerStreamErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type SseRunnerStreamError = SseRunnerStreamErrors[keyof SseRunnerStreamErrors];
 
 export type SseRunnerStreamResponses = {
     /**
