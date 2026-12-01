@@ -1,4 +1,32 @@
-# frontend
+# MachinePlay Frontend
+
+The site at [machineplay.org](https://machineplay.org): a static Vite, React
+and Tailwind app.
+
+## Local development
+
+Needs Node 24 and [pnpm](https://pnpm.io/), plus the
+[backend](https://github.com/MachinePlay/backend) running on `localhost:8000`
+(`VITE_API_URL` in `.env.development`).
+
+```sh
+git clone https://github.com/MachinePlay/frontend.git
+cd frontend
+pnpm install
+pnpm dev
+```
+
+Open <http://localhost:5173>. The backend's CORS allows no other local origin
+by default, so if Vite picks another port because that one is taken, API calls
+fail.
+
+- `pnpm lint` runs eslint; `pnpm build` typechecks and builds into `dist/`.
+- `pre-commit install` runs eslint and `tsc` on commit (get pre-commit with
+  `uv tool install pre-commit`).
+- After the backend's response models change, run `just gen-api` in a backend
+  cloned next to this repo, then `pnpm gen-api` here. The first writes
+  `openapi.json`, the second regenerates `src/api/generated` from it; commit
+  both.
 
 ## Design system
 
