@@ -1435,6 +1435,340 @@
         }
       }
     },
+    "/play/{game_id}": {
+      "get": {
+        "tags": [
+          "Play"
+        ],
+        "summary": "Get Human Game",
+        "description": "Anyone with the link watches; only the owner moves.",
+        "operationId": "get_human_game",
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Game Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HumanGameOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/play/{game_id}/move": {
+      "post": {
+        "tags": [
+          "Play"
+        ],
+        "summary": "Play Move",
+        "operationId": "play_move",
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Game Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/play/{game_id}/takeback": {
+      "post": {
+        "tags": [
+          "Play"
+        ],
+        "summary": "Take Back",
+        "description": "Undo the human's last move, and the engine's answer if there is one.",
+        "operationId": "take_back",
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Game Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/play/{game_id}/retry": {
+      "post": {
+        "tags": [
+          "Play"
+        ],
+        "summary": "Retry Move",
+        "description": "Restart the engine and have it search its last position again.",
+        "operationId": "retry_move",
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Game Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/play/{game_id}/resign": {
+      "post": {
+        "tags": [
+          "Play"
+        ],
+        "summary": "Resign",
+        "operationId": "resign",
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Game Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/play/{game_id}/new": {
+      "post": {
+        "tags": [
+          "Play"
+        ],
+        "summary": "New Human Game",
+        "description": "Start over against the same engine, abandoning this game if unfinished.",
+        "operationId": "new_human_game",
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Game Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewGameRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewGameResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stream/play/{game_id}": {
+      "get": {
+        "tags": [
+          "Play"
+        ],
+        "summary": "Sse Play Stream",
+        "operationId": "sse_play_stream",
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Game Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "string"
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "retry": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PlayStateEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EngineInfoEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UciLogEvent"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                      "state": "#/components/schemas/PlayStateEvent",
+                      "engine_info": "#/components/schemas/EngineInfoEvent",
+                      "uci_log": "#/components/schemas/UciLogEvent"
+                    }
+                  },
+                  "title": "Response 200 Sse Play Stream"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/stream/game/{game_id}": {
       "get": {
         "tags": [
@@ -3002,6 +3336,131 @@
         "title": "HardwareInfo",
         "description": "Static hardware a runner reports in its Introduction."
       },
+      "HumanGameOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Owner Id"
+          },
+          "owner_login": {
+            "type": "string",
+            "title": "Owner Login"
+          },
+          "engine_name": {
+            "type": "string",
+            "title": "Engine Name"
+          },
+          "human_side": {
+            "$ref": "#/components/schemas/Side"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GameStatus"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "moves": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Moves"
+          },
+          "evals": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SearchInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Evals"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "online": {
+            "type": "boolean",
+            "title": "Online",
+            "default": false
+          },
+          "thinking": {
+            "type": "boolean",
+            "title": "Thinking",
+            "default": false
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "owner_id",
+          "owner_login",
+          "engine_name",
+          "human_side",
+          "status",
+          "result",
+          "reason",
+          "moves",
+          "evals",
+          "created_at",
+          "ended_at"
+        ],
+        "title": "HumanGameOut"
+      },
       "LiveStreamEvent": {
         "properties": {
           "game_id": {
@@ -3115,6 +3574,50 @@
         ],
         "title": "MoveEvent"
       },
+      "MoveRequest": {
+        "properties": {
+          "uci": {
+            "type": "string",
+            "title": "Uci"
+          },
+          "ply": {
+            "type": "integer",
+            "title": "Ply"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uci",
+          "ply"
+        ],
+        "title": "MoveRequest"
+      },
+      "NewGameRequest": {
+        "properties": {
+          "human_side": {
+            "$ref": "#/components/schemas/Side"
+          }
+        },
+        "type": "object",
+        "required": [
+          "human_side"
+        ],
+        "title": "NewGameRequest"
+      },
+      "NewGameResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "NewGameResponse"
+      },
       "PendingSignupOut": {
         "properties": {
           "suggested_login": {
@@ -3145,6 +3648,25 @@
         ],
         "title": "PendingSignupOut",
         "description": "The in-progress GitHub signup waiting for the user to pick a handle."
+      },
+      "PlayStateEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "state",
+            "title": "Type",
+            "default": "state"
+          },
+          "game": {
+            "$ref": "#/components/schemas/HumanGameOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "game"
+        ],
+        "title": "PlayStateEvent",
+        "description": "The whole game, sent on every change."
       },
       "Rating": {
         "properties": {
@@ -3621,6 +4143,13 @@
         "type": "object",
         "title": "SearchInfo",
         "description": "One engine's search, distilled from `info` lines.\n\nScores are from the searching side's point of view, `score_cp` or\n`score_mate` but never both. `pv` is capped."
+      },
+      "Side": {
+        "type": "string",
+        "enum": [
+          "white",
+          "black"
+        ]
       },
       "StandingRow": {
         "properties": {
@@ -4548,6 +5077,10 @@
     {
       "name": "Tournaments",
       "description": "Round-robin and gauntlet tournaments: create one on a runner and watch its pairings play out with live standings."
+    },
+    {
+      "name": "Play",
+      "description": "Unrated games of a person against their own engine, hosted on their machine by `machineplay play`."
     },
     {
       "name": "Opening books",

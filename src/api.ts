@@ -11,10 +11,13 @@ import type {
   GameStatus,
   HandleCheckOut,
   HardwareInfo,
+  HumanGameOut,
+  NewGameResponse,
   PendingSignupOut,
   RunnerDetailOut,
   RunnerLiveEvent,
   RunnerOut,
+  SsePlayStreamResponse,
   SseStreamResponse,
   Telemetry,
   StartGameResponse,
@@ -215,6 +218,37 @@ export const startGame = async (req: {
 export const cancelGame = (id: string): Promise<void> =>
   request(`/game/${id}/cancel`, post())
 
+export const playStreamUrl = (id: string): string =>
+  `${API_URL}/stream/play/${id}`
+
+export const fetchHumanGame = (id: string): Promise<HumanGame> =>
+  request(`/play/${id}`)
+
+// The SSE stream delivers what these change.
+export const playMove = (id: string, uci: string, ply: number): Promise<void> =>
+  request(`/play/${id}/move`, post({ uci, ply }))
+
+export const takeBack = (id: string): Promise<void> =>
+  request(`/play/${id}/takeback`, post())
+
+export const retryMove = (id: string): Promise<void> =>
+  request(`/play/${id}/retry`, post())
+
+export const resignGame = (id: string): Promise<void> =>
+  request(`/play/${id}/resign`, post())
+
+// Returns the new game's id.
+export const newHumanGame = async (
+  id: string,
+  humanSide: HumanGame['human_side'],
+): Promise<string> =>
+  (
+    await request<NewGameResponse>(
+      `/play/${id}/new`,
+      post({ human_side: humanSide }),
+    )
+  ).id
+
 // Static for the life of a deploy, so callers cache it hard.
 export const fetchBooks = (): Promise<Book[]> => request('/book')
 
@@ -267,6 +301,7 @@ export const profileUrl = (login: string): string => `/${login}`
 export const engineUrl = (e: { name: string; owner_login: string }): string =>
   `/${e.owner_login}/${e.name}`
 export const gameUrl = (id: string): string => `/game/${id}`
+export const playUrl = (id: string): string => `/play/${id}`
 export const runnerUrl = (id: string): string => `/runners/${id}`
 export const tournamentUrl = (id: string): string => `/tournament/${id}`
 
@@ -284,6 +319,8 @@ export type Hardware = HardwareInfo
 export type RunnerTelemetry = Telemetry
 export type Game = GameOut
 export type GameDetail = GameDetailOut
+export type HumanGame = HumanGameOut
+export type PlayEvent = SsePlayStreamResponse
 export type User = UserOut
 export type StreamEvent = SseStreamResponse
 export type ApiToken = ApiTokenOut

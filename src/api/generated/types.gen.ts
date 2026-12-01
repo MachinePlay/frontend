@@ -755,6 +755,66 @@ export type HardwareInfo = {
 };
 
 /**
+ * HumanGameOut
+ */
+export type HumanGameOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Owner Id
+     */
+    owner_id: string;
+    /**
+     * Owner Login
+     */
+    owner_login: string;
+    /**
+     * Engine Name
+     */
+    engine_name: string;
+    human_side: Side;
+    status: GameStatus;
+    /**
+     * Result
+     */
+    result: string | null;
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * Moves
+     */
+    moves: Array<string>;
+    /**
+     * Evals
+     */
+    evals: Array<SearchInfo | null>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Ended At
+     */
+    ended_at: string | null;
+    /**
+     * Online
+     */
+    online?: boolean;
+    /**
+     * Thinking
+     */
+    thinking?: boolean;
+    /**
+     * Error
+     */
+    error?: string | null;
+};
+
+/**
  * LiveStreamEvent
  */
 export type LiveStreamEvent = {
@@ -824,6 +884,37 @@ export type MoveEvent = {
 };
 
 /**
+ * MoveRequest
+ */
+export type MoveRequest = {
+    /**
+     * Uci
+     */
+    uci: string;
+    /**
+     * Ply
+     */
+    ply: number;
+};
+
+/**
+ * NewGameRequest
+ */
+export type NewGameRequest = {
+    human_side: Side;
+};
+
+/**
+ * NewGameResponse
+ */
+export type NewGameResponse = {
+    /**
+     * Id
+     */
+    id: string;
+};
+
+/**
  * PendingSignupOut
  *
  * The in-progress GitHub signup waiting for the user to pick a handle.
@@ -841,6 +932,19 @@ export type PendingSignupOut = {
      * Avatar Url
      */
     avatar_url: string;
+};
+
+/**
+ * PlayStateEvent
+ *
+ * The whole game, sent on every change.
+ */
+export type PlayStateEvent = {
+    /**
+     * Type
+     */
+    type?: 'state';
+    game: HumanGameOut;
 };
 
 /**
@@ -1120,6 +1224,8 @@ export type SearchInfo = {
      */
     pv?: Array<string>;
 };
+
+export type Side = 'white' | 'black';
 
 /**
  * StandingRow
@@ -2675,6 +2781,224 @@ export type RebuildRatingsResponses = {
 };
 
 export type RebuildRatingsResponse = RebuildRatingsResponses[keyof RebuildRatingsResponses];
+
+export type GetHumanGameData = {
+    body?: never;
+    path: {
+        /**
+         * Game Id
+         */
+        game_id: string;
+    };
+    query?: never;
+    url: '/play/{game_id}';
+};
+
+export type GetHumanGameErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type GetHumanGameError = GetHumanGameErrors[keyof GetHumanGameErrors];
+
+export type GetHumanGameResponses = {
+    /**
+     * Successful Response
+     */
+    200: HumanGameOut;
+};
+
+export type GetHumanGameResponse = GetHumanGameResponses[keyof GetHumanGameResponses];
+
+export type PlayMoveData = {
+    body: MoveRequest;
+    path: {
+        /**
+         * Game Id
+         */
+        game_id: string;
+    };
+    query?: never;
+    url: '/play/{game_id}/move';
+};
+
+export type PlayMoveErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type PlayMoveError = PlayMoveErrors[keyof PlayMoveErrors];
+
+export type PlayMoveResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type PlayMoveResponse = PlayMoveResponses[keyof PlayMoveResponses];
+
+export type TakeBackData = {
+    body?: never;
+    path: {
+        /**
+         * Game Id
+         */
+        game_id: string;
+    };
+    query?: never;
+    url: '/play/{game_id}/takeback';
+};
+
+export type TakeBackErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type TakeBackError = TakeBackErrors[keyof TakeBackErrors];
+
+export type TakeBackResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type TakeBackResponse = TakeBackResponses[keyof TakeBackResponses];
+
+export type RetryMoveData = {
+    body?: never;
+    path: {
+        /**
+         * Game Id
+         */
+        game_id: string;
+    };
+    query?: never;
+    url: '/play/{game_id}/retry';
+};
+
+export type RetryMoveErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type RetryMoveError = RetryMoveErrors[keyof RetryMoveErrors];
+
+export type RetryMoveResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RetryMoveResponse = RetryMoveResponses[keyof RetryMoveResponses];
+
+export type ResignData = {
+    body?: never;
+    path: {
+        /**
+         * Game Id
+         */
+        game_id: string;
+    };
+    query?: never;
+    url: '/play/{game_id}/resign';
+};
+
+export type ResignErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type ResignError = ResignErrors[keyof ResignErrors];
+
+export type ResignResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ResignResponse = ResignResponses[keyof ResignResponses];
+
+export type NewHumanGameData = {
+    body: NewGameRequest;
+    path: {
+        /**
+         * Game Id
+         */
+        game_id: string;
+    };
+    query?: never;
+    url: '/play/{game_id}/new';
+};
+
+export type NewHumanGameErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type NewHumanGameError = NewHumanGameErrors[keyof NewHumanGameErrors];
+
+export type NewHumanGameResponses = {
+    /**
+     * Successful Response
+     */
+    200: NewGameResponse;
+};
+
+export type NewHumanGameResponse = NewHumanGameResponses[keyof NewHumanGameResponses];
+
+export type SsePlayStreamData = {
+    body?: never;
+    path: {
+        /**
+         * Game Id
+         */
+        game_id: string;
+    };
+    query?: never;
+    url: '/stream/play/{game_id}';
+};
+
+export type SsePlayStreamErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type SsePlayStreamError = SsePlayStreamErrors[keyof SsePlayStreamErrors];
+
+export type SsePlayStreamResponses = {
+    /**
+     * Response 200 Sse Play Stream
+     *
+     * Successful Response
+     */
+    200: ({
+        type: 'state';
+    } & PlayStateEvent) | ({
+        type: 'engine_info';
+    } & EngineInfoEvent) | ({
+        type: 'uci_log';
+    } & UciLogEvent);
+};
+
+export type SsePlayStreamResponse = SsePlayStreamResponses[keyof SsePlayStreamResponses];
 
 export type SseStreamData = {
     body?: never;

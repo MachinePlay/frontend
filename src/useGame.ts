@@ -21,9 +21,9 @@ export type LiveSearch = {
 export type LoggedLine = UciLine & { seq: number }
 
 /** Bounds a long game watched from the first move. */
-const UCI_LIMIT = 2000
+export const UCI_LIMIT = 2000
 
-function tag(
+export function tag(
   lines: UciLine[],
   counter: { current: number },
 ): LoggedLine[] {
