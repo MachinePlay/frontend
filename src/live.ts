@@ -33,7 +33,6 @@ function freshGame(id: string, partial: Partial<Game>): Game {
     reason: null,
     moves: [],
     fen: START_FEN,
-    pgn: null,
     white_clock: 0,
     black_clock: 0,
     created_at: new Date().toISOString(),

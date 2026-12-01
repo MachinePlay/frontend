@@ -417,7 +417,7 @@ export type FenEvent = {
 /**
  * GameDetailOut
  *
- * GameOut plus the per-ply analysis, too big for list responses.
+ * GameOut plus what is too big for list responses.
  */
 export type GameDetailOut = {
     /**
@@ -474,10 +474,6 @@ export type GameDetailOut = {
      */
     fen: string;
     /**
-     * Pgn
-     */
-    pgn: string | null;
-    /**
      * White Clock
      */
     white_clock: number;
@@ -532,6 +528,10 @@ export type GameDetailOut = {
      * Ended At
      */
     ended_at: string | null;
+    /**
+     * Pgn
+     */
+    pgn?: string | null;
     /**
      * Evals
      */
@@ -632,10 +632,6 @@ export type GameOut = {
      * Fen
      */
     fen: string;
-    /**
-     * Pgn
-     */
-    pgn: string | null;
     /**
      * White Clock
      */

@@ -2367,17 +2367,6 @@
             "type": "string",
             "title": "Fen"
           },
-          "pgn": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Pgn"
-          },
           "white_clock": {
             "type": "number",
             "title": "White Clock"
@@ -2509,6 +2498,17 @@
             ],
             "title": "Ended At"
           },
+          "pgn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pgn"
+          },
           "evals": {
             "items": {
               "anyOf": [
@@ -2591,7 +2591,6 @@
           "result",
           "moves",
           "fen",
-          "pgn",
           "white_clock",
           "black_clock",
           "tc",
@@ -2600,7 +2599,7 @@
           "ended_at"
         ],
         "title": "GameDetailOut",
-        "description": "GameOut plus the per-ply analysis, too big for list responses."
+        "description": "GameOut plus what is too big for list responses."
       },
       "GameEndEvent": {
         "properties": {
@@ -2733,17 +2732,6 @@
             "type": "string",
             "title": "Fen"
           },
-          "pgn": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Pgn"
-          },
           "white_clock": {
             "type": "number",
             "title": "White Clock"
@@ -2891,7 +2879,6 @@
           "result",
           "moves",
           "fen",
-          "pgn",
           "white_clock",
           "black_clock",
           "tc",
