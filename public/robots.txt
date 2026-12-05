@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /cli
+Disallow: /register
+Disallow: /tournament/new
+
+Sitemap: https://machineplay.org/sitemap.xml

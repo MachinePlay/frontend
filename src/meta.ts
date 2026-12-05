@@ -10,18 +10,30 @@ export function pageMeta({
   description = DEFAULT_DESCRIPTION,
   path,
   noindex = false,
+  image,
 }: {
   title: string
   description?: string
   /** Absent for pages that shouldn't be indexed under any URL. */
   path?: string
   noindex?: boolean
+  /** A square picture for link previews, shown as a thumbnail; the default
+      is the site's wide card. */
+  image?: string
 }): MetaDescriptor[] {
+  const url = path && SITE_URL + path
   return [
     { title },
     { name: 'description', content: description },
-    ...(path ? [{ tagName: 'link', rel: 'canonical', href: SITE_URL + path }] : []),
+    ...(url ? [{ tagName: 'link', rel: 'canonical', href: url }] : []),
     ...(noindex ? [{ name: 'robots', content: 'noindex' }] : []),
+    { property: 'og:site_name', content: 'MachinePlay' },
+    { property: 'og:type', content: 'website' },
+    { property: 'og:title', content: title },
+    { property: 'og:description', content: description },
+    ...(url ? [{ property: 'og:url', content: url }] : []),
+    { property: 'og:image', content: image ?? `${SITE_URL}/og.png` },
+    { name: 'twitter:card', content: image ? 'summary' : 'summary_large_image' },
   ]
 }
 

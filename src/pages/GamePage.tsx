@@ -7,6 +7,7 @@ import { Chessground } from '../Chessground'
 import {
   cancelGame,
   fetchGame,
+  gameImageUrl,
   isNotFound,
   runnerUrl,
   tournamentUrl,
@@ -393,6 +394,7 @@ export const meta: Route.MetaFunction = ({ params, loaderData }) => {
     description: g ? describe(g) : undefined,
     path: `/game/${params.id}`,
     noindex: g?.status === 'aborted',
+    image: g && gameImageUrl(g.id, g.moves.length),
   })
 }
 

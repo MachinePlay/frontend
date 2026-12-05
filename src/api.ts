@@ -98,6 +98,9 @@ const nullOn401 = (e: unknown): null => {
 export const gameStreamUrl = (gameId: string): string =>
   `${API_URL}/stream/game/${gameId}`
 export const liveStreamUrl = (): string => `${API_URL}/stream/live`
+/** For link previews, so always the public URL. */
+export const gameImageUrl = (gameId: string, ply: number): string =>
+  `${import.meta.env.VITE_API_URL}/og/game/${gameId}.png?ply=${ply}`
 export const runnerStreamUrl = (): string => `${API_URL}/stream/runners`
 
 export const githubLoginUrl = (): string => `${API_URL}/auth/github/login`
