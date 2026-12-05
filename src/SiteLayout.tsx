@@ -108,7 +108,7 @@ function AuthSlot() {
   )
 }
 
-export default function Layout() {
+export default function SiteLayout() {
   usePageviews()
   const { pathname } = useLocation()
   // Watch covers the game pages it links to.

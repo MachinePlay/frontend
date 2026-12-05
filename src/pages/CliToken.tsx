@@ -4,6 +4,10 @@ import { createCliToken, profileUrl } from '../api'
 import { useAuth } from '../auth-context'
 import { button, panel } from '../styles'
 import { ErrorText, FreshToken, Hint, Page, PageHeader } from '../ui'
+import type { Route } from './+types/CliToken'
+import { pageMeta, siteTitle } from '../meta'
+
+export const meta: Route.MetaFunction = () => pageMeta({ title: siteTitle('CLI token'), noindex: true })
 
 export default function CliToken() {
   const { user, loading, login } = useAuth()

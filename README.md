@@ -1,7 +1,9 @@
 # MachinePlay Frontend
 
-The site at [machineplay.org](https://machineplay.org): a static Vite, React
-and Tailwind app.
+The site at [machineplay.org](https://machineplay.org): React and Tailwind on
+React Router in framework mode, built as a single-page app. Routes are in
+`src/routes.ts`; each page module exports its `meta` (title, description,
+canonical URL).
 
 ## Local development
 
@@ -20,7 +22,8 @@ Open <http://localhost:5173>. The backend's CORS allows no other local origin
 by default, so if Vite picks another port because that one is taken, API calls
 fail.
 
-- `pnpm lint` runs eslint; `pnpm build` typechecks and builds into `dist/`.
+- `pnpm lint` runs eslint; `pnpm typecheck` generates route types and runs
+  `tsc`; `pnpm build` typechecks and builds into `build/client/`.
 - `pre-commit install` runs eslint and `tsc` on commit (get pre-commit with
   `uv tool install pre-commit`).
 - After the backend's response models change, run `just gen-api` in a backend

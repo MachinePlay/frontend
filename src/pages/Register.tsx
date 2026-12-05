@@ -11,6 +11,8 @@ import { useAuth } from '../auth-context'
 import { capitalize } from '../format'
 import { button } from '../styles'
 import { ErrorText, Hint, Page } from '../ui'
+import type { Route } from './+types/Register'
+import { pageMeta, siteTitle } from '../meta'
 
 const CHECK_DELAY_MS = 300
 
@@ -24,6 +26,8 @@ function useDebounced<T>(value: T, ms: number): T {
 }
 
 // The OAuth callback lands a new account here to pick a handle.
+export const meta: Route.MetaFunction = () => pageMeta({ title: siteTitle('Sign up'), noindex: true })
+
 export default function Register() {
   const { setUser } = useAuth()
   const navigate = useNavigate()

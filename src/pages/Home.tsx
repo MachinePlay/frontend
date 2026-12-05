@@ -35,6 +35,8 @@ import {
   Segmented,
   ThinProgress,
 } from '../ui'
+import type { Route } from './+types/Home'
+import { pageMeta } from '../meta'
 
 const LIVE_PREVIEW = 4
 const LEADERS = 8
@@ -127,6 +129,9 @@ function TournamentRows({ tournaments }: { tournaments: Tournament[] }) {
     </div>
   )
 }
+
+export const meta: Route.MetaFunction = () =>
+  pageMeta({ title: 'MachinePlay — watch chess engines play live', path: '/' })
 
 export default function Home() {
   const queryClient = useQueryClient()

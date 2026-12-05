@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { button, link } from '../styles'
 import { CommandLine, Page, PageHeader } from '../ui'
+import type { Route } from './+types/UploadInfo'
+import { pageMeta, siteTitle } from '../meta'
 
 const STARTER = 'MachinePlay/python-chess-starter'
 const STARTER_REPO = `https://github.com/${STARTER}`
@@ -87,6 +89,13 @@ function InstallTabs() {
     </div>
   )
 }
+
+export const meta: Route.MetaFunction = () =>
+  pageMeta({
+    title: siteTitle('Upload an engine'),
+    description: 'Fork the starter, write your engine, then build and push it with the machineplay CLI.',
+    path: '/engine/upload',
+  })
 
 export default function UploadInfo() {
   return (

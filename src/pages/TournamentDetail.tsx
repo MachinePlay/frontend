@@ -34,6 +34,8 @@ import {
   Segmented,
 } from '../ui'
 import NotFound from './NotFound'
+import type { Route } from './+types/TournamentDetail'
+import { pageMeta, siteTitle } from '../meta'
 
 const GAMES_PAGE = 50
 
@@ -206,6 +208,9 @@ function Pairings({ id, running }: { id: string; running: boolean }) {
     </section>
   )
 }
+
+export const meta: Route.MetaFunction = ({ params }) =>
+  pageMeta({ title: siteTitle('Tournament'), path: `/tournament/${params.id}` })
 
 export default function TournamentDetail() {
   const { id = '' } = useParams()

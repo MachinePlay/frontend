@@ -30,6 +30,8 @@ import {
   StatusDot,
   Switch,
 } from '../ui'
+import type { Route } from './+types/TournamentNew'
+import { pageMeta, siteTitle } from '../meta'
 
 // Mirrors MAX_GAMES_PER_TOURNAMENT in backend/app/tournaments/schemas.py.
 const MAX_GAMES = 2000
@@ -146,6 +148,8 @@ function SetupRow({
     </div>
   )
 }
+
+export const meta: Route.MetaFunction = () => pageMeta({ title: siteTitle('New tournament'), noindex: true })
 
 export default function TournamentNew() {
   const navigate = useNavigate()

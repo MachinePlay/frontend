@@ -5,6 +5,8 @@ import { formatBytes, relativeTime } from '../format'
 import { link, panel } from '../styles'
 import { Hint, Meter, Page, PageHeader, StatusDot } from '../ui'
 import { useRunnerStream } from '../useRunnerStream'
+import type { Route } from './+types/Runners'
+import { pageMeta, siteTitle } from '../meta'
 
 function hardwareLine(runner: Runner): string | null {
   const hw = runner.hardware
@@ -52,6 +54,13 @@ function RunnerCard({ runner, live }: { runner: Runner; live?: RunnerLive }) {
     </Link>
   )
 }
+
+export const meta: Route.MetaFunction = () =>
+  pageMeta({
+    title: siteTitle('Runners'),
+    description: 'The machines that play the games on MachinePlay, and which of them are online.',
+    path: '/runners',
+  })
 
 export default function Runners() {
   const { data: runners, error } = useQuery({

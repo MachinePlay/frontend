@@ -1,6 +1,10 @@
 import { Link } from 'react-router'
 import { button } from '../styles'
 import { Page } from '../ui'
+import type { Route } from './+types/NotFound'
+import { pageMeta, siteTitle } from '../meta'
+
+export const meta: Route.MetaFunction = () => pageMeta({ title: siteTitle('Page not found'), noindex: true })
 
 export default function NotFound() {
   return (

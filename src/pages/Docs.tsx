@@ -5,6 +5,8 @@ import '../docs/figures/game-tree.js'
 import 'highlight.js/styles/github-dark.css'
 import { Page } from '../ui'
 import NotFound from './NotFound'
+import type { Route } from './+types/Docs'
+import { pageMeta, siteTitle } from '../meta'
 
 /** The id of the last heading scrolled past the top of the viewport. */
 function useActiveHeading(toc: TocEntry[]): string | null {
@@ -55,6 +57,12 @@ function Toc({ toc, active }: { toc: TocEntry[]; active: string | null }) {
       ))}
     </ul>
   )
+}
+
+export const meta: Route.MetaFunction = ({ params }) => {
+  const doc = DOCS.find((d) => d.slug === (params.slug ?? ''))
+  if (!doc) return pageMeta({ title: siteTitle('Page not found'), noindex: true })
+  return pageMeta({ title: siteTitle(doc.title), description: doc.description, path: docPath(doc) })
 }
 
 export default function Docs() {

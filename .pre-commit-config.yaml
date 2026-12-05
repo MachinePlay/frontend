@@ -14,7 +14,7 @@ repos:
     - id: tsc
       name: tsc (typecheck)
       # Catches API-shape changes in the generated types; eslint won't.
-      entry: pnpm exec tsc -b
+      entry: pnpm typecheck
       language: system
       types_or: [ts, tsx, javascript, jsx, json]
       pass_filenames: false

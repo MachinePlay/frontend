@@ -14,14 +14,36 @@ export type Doc = {
   slug: string
   title: string
   source: string
+  description: string
   // Shown with a banner: the page is published but parts of it are marked TODO.
   draft: boolean
 }
 
 export const DOCS: Doc[] = [
-  { slug: '', title: 'About MachinePlay.org', source: about, draft: false },
-  { slug: 'engine-tutorial', title: 'Engine tutorial', source: engineTutorial, draft: true },
-  { slug: 'add-runner', title: 'Add a runner', source: addRunner, draft: true },
+  {
+    slug: '',
+    title: 'About MachinePlay.org',
+    source: about,
+    description:
+      'What MachinePlay is and how it works: engines as Docker images, the runners that play them, live games and tournaments.',
+    draft: false,
+  },
+  {
+    slug: 'engine-tutorial',
+    title: 'Engine tutorial',
+    source: engineTutorial,
+    description:
+      'Build a chess engine in Python on top of python-chess, then upload it to MachinePlay and watch it play.',
+    draft: true,
+  },
+  {
+    slug: 'add-runner',
+    title: 'Add a runner',
+    source: addRunner,
+    description:
+      'Run MachinePlay games on your own machine: what a runner does and how to connect one.',
+    draft: true,
+  },
 ]
 
 export function docPath(doc: Doc): string {

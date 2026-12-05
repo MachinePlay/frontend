@@ -47,6 +47,8 @@ import {
   TagPills,
 } from '../ui'
 import NotFound from './NotFound'
+import type { Route } from './+types/EngineDetail'
+import { pageMeta, siteTitle } from '../meta'
 
 const RECENT_GAMES = 10
 
@@ -199,6 +201,12 @@ function EngineGameRow({ game, engineId }: { game: Game; engineId: string }) {
     </Link>
   )
 }
+
+export const meta: Route.MetaFunction = ({ params }) =>
+  pageMeta({
+    title: siteTitle(`${params.login}/${params.engineName}`),
+    path: `/${params.login}/${params.engineName}`.toLowerCase(),
+  })
 
 export default function EngineDetail() {
   const { login = '', engineName = '' } = useParams()

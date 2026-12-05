@@ -40,6 +40,8 @@ import { useHumanGame } from '../useHumanGame'
 import { usePlyNav } from '../usePlyNav'
 import { usePositions } from '../usePositions'
 import NotFound from './NotFound'
+import type { Route } from './+types/PlayPage'
+import { pageMeta, siteTitle } from '../meta'
 
 const TABS = [
   { value: 'moves', label: 'Moves' },
@@ -478,6 +480,8 @@ function PlayLoader({ id }: { id: string }) {
 }
 
 /** Keyed on the id, so a new game starts from a clean slate. */
+export const meta: Route.MetaFunction = () => pageMeta({ title: siteTitle('Play your engine'), noindex: true })
+
 export default function PlayPage() {
   const { id = '' } = useParams()
   return <PlayLoader key={id} id={id} />

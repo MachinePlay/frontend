@@ -35,6 +35,8 @@ import { useGame } from '../useGame'
 import { usePlyNav } from '../usePlyNav'
 import { usePositions } from '../usePositions'
 import NotFound from './NotFound'
+import type { Route } from './+types/GamePage'
+import { pageMeta, siteTitle } from '../meta'
 
 const TABS = [
   { value: 'moves', label: 'Moves' },
@@ -346,6 +348,9 @@ function GameView({ id }: { id: string }) {
 }
 
 /** Keyed on the id, so moving to another game starts from a clean slate. */
+export const meta: Route.MetaFunction = ({ params }) =>
+  pageMeta({ title: siteTitle('Game'), path: `/game/${params.id}` })
+
 export default function GamePage() {
   const { id = '' } = useParams()
   return <GameView key={id} id={id} />

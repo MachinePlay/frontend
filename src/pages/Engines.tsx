@@ -10,6 +10,8 @@ import {
 import { busiestCategory } from '../games'
 import { button, field, row, tableHead } from '../styles'
 import { Hint, Page, PageHeader, Segmented, Select, TagPills } from '../ui'
+import type { Route } from './+types/Engines'
+import { pageMeta, siteTitle } from '../meta'
 
 type Sort = 'rating' | 'newest' | 'games'
 
@@ -108,6 +110,13 @@ function EngineTableRow({
     </Link>
   )
 }
+
+export const meta: Route.MetaFunction = () =>
+  pageMeta({
+    title: siteTitle('Engines'),
+    description: 'UCI chess engines uploaded to MachinePlay, and their ratings at each time control.',
+    path: '/engine',
+  })
 
 export default function Engines() {
   const [params, setParams] = useSearchParams()

@@ -26,6 +26,8 @@ import {
   StatusDot,
 } from '../ui'
 import NotFound from './NotFound'
+import type { Route } from './+types/RunnerDetail'
+import { pageMeta, siteTitle } from '../meta'
 
 function Facts({ title, rows }: { title: string; rows: [string, ReactNode][] }) {
   return (
@@ -42,6 +44,9 @@ function Facts({ title, rows }: { title: string; rows: [string, ReactNode][] }) 
     </div>
   )
 }
+
+export const meta: Route.MetaFunction = ({ params }) =>
+  pageMeta({ title: siteTitle('Runner'), path: `/runners/${params.id}` })
 
 export default function RunnerDetail() {
   const { id = '' } = useParams()

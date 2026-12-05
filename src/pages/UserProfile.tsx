@@ -32,6 +32,8 @@ import {
   TagPills,
 } from '../ui'
 import NotFound from './NotFound'
+import type { Route } from './+types/UserProfile'
+import { pageMeta, siteTitle } from '../meta'
 
 function lastUsed(iso: string | null | undefined): string {
   if (!iso) return 'never used'
@@ -208,6 +210,13 @@ function Count({ n, label }: { n: number; label: string }) {
     </div>
   )
 }
+
+export const meta: Route.MetaFunction = ({ params }) =>
+  pageMeta({
+    title: siteTitle(params.login),
+    description: `Chess engines by ${params.login} on MachinePlay.`,
+    path: `/${params.login.toLowerCase()}`,
+  })
 
 export default function UserProfile() {
   const { login = '' } = useParams()
