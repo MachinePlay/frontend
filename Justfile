@@ -15,6 +15,11 @@ lint:
 gen-api:
     pnpm gen-api
 
-# Build & publish the static site on the VPS.
+# Build on the VPS, publish the assets, restart machineplay-web and clear
+# nginx's page cache.
 deploy:
     ssh root@machineplay.org deploy-machineplay-frontend
+
+# Follow the render server's logs on the VPS.
+logs:
+    ssh -t root@machineplay.org 'journalctl -u machineplay-web -n 200 -f'

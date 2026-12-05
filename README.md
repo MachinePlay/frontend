@@ -1,9 +1,20 @@
 # MachinePlay Frontend
 
 The site at [machineplay.org](https://machineplay.org): React and Tailwind on
-React Router in framework mode, built as a single-page app. Routes are in
+React Router in framework mode, rendered on the server. Routes are in
 `src/routes.ts`; each page module exports its `meta` (title, description,
 canonical URL).
+
+- Data pages have a `loader` that fetches what the page's `useQuery` would and
+  hands it over as `initialData`, so the first HTML has the content. Their
+  `clientLoader` returns nothing: client-side navigations skip the server and
+  the queries fetch as before. Helpers are in `src/loaders.ts`.
+- Renders are anonymous: the session cookie belongs to the API's host. Anything
+  that depends on the user, the clock or the timezone must render the same on
+  the server as during hydration (`useHydrated`, `TimeAgo`, `DateText`).
+- In production nginx caches each page for as long as its loader's
+  `X-Accel-Expires` says; the server reaches the backend at
+  `API_INTERNAL_URL`, the browser at `VITE_API_URL`.
 
 ## Local development
 
@@ -23,7 +34,8 @@ by default, so if Vite picks another port because that one is taken, API calls
 fail.
 
 - `pnpm lint` runs eslint; `pnpm typecheck` generates route types and runs
-  `tsc`; `pnpm build` typechecks and builds into `build/client/`.
+  `tsc`; `pnpm build` typechecks and builds into `build/client/` (static
+  assets) and `build/server/` (served by `react-router-serve`).
 - `pre-commit install` runs eslint and `tsc` on commit (get pre-commit with
   `uv tool install pre-commit`).
 - After the backend's response models change, run `just gen-api` in a backend

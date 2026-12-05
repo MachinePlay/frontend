@@ -37,6 +37,7 @@ import {
 } from '../ui'
 import type { Route } from './+types/Home'
 import { pageMeta } from '../meta'
+import { CACHE, cached, loaderHeaders, skipServer } from '../loaders'
 
 const LIVE_PREVIEW = 4
 const LEADERS = 8
@@ -130,10 +131,14 @@ function TournamentRows({ tournaments }: { tournaments: Tournament[] }) {
   )
 }
 
+export const loader = async () => cached({ engines: await fetchEngines() }, CACHE.live)
+export const clientLoader = skipServer
+export const headers = loaderHeaders
+
 export const meta: Route.MetaFunction = () =>
   pageMeta({ title: 'MachinePlay — watch chess engines play live', path: '/' })
 
-export default function Home() {
+export default function Home({ loaderData }: Route.ComponentProps) {
   const queryClient = useQueryClient()
   const { user, login } = useAuth()
   const [starting, setStarting] = useState(false)
@@ -141,6 +146,8 @@ export default function Home() {
   const { data: engines = [] } = useQuery({
     queryKey: ['engines'],
     queryFn: fetchEngines,
+    initialData: loaderData?.engines,
+    initialDataUpdatedAt: loaderData?.fetchedAt,
   })
   const { data: runners = [] } = useQuery({
     queryKey: ['runners'],

@@ -1,11 +1,10 @@
 import { StrictMode, useState, type ReactNode } from 'react'
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Route } from './+types/root'
 import { AuthProvider } from './auth'
-import { DEFAULT_DESCRIPTION } from './meta'
-import NotFound from './pages/NotFound'
-import { Page } from './ui'
+import { ErrorPage } from './ErrorPage'
+import { DEFAULT_DESCRIPTION, errorMeta } from './meta'
 import './index.css'
 import '@lichess-org/chessground/assets/chessground.base.css'
 import '@lichess-org/chessground/assets/chessground.brown.css'
@@ -41,10 +40,10 @@ export function Layout({ children }: { children: ReactNode }) {
   )
 }
 
-export const meta: Route.MetaFunction = () => [
-  { title: 'MachinePlay' },
-  { name: 'description', content: DEFAULT_DESCRIPTION },
-]
+export const meta: Route.MetaFunction = ({ error }) =>
+  error
+    ? errorMeta(error)
+    : [{ title: 'MachinePlay' }, { name: 'description', content: DEFAULT_DESCRIPTION }]
 
 export default function App() {
   const [queryClient] = useState(
@@ -70,12 +69,5 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  if (isRouteErrorResponse(error) && error.status === 404) return <NotFound />
-  const message = error instanceof Error ? error.message : String(error)
-  return (
-    <Page className="items-center !gap-5 text-center sm:!pt-36">
-      <h1 className="text-xl font-semibold">Something went wrong</h1>
-      <p className="num max-w-[560px] text-meta text-muted">{message}</p>
-    </Page>
-  )
+  return <ErrorPage error={error} />
 }

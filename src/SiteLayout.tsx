@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from './auth-context'
 import { profileUrl } from './api'
 import { button } from './styles'
 import { usePageviews } from './usePageviews'
+import { ErrorPage } from './ErrorPage'
+import { errorMeta } from './meta'
+import type { Route } from './+types/SiteLayout'
 
 const NAV = [
   { to: '/', label: 'Watch' },
@@ -108,7 +111,7 @@ function AuthSlot() {
   )
 }
 
-export default function SiteLayout() {
+function Shell({ children }: { children: ReactNode }) {
   usePageviews()
   const { pathname } = useLocation()
   // Watch covers the game pages it links to.
@@ -147,8 +150,29 @@ export default function SiteLayout() {
         </div>
       </header>
       <div className="flex flex-1 flex-col">
-        <Outlet />
+        {children}
       </div>
     </div>
   )
 }
+
+export default function SiteLayout() {
+  return (
+    <Shell>
+      <Outlet />
+    </Shell>
+  )
+}
+
+// Page loaders' errors land here, so a 404 keeps the header.
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  return (
+    <Shell>
+      <ErrorPage error={error} />
+    </Shell>
+  )
+}
+
+export const meta: Route.MetaFunction = ({ error }) => (error ? errorMeta(error) : [])
+
+export const headers: Route.HeadersFunction = ({ errorHeaders }) => errorHeaders ?? new Headers()

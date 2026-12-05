@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import {
   deleteEngine,
   deleteEngineVersion,
@@ -23,19 +23,19 @@ import {
   RATING_CATEGORIES,
   capitalize,
   formatBytes,
-  formatDate,
   formatDelta,
   formatPercent,
   formatRating,
-  relativeTime,
 } from '../format'
-import { finishedMeta, leaderboard, outcomeFor } from '../games'
+import { leaderboard, outcomeFor } from '../games'
+import { FinishedMeta } from '../components'
 import { NewGameDialog } from '../NewGameDialog'
 import { button, deltaTone, row, tableHead } from '../styles'
 import {
   ColorChip,
   ConfirmButton,
   DangerZone,
+  DateText,
   Hint,
   InlineEdit,
   Loading,
@@ -45,10 +45,12 @@ import {
   ResultBadge,
   SectionHeader,
   TagPills,
+  TimeAgo,
 } from '../ui'
 import NotFound from './NotFound'
 import type { Route } from './+types/EngineDetail'
 import { pageMeta, siteTitle } from '../meta'
+import { CACHE, cached, loaderHeaders, orNotFound, skipServer } from '../loaders'
 
 const RECENT_GAMES = 10
 
@@ -106,7 +108,7 @@ function VersionRow({
         </span>
       ) : (
         <span className="text-right text-meta text-muted">
-          {formatDate(version.created_at)}
+          <DateText iso={version.created_at} />
         </span>
       )}
     </div>
@@ -140,9 +142,13 @@ function StatsStrip({
     {
       label: 'Games',
       value: String(played),
-      sub: engine.last_game_at
-        ? `Last one ${relativeTime(engine.last_game_at)}`
-        : 'None yet',
+      sub: engine.last_game_at ? (
+        <>
+          Last one <TimeAgo iso={engine.last_game_at} />
+        </>
+      ) : (
+        'None yet'
+      ),
     },
     {
       label: 'Score',
@@ -187,11 +193,15 @@ function EngineGameRow({ game, engineId }: { game: Game; engineId: string }) {
       <ColorChip color={asWhite ? 'white' : 'black'} />
       <span className="min-w-0 truncate">vs {opponent}</span>
       <span className="ml-auto shrink-0 whitespace-nowrap pl-2 text-xs text-faint">
-        {game.status === 'playing'
-          ? 'In progress · now'
-          : game.status === 'aborted'
-            ? `Aborted · ${finishedMeta(game)}`
-            : finishedMeta(game)}
+        {game.status === 'playing' ? (
+          'In progress · now'
+        ) : game.status === 'aborted' ? (
+          <>
+            Aborted · <FinishedMeta game={game} />
+          </>
+        ) : (
+          <FinishedMeta game={game} />
+        )}
       </span>
       <span
         className={`num w-[52px] shrink-0 text-right text-xs ${delta === null ? '' : deltaTone(delta)}`}
@@ -202,14 +212,42 @@ function EngineGameRow({ game, engineId }: { game: Game; engineId: string }) {
   )
 }
 
-export const meta: Route.MetaFunction = ({ params }) =>
-  pageMeta({
-    title: siteTitle(`${params.login}/${params.engineName}`),
-    path: `/${params.login}/${params.engineName}`.toLowerCase(),
-  })
+export async function loader({ params }: Route.LoaderArgs) {
+  const [engine, engines] = await Promise.all([
+    orNotFound(fetchEngineByName(params.login, params.engineName)),
+    fetchEngines(),
+  ])
+  return cached({ engine, engines }, CACHE.page)
+}
+export const clientLoader = skipServer
+export const headers = loaderHeaders
 
-export default function EngineDetail() {
-  const { login = '', engineName = '' } = useParams()
+function describe(engine: EngineDetailData): string {
+  const ratings = RATING_CATEGORIES.flatMap((c) => {
+    const r = engine.ratings?.[c]
+    return r ? [`${capitalize(c)} ${formatRating(r)}`] : []
+  })
+  return [
+    engine.description || `A chess engine by ${engine.owner_login} on MachinePlay.`,
+    ratings.length ? `${ratings.join(', ')}.` : 'Unrated.',
+    `${engine.games_played ?? 0} games: ${engine.wins ?? 0} W, ${engine.draws ?? 0} D, ${engine.losses ?? 0} L.`,
+  ].join(' ')
+}
+
+export const meta: Route.MetaFunction = ({ params, loaderData }) => {
+  const engine = loaderData?.engine
+  const handle = engine
+    ? `${engine.owner_login}/${engine.name}`
+    : `${params.login}/${params.engineName}`
+  return pageMeta({
+    title: siteTitle(handle),
+    description: engine ? describe(engine) : undefined,
+    path: `/${handle}`.toLowerCase(),
+  })
+}
+
+export default function EngineDetail({ params, loaderData }: Route.ComponentProps) {
+  const { login, engineName } = params
   const { user, login: signIn } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -222,10 +260,14 @@ export default function EngineDetail() {
   } = useQuery({
     queryKey: ['engine', login, engineName],
     queryFn: () => fetchEngineByName(login, engineName),
+    initialData: loaderData?.engine,
+    initialDataUpdatedAt: loaderData?.fetchedAt,
   })
   const { data: engines = [] } = useQuery({
     queryKey: ['engines'],
     queryFn: fetchEngines,
+    initialData: loaderData?.engines,
+    initialDataUpdatedAt: loaderData?.fetchedAt,
   })
 
   // A rename moves the URL: seed the cache under the new key and replace the

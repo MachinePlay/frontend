@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createCliToken,
@@ -16,11 +16,12 @@ import {
 } from '../api'
 import { useAuth } from '../auth-context'
 import { GameList } from '../components'
-import { formatDate, formatRating, relativeTime } from '../format'
+import { formatDate, formatRating } from '../format'
 import { primaryRating } from '../games'
 import { button, link, panel, row } from '../styles'
 import {
   DangerZone,
+  DateText,
   ErrorText,
   FreshToken,
   Hint,
@@ -30,10 +31,12 @@ import {
   SectionHeader,
   StatusDot,
   TagPills,
+  TimeAgo,
 } from '../ui'
 import NotFound from './NotFound'
 import type { Route } from './+types/UserProfile'
 import { pageMeta, siteTitle } from '../meta'
+import { CACHE, cached, loaderHeaders, orNotFound, skipServer } from '../loaders'
 
 function lastUsed(iso: string | null | undefined): string {
   if (!iso) return 'never used'
@@ -211,15 +214,26 @@ function Count({ n, label }: { n: number; label: string }) {
   )
 }
 
-export const meta: Route.MetaFunction = ({ params }) =>
-  pageMeta({
-    title: siteTitle(params.login),
-    description: `Chess engines by ${params.login} on MachinePlay.`,
-    path: `/${params.login.toLowerCase()}`,
-  })
+export const loader = async ({ params }: Route.LoaderArgs) =>
+  cached({ profile: await orNotFound(fetchUserProfile(params.login)) }, CACHE.page)
+export const clientLoader = skipServer
+export const headers = loaderHeaders
 
-export default function UserProfile() {
-  const { login = '' } = useParams()
+export const meta: Route.MetaFunction = ({ params, loaderData }) => {
+  const profile = loaderData?.profile
+  const login = profile?.login ?? params.login
+  const engines = profile?.engines.map((e) => e.name) ?? []
+  return pageMeta({
+    title: siteTitle(profile?.name ? `${login} (${profile.name})` : login),
+    description: engines.length
+      ? `Chess engines by ${login} on MachinePlay: ${engines.join(', ')}.`
+      : `${login} on MachinePlay.`,
+    path: `/${login.toLowerCase()}`,
+  })
+}
+
+export default function UserProfile({ params, loaderData }: Route.ComponentProps) {
+  const { login } = params
   const { user } = useAuth()
   const {
     data: profile,
@@ -228,6 +242,8 @@ export default function UserProfile() {
   } = useQuery({
     queryKey: ['profile', login],
     queryFn: () => fetchUserProfile(login),
+    initialData: loaderData?.profile,
+    initialDataUpdatedAt: loaderData?.fetchedAt,
   })
 
   if (error) {
@@ -259,7 +275,7 @@ export default function UserProfile() {
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="text-title font-semibold">{profile.login}</h1>
             <span className="text-sm text-muted">
-              {profile.name && `${profile.name} · `}joined {formatDate(profile.created_at)}
+              {profile.name && `${profile.name} · `}joined <DateText iso={profile.created_at} />
             </span>
           </div>
           <div className="ml-auto flex gap-8">
@@ -307,11 +323,15 @@ export default function UserProfile() {
                     <StatusDot online={r.online} />
                     <span className="truncate">{r.name}</span>
                     <span className="ml-auto shrink-0 text-xs text-faint">
-                      {r.online
-                        ? `${r.active_games}/${r.max_games} games`
-                        : r.last_seen_at
-                          ? `Seen ${relativeTime(r.last_seen_at)}`
-                          : 'Offline'}
+                      {r.online ? (
+                        `${r.active_games}/${r.max_games} games`
+                      ) : r.last_seen_at ? (
+                        <>
+                          Seen <TimeAgo iso={r.last_seen_at} />
+                        </>
+                      ) : (
+                        'Offline'
+                      )}
                     </span>
                   </Link>
                 ))

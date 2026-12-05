@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router'
+import { Link } from 'react-router'
 import {
   fetchRunner,
   isNotFound,
@@ -11,7 +11,7 @@ import {
 import { GameList, GameRow } from '../components'
 import { useAuth } from '../auth-context'
 import { useRunnerStream } from '../useRunnerStream'
-import { formatBytes, formatCount, relativeTime } from '../format'
+import { formatBytes, formatCount } from '../format'
 import { moveNumber } from '../games'
 import { button, panel } from '../styles'
 import {
@@ -24,10 +24,12 @@ import {
   Page,
   SectionHeader,
   StatusDot,
+  TimeAgo,
 } from '../ui'
 import NotFound from './NotFound'
 import type { Route } from './+types/RunnerDetail'
 import { pageMeta, siteTitle } from '../meta'
+import { CACHE, cached, loaderHeaders, orNotFound, skipServer } from '../loaders'
 
 function Facts({ title, rows }: { title: string; rows: [string, ReactNode][] }) {
   return (
@@ -45,11 +47,24 @@ function Facts({ title, rows }: { title: string; rows: [string, ReactNode][] }) 
   )
 }
 
-export const meta: Route.MetaFunction = ({ params }) =>
-  pageMeta({ title: siteTitle('Runner'), path: `/runners/${params.id}` })
+export const loader = async ({ params }: Route.LoaderArgs) =>
+  cached({ runner: await orNotFound(fetchRunner(params.id)) }, CACHE.live)
+export const clientLoader = skipServer
+export const headers = loaderHeaders
 
-export default function RunnerDetail() {
-  const { id = '' } = useParams()
+export const meta: Route.MetaFunction = ({ params, loaderData }) => {
+  const runner = loaderData?.runner
+  return pageMeta({
+    title: siteTitle(runner ? `${runner.name} · runner` : 'Runner'),
+    description: runner
+      ? `${runner.name}, a MachinePlay runner owned by ${runner.owner_login}${runner.hardware ? `: ${runner.hardware.cpu_model}` : ''}.`
+      : undefined,
+    path: `/runners/${params.id}`,
+  })
+}
+
+export default function RunnerDetail({ params, loaderData }: Route.ComponentProps) {
+  const { id } = params
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [editing, setEditing] = useState(false)
@@ -60,6 +75,8 @@ export default function RunnerDetail() {
   } = useQuery({
     queryKey: ['runner', id],
     queryFn: () => fetchRunner(id),
+    initialData: loaderData?.runner,
+    initialDataUpdatedAt: loaderData?.fetchedAt,
     staleTime: 5_000,
     refetchInterval: (q) => (q.state.data?.online ? 5_000 : false),
   })
@@ -226,7 +243,7 @@ export default function RunnerDetail() {
               ['Capacity', `${activeGames} / ${runner.max_games} games`],
               [
                 'Last seen',
-                online ? 'Now' : runner.last_seen_at ? relativeTime(runner.last_seen_at) : '—',
+                online ? 'Now' : runner.last_seen_at ? <TimeAgo iso={runner.last_seen_at} /> : '—',
               ],
               [
                 'Runner ID',

@@ -34,7 +34,10 @@ import type {
   UserProfileOut,
 } from './api/generated'
 
-export const API_URL = import.meta.env.VITE_API_URL as string
+// Server renders reach the backend directly, not through the public hostname.
+export const API_URL = import.meta.env.SSR
+  ? (process.env.API_INTERNAL_URL ?? import.meta.env.VITE_API_URL)
+  : import.meta.env.VITE_API_URL
 
 export class ApiError extends Error {
   /** HTTP status, or 0 when the request never got an answer at all. */

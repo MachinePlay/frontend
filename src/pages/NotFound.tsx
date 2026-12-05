@@ -1,10 +1,16 @@
 import { Link } from 'react-router'
 import { button } from '../styles'
 import { Page } from '../ui'
-import type { Route } from './+types/NotFound'
-import { pageMeta, siteTitle } from '../meta'
+import { notFound } from '../loaders'
 
-export const meta: Route.MetaFunction = () => pageMeta({ title: siteTitle('Page not found'), noindex: true })
+// The 404 itself renders in SiteLayout's ErrorBoundary. The client bundle
+// drops `loader`, so `clientLoader` can't just reuse it.
+export const loader = () => {
+  throw notFound()
+}
+export const clientLoader = () => {
+  throw notFound()
+}
 
 export default function NotFound() {
   return (

@@ -4,12 +4,13 @@ import { Link } from 'react-router'
 import { fetchTournaments, tournamentUrl, type TournamentStatus } from '../api'
 import { useAuth } from '../auth-context'
 import { TournamentStatusPill } from '../components'
-import { formatLabel, relativeTime } from '../format'
+import { formatLabel } from '../format'
 import { button, row, tableHead } from '../styles'
 import { formatTc } from '../tc'
-import { Hint, Page, PageHeader, Segmented, Switch, ThinProgress } from '../ui'
+import { Hint, Page, PageHeader, Segmented, Switch, ThinProgress, TimeAgo } from '../ui'
 import type { Route } from './+types/Tournaments'
 import { pageMeta, siteTitle } from '../meta'
+import { CACHE, cached, loaderHeaders, skipServer } from '../loaders'
 
 type Filter = 'all' | TournamentStatus
 
@@ -23,6 +24,11 @@ const FILTERS = [
 const grid =
   'grid grid-cols-[minmax(0,1fr)_100px] gap-3 sm:grid-cols-[minmax(0,1.5fr)_120px_80px_minmax(0,1fr)_110px_90px]'
 
+export const loader = async () =>
+  cached({ tournaments: await fetchTournaments() }, CACHE.live)
+export const clientLoader = skipServer
+export const headers = loaderHeaders
+
 export const meta: Route.MetaFunction = () =>
   pageMeta({
     title: siteTitle('Tournaments'),
@@ -30,13 +36,15 @@ export const meta: Route.MetaFunction = () =>
     path: '/tournament',
   })
 
-export default function Tournaments() {
+export default function Tournaments({ loaderData }: Route.ComponentProps) {
   const { user } = useAuth()
   const [filter, setFilter] = useState<Filter>('all')
   const [mine, setMine] = useState(false)
   const { data: tournaments, error } = useQuery({
     queryKey: ['tournaments'],
     queryFn: fetchTournaments,
+    initialData: loaderData?.tournaments,
+    initialDataUpdatedAt: loaderData?.fetchedAt,
     refetchInterval: 5_000,
   })
 
@@ -122,7 +130,7 @@ export default function Tournaments() {
                   <TournamentStatusPill status={t.status} />
                 </span>
                 <span className="hidden text-right text-meta text-faint sm:block">
-                  {relativeTime(t.created_at)}
+                  <TimeAgo iso={t.created_at} />
                 </span>
               </Link>
             ))

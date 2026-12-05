@@ -5,13 +5,13 @@ import {
   RATING_CATEGORIES,
   capitalize,
   formatRating,
-  relativeTime,
 } from '../format'
 import { busiestCategory } from '../games'
 import { button, field, row, tableHead } from '../styles'
-import { Hint, Page, PageHeader, Segmented, Select, TagPills } from '../ui'
+import { Hint, Page, PageHeader, Segmented, Select, TagPills, TimeAgo } from '../ui'
 import type { Route } from './+types/Engines'
 import { pageMeta, siteTitle } from '../meta'
+import { CACHE, cached, loaderHeaders, skipServer } from '../loaders'
 
 type Sort = 'rating' | 'newest' | 'games'
 
@@ -105,11 +105,15 @@ function EngineTableRow({
         {e.version_count || <span className="text-loss">0</span>}
       </span>
       <span className="hidden text-right text-meta text-faint sm:block">
-        {e.last_game_at ? relativeTime(e.last_game_at) : '—'}
+        {e.last_game_at ? <TimeAgo iso={e.last_game_at} /> : '—'}
       </span>
     </Link>
   )
 }
+
+export const loader = async () => cached({ engines: await fetchEngines() }, CACHE.page)
+export const clientLoader = skipServer
+export const headers = loaderHeaders
 
 export const meta: Route.MetaFunction = () =>
   pageMeta({
@@ -118,7 +122,7 @@ export const meta: Route.MetaFunction = () =>
     path: '/engine',
   })
 
-export default function Engines() {
+export default function Engines({ loaderData }: Route.ComponentProps) {
   const [params, setParams] = useSearchParams()
   const sort = (SORTS.find((s) => s.value === params.get('sort'))?.value ??
     'rating') as Sort
@@ -127,6 +131,8 @@ export default function Engines() {
   const { data: engines, error } = useQuery({
     queryKey: ['engines'],
     queryFn: fetchEngines,
+    initialData: loaderData?.engines,
+    initialDataUpdatedAt: loaderData?.fetchedAt,
   })
 
   const set = (key: string, value: string | null) =>

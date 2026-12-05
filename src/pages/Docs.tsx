@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { NavLink, useLocation, useNavigate, useParams } from 'react-router'
-import { DOCS, docPath, renderMarkdown, type TocEntry } from '../docs'
+import { data, NavLink, useLocation, useNavigate } from 'react-router'
+import { DOCS, docPath, renderMarkdown, type Doc, type TocEntry } from '../docs'
 import '../docs/figures/game-tree.js'
 import 'highlight.js/styles/github-dark.css'
 import { Page } from '../ui'
-import NotFound from './NotFound'
 import type { Route } from './+types/Docs'
 import { pageMeta, siteTitle } from '../meta'
+import { CACHE, cacheFor, notFound } from '../loaders'
 
 /** The id of the last heading scrolled past the top of the viewport. */
 function useActiveHeading(toc: TocEntry[]): string | null {
@@ -59,27 +59,40 @@ function Toc({ toc, active }: { toc: TocEntry[]; active: string | null }) {
   )
 }
 
+function findDoc(slug: string | undefined): Doc {
+  const doc = DOCS.find((d) => d.slug === (slug ?? ''))
+  if (!doc) throw notFound()
+  return doc
+}
+
+// Docs change only with a deploy, which clears nginx's cache.
+export const loader = ({ params }: Route.LoaderArgs) => {
+  findDoc(params.slug)
+  return data(null, { headers: cacheFor(CACHE.docs) })
+}
+export const clientLoader = ({ params }: Route.ClientLoaderArgs) => {
+  findDoc(params.slug)
+  return null
+}
+export const headers: Route.HeadersFunction = ({ loaderHeaders }) => loaderHeaders
+
 export const meta: Route.MetaFunction = ({ params }) => {
-  const doc = DOCS.find((d) => d.slug === (params.slug ?? ''))
-  if (!doc) return pageMeta({ title: siteTitle('Page not found'), noindex: true })
+  const doc = findDoc(params.slug)
   return pageMeta({ title: siteTitle(doc.title), description: doc.description, path: docPath(doc) })
 }
 
-export default function Docs() {
-  const { slug } = useParams()
-  const doc = DOCS.find((d) => d.slug === (slug ?? ''))
-  const rendered = useMemo(() => (doc ? renderMarkdown(doc.source) : null), [doc])
+export default function Docs({ params }: Route.ComponentProps) {
+  const doc = findDoc(params.slug)
+  const rendered = useMemo(() => renderMarkdown(doc.source), [doc])
   const navigate = useNavigate()
   const { hash } = useLocation()
-  const active = useActiveHeading(rendered?.toc ?? [])
+  const active = useActiveHeading(rendered.toc)
 
   // The content lands after the browser tried to scroll to the hash.
   useEffect(() => {
     if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView()
     else window.scrollTo(0, 0)
   }, [rendered, hash])
-
-  if (!doc || !rendered) return <NotFound />
 
   // Route the markdown's internal <a href="/..."> links client-side.
   function onClick(e: React.MouseEvent) {
@@ -139,8 +152,10 @@ export default function Docs() {
             </span>
           </div>
         )}
+        {/* <game-tree> figures draw themselves before React hydrates. */}
         <div
           onClick={onClick}
+          suppressHydrationWarning
           className="docs-prose prose prose-invert max-w-none"
           dangerouslySetInnerHTML={{ __html: rendered.html }}
         />

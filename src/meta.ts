@@ -1,4 +1,4 @@
-import type { MetaDescriptor } from 'react-router'
+import { isRouteErrorResponse, type MetaDescriptor } from 'react-router'
 
 const SITE_URL = 'https://machineplay.org'
 
@@ -26,3 +26,11 @@ export function pageMeta({
 }
 
 export const siteTitle = (page: string) => `${page} · MachinePlay`
+
+export const errorMeta = (error: unknown): MetaDescriptor[] =>
+  pageMeta({
+    title: siteTitle(
+      isRouteErrorResponse(error) && error.status === 404 ? 'Page not found' : 'Error',
+    ),
+    noindex: true,
+  })

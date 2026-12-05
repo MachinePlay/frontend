@@ -5,9 +5,9 @@ import { Chessground } from './Chessground'
 import { gameUrl, type Game, type TournamentStatus } from './api'
 import { barFill } from './eval'
 import { capitalize, formatClock } from './format'
-import { finishedMeta, moveNumber, resultText } from './games'
+import { moveNumber, resultText } from './games'
 import { formatTc } from './tc'
-import { Hint, LiveDot } from './ui'
+import { Hint, LiveDot, TimeAgo } from './ui'
 
 /** Fields shared by `Game` and the lean `TournamentGameRow`. */
 type GameRowData = Pick<
@@ -22,17 +22,32 @@ type GameRowData = Pick<
   | 'ended_at'
 >
 
+/** "Checkmate · 4m ago" for a list row. */
+export function FinishedMeta({
+  game,
+}: {
+  game: Pick<Game, 'reason' | 'created_at' | 'ended_at'>
+}) {
+  const iso = game.ended_at ?? game.created_at
+  if (!game.reason) return <TimeAgo iso={iso} capital />
+  return (
+    <>
+      {capitalize(game.reason)} · <TimeAgo iso={iso} />
+    </>
+  )
+}
+
 function defaultMeta(game: GameRowData): ReactNode {
   if (game.status === 'playing') return 'In progress'
   if (game.status === 'pending') return 'Pending'
   if (game.status === 'aborted') {
     return (
       <>
-        <span className="text-loss">Aborted</span> · {finishedMeta(game)}
+        <span className="text-loss">Aborted</span> · <FinishedMeta game={game} />
       </>
     )
   }
-  return finishedMeta(game)
+  return <FinishedMeta game={game} />
 }
 
 /** "white – black", a meta line and the result: one hairline row. */

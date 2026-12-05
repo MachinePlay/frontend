@@ -1,5 +1,5 @@
 import type { Engine, Game, Rating, RatingCategory } from './api'
-import { RATING_CATEGORIES, capitalize, formatResult, relativeTime } from './format'
+import { RATING_CATEGORIES, formatResult } from './format'
 
 export type Outcome = 'W' | 'D' | 'L' | 'live'
 
@@ -18,14 +18,6 @@ export function outcomeFor(
     (game.result === '0-1' && game.white_id === engineId) ||
     (game.result === '1-0' && game.black_id === engineId)
   return won ? 'W' : lost ? 'L' : null
-}
-
-/** "Checkmate · 4m ago" for a list row. */
-export function finishedMeta(
-  game: Pick<Game, 'reason' | 'created_at' | 'ended_at'>,
-): string {
-  const ago = relativeTime(game.ended_at ?? game.created_at)
-  return game.reason ? `${capitalize(game.reason)} · ${ago}` : capitalize(ago)
 }
 
 export const resultText = (game: Pick<Game, 'status' | 'result'>): string =>

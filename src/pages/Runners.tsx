@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { fetchRunners, runnerUrl, type Runner, type RunnerLive } from '../api'
-import { formatBytes, relativeTime } from '../format'
+import { formatBytes } from '../format'
 import { link, panel } from '../styles'
-import { Hint, Meter, Page, PageHeader, StatusDot } from '../ui'
+import { Hint, Meter, Page, PageHeader, StatusDot, TimeAgo } from '../ui'
 import { useRunnerStream } from '../useRunnerStream'
 import type { Route } from './+types/Runners'
 import { pageMeta, siteTitle } from '../meta'
+import { CACHE, cached, loaderHeaders, skipServer } from '../loaders'
 
 function hardwareLine(runner: Runner): string | null {
   const hw = runner.hardware
@@ -30,11 +31,15 @@ function RunnerCard({ runner, live }: { runner: Runner; live?: RunnerLive }) {
         <span className="min-w-0 truncate font-medium">{runner.name}</span>
         <span className="shrink-0 text-meta text-faint">{runner.owner_login}</span>
         <span className="ml-auto shrink-0 text-meta text-muted">
-          {online
-            ? 'Online'
-            : runner.last_seen_at
-              ? `Seen ${relativeTime(runner.last_seen_at)}`
-              : 'Offline'}
+          {online ? (
+            'Online'
+          ) : runner.last_seen_at ? (
+            <>
+              Seen <TimeAgo iso={runner.last_seen_at} />
+            </>
+          ) : (
+            'Offline'
+          )}
         </span>
       </div>
       <div className="grid grid-cols-3 gap-5">
@@ -55,6 +60,10 @@ function RunnerCard({ runner, live }: { runner: Runner; live?: RunnerLive }) {
   )
 }
 
+export const loader = async () => cached({ runners: await fetchRunners() }, CACHE.live)
+export const clientLoader = skipServer
+export const headers = loaderHeaders
+
 export const meta: Route.MetaFunction = () =>
   pageMeta({
     title: siteTitle('Runners'),
@@ -62,10 +71,12 @@ export const meta: Route.MetaFunction = () =>
     path: '/runners',
   })
 
-export default function Runners() {
+export default function Runners({ loaderData }: Route.ComponentProps) {
   const { data: runners, error } = useQuery({
     queryKey: ['runners'],
     queryFn: fetchRunners,
+    initialData: loaderData?.runners,
+    initialDataUpdatedAt: loaderData?.fetchedAt,
     staleTime: 5_000,
   })
   const live = useRunnerStream()

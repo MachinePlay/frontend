@@ -14,7 +14,7 @@ export default defineConfig([
       tseslint.configs.recommended,
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite({
-        allowExportNames: ['meta', 'headers', 'loader', 'ErrorBoundary', 'Layout'],
+        allowExportNames: ['meta', 'headers', 'loader', 'clientLoader', 'ErrorBoundary', 'Layout'],
       }),
     ],
     languageOptions: {

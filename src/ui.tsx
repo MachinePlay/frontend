@@ -7,10 +7,19 @@ import {
   type ReactNode,
 } from 'react'
 import { ApiError, isUnreachable, type Rating, type RatingCategory } from './api'
-import { RATING_CATEGORIES, formatDelta, formatRating } from './format'
+import {
+  RATING_CATEGORIES,
+  capitalize,
+  formatDate,
+  formatDelta,
+  formatRating,
+  relativeTime,
+  utcDate,
+} from './format'
 import { type Outcome } from './games'
 import { button, deltaTone, field, page } from './styles'
 import { useCopy } from './useCopy'
+import { useHydrated } from './useHydrated'
 
 export function Page({
   className = '',
@@ -111,6 +120,17 @@ export function LoadError({
       </div>
     </Page>
   )
+}
+
+/** "4m ago" in the browser; the server renders a UTC date. */
+export function TimeAgo({ iso, capital = false }: { iso: string; capital?: boolean }) {
+  const text = useHydrated() ? relativeTime(iso) : utcDate(iso)
+  return <time dateTime={iso}>{capital ? capitalize(text) : text}</time>
+}
+
+/** `formatDate` in the browser's timezone; the server renders a UTC date. */
+export function DateText({ iso }: { iso: string }) {
+  return <time dateTime={iso}>{useHydrated() ? formatDate(iso) : utcDate(iso)}</time>
 }
 
 export function Loading() {
