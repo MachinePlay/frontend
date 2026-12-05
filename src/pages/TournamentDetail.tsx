@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link } from 'react-router'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   cancelTournament,
@@ -15,12 +15,13 @@ import {
   type LiveStreamEvent,
   type Standing,
   type TournamentDetail as TournamentDetailData,
+  type TournamentGames,
   type TournamentProgress,
 } from '../api'
 import { GameList, LiveGameGrid, TournamentStatusPill } from '../components'
 import { useAuth } from '../auth-context'
 import { applyLiveEvent } from '../live'
-import { formatDuration, formatLabel, formatRating, relativeTime } from '../format'
+import { formatDuration, formatLabel, formatRating } from '../format'
 import { link, row, tableHead } from '../styles'
 import { formatTc } from '../tc'
 import {
@@ -32,10 +33,12 @@ import {
   RatingDelta,
   SectionHeader,
   Segmented,
+  TimeAgo,
 } from '../ui'
 import NotFound from './NotFound'
 import type { Route } from './+types/TournamentDetail'
 import { pageMeta, siteTitle } from '../meta'
+import { CACHE, cached, loaderHeaders, orNotFound, skipServer } from '../loaders'
 
 const GAMES_PAGE = 50
 
@@ -158,7 +161,16 @@ function ProgressBar({
   )
 }
 
-function Pairings({ id, running }: { id: string; running: boolean }) {
+function Pairings({
+  id,
+  running,
+  initial,
+}: {
+  id: string
+  running: boolean
+  /** The unfiltered first page, from a server render. */
+  initial?: { games: TournamentGames; fetchedAt: number }
+}) {
   const [filter, setFilter] = useState<Filter>('all')
   const status: GameStatus | undefined = filter === 'all' ? undefined : filter
   const { data, error, isFetching, fetchNextPage, hasNextPage } =
@@ -167,6 +179,9 @@ function Pairings({ id, running }: { id: string; running: boolean }) {
       queryFn: ({ pageParam }) =>
         fetchTournamentGames(id, { status, limit: GAMES_PAGE, offset: pageParam }),
       initialPageParam: 0,
+      initialData:
+        initial && filter === 'all' ? { pages: [initial.games], pageParams: [0] } : undefined,
+      initialDataUpdatedAt: initial?.fetchedAt,
       getNextPageParam: (last, pages) => {
         const loaded = pages.reduce((n, p) => n + p.games.length, 0)
         return loaded < last.total ? loaded : undefined
@@ -209,11 +224,46 @@ function Pairings({ id, running }: { id: string; running: boolean }) {
   )
 }
 
-export const meta: Route.MetaFunction = ({ params }) =>
-  pageMeta({ title: siteTitle('Tournament'), path: `/tournament/${params.id}` })
+export async function loader({ params }: Route.LoaderArgs) {
+  const [tournament, games] = await Promise.all([
+    orNotFound(fetchTournament(params.id)),
+    fetchTournamentGames(params.id, { limit: GAMES_PAGE, offset: 0 }),
+  ])
+  const runner = await fetchRunner(tournament.runner_id).catch(() => null)
+  return cached(
+    { tournament, games, runner },
+    tournament.status === 'running' ? CACHE.live : CACHE.page,
+  )
+}
+export const clientLoader = skipServer
+export const headers = loaderHeaders
 
-export default function TournamentDetail() {
-  const { id = '' } = useParams()
+function describe(t: TournamentDetailData): string {
+  const kind = `${formatLabel(t.format)} of ${t.participants.length} engines: ${t.progress.total} games at ${formatTc(t.tc)}, ${t.rated ? `rated ${t.rating_category}` : 'unrated'}.`
+  const top = t.standings[0]
+  if (!top) return kind
+  const leader = `${top.engine_name} ${top.version_name}`
+  const score = `${top.score}/${top.played}`
+  const standing =
+    t.status === 'completed'
+      ? `Won by ${leader} with ${score}.`
+      : t.status === 'running'
+        ? `${leader} leads with ${score}.`
+        : `Aborted with ${leader} on ${score}.`
+  return `${kind} ${standing}`
+}
+
+export const meta: Route.MetaFunction = ({ params, loaderData }) => {
+  const t = loaderData?.tournament
+  return pageMeta({
+    title: siteTitle(t ? t.name : 'Tournament'),
+    description: t ? describe(t) : undefined,
+    path: `/tournament/${params.id}`,
+  })
+}
+
+export default function TournamentDetail({ params, loaderData }: Route.ComponentProps) {
+  const { id } = params
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const {
@@ -223,12 +273,16 @@ export default function TournamentDetail() {
   } = useQuery({
     queryKey: ['tournament', id],
     queryFn: () => fetchTournament(id),
+    initialData: loaderData?.tournament,
+    initialDataUpdatedAt: loaderData?.fetchedAt,
     refetchInterval: (query) =>
       query.state.data?.status === 'running' ? 3_000 : false,
   })
   const { data: runner } = useQuery({
     queryKey: ['runner', t?.runner_id],
     queryFn: () => fetchRunner(t!.runner_id),
+    initialData: loaderData?.runner ?? undefined,
+    initialDataUpdatedAt: loaderData?.fetchedAt,
     enabled: t !== undefined,
     staleTime: 60_000,
   })
@@ -322,11 +376,20 @@ export default function TournamentDetail() {
         )}
       </div>
 
-      <Pairings id={t.id} running={t.status === 'running'} />
+      <Pairings
+        id={t.id}
+        running={t.status === 'running'}
+        initial={loaderData ? { games: loaderData.games, fetchedAt: loaderData.fetchedAt } : undefined}
+      />
 
       <p className="text-xs text-faint">
-        Created {relativeTime(t.created_at)}
-        {t.ended_at && <> · ended {relativeTime(t.ended_at)}</>}
+        Created <TimeAgo iso={t.created_at} />
+        {t.ended_at && (
+          <>
+            {' '}
+            · ended <TimeAgo iso={t.ended_at} />
+          </>
+        )}
       </p>
     </Page>
   )

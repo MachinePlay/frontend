@@ -4,7 +4,6 @@ import {
   gameStreamUrl,
   type GameDetail,
   type GameStatus,
-  type RatingChange,
   type SearchInfo,
   type StreamEvent,
   type UciLine,
@@ -36,63 +35,68 @@ export type Clocks = { white: number; black: number; updatedAt: number }
 
 export type ConnStatus = 'connecting' | 'connected' | 'error' | 'disconnected'
 
-/** One game's live state: the initial fetch, then SSE updates while playing. */
-export function useGame(id: string | undefined) {
-  const [loadError, setLoadError] = useState<unknown>(null)
-  // The fetch as it came: fields the stream never changes.
-  const [detail, setDetail] = useState<GameDetail | null>(null)
-  const [connStatus, setConnStatus] = useState<ConnStatus>('connecting')
-  const [whiteName, setWhiteName] = useState<string | null>(null)
-  const [blackName, setBlackName] = useState<string | null>(null)
-  // Fetch-only: stream events don't carry versions.
-  const [whiteVersion, setWhiteVersion] = useState<string | null>(null)
-  const [blackVersion, setBlackVersion] = useState<string | null>(null)
-  const [tc, setTc] = useState<string | null>(null)
-  // Fetch-only too: a game is rated after its end event.
-  const [whiteRating, setWhiteRating] = useState<RatingChange | null>(null)
-  const [blackRating, setBlackRating] = useState<RatingChange | null>(null)
-  const [runnerId, setRunnerId] = useState<string | null>(null)
-  const [bookPlies, setBookPlies] = useState(0)
-  const [moves, setMoves] = useState<string[]>([])
+/** What the stream changes; the rest comes from `detail` alone. */
+type Live = {
+  whiteName: string | null
+  blackName: string | null
+  moves: string[]
   // Parallel to `moves`.
-  const [evals, setEvals] = useState<(SearchInfo | null)[]>([])
+  evals: (SearchInfo | null)[]
+  uciLines: LoggedLine[]
+  result: string | null
+  reason: string | null
+  status: GameStatus | null
+  clocks: Clocks | null
+}
+
+const EMPTY: Live = {
+  whiteName: null,
+  blackName: null,
+  moves: [],
+  evals: [],
+  uciLines: [],
+  result: null,
+  reason: null,
+  status: null,
+  clocks: null,
+}
+
+const fromDetail = (g: GameDetail, at: number, uciLines: LoggedLine[]): Live => ({
+  whiteName: g.white_name,
+  blackName: g.black_name,
+  moves: g.moves,
+  evals: g.evals ?? [],
+  uciLines,
+  result: g.result,
+  reason: g.reason ?? null,
+  status: g.status,
+  clocks: { white: g.white_clock, black: g.black_clock, updatedAt: at },
+})
+
+/** One game's state: `initial` (a server render's) or a fetch, then SSE
+    updates while playing. */
+export function useGame(id: string, initial?: { game: GameDetail; fetchedAt: number }) {
+  const nextSeq = useRef(initial?.game.uci_tail?.length ?? 0)
+  const [loadError, setLoadError] = useState<unknown>(null)
+  const [detail, setDetail] = useState<GameDetail | null>(initial?.game ?? null)
+  const [live, setLive] = useState<Live>(() =>
+    initial
+      ? fromDetail(initial.game, initial.fetchedAt, tag(initial.game.uci_tail ?? [], { current: 0 }))
+      : EMPTY,
+  )
+  const [connStatus, setConnStatus] = useState<ConnStatus>('connecting')
   const [liveSearch, setLiveSearch] = useState<LiveSearch | null>(null)
-  const [uciLines, setUciLines] = useState<LoggedLine[]>([])
-  const nextSeq = useRef(0)
-  const [result, setResult] = useState<string | null>(null)
-  const [reason, setReason] = useState<string | null>(null)
-  const [status, setStatus] = useState<GameStatus | null>(null)
-  const [clocks, setClocks] = useState<Clocks | null>(null)
   // When the stream reported the end: the page watched it happen.
   const [endedAt, setEndedAt] = useState<number | null>(null)
 
   useEffect(() => {
-    if (!id) return
+    if (detail) return
     let cancelled = false
     fetchGame(id)
       .then((g) => {
         if (cancelled) return
         setDetail(g)
-        setWhiteName(g.white_name)
-        setBlackName(g.black_name)
-        setWhiteVersion(g.white_version_name)
-        setBlackVersion(g.black_version_name)
-        setTc(g.tc)
-        setWhiteRating(g.white_rating ?? null)
-        setBlackRating(g.black_rating ?? null)
-        setRunnerId(g.runner_id ?? null)
-        setBookPlies(g.book_plies ?? 0)
-        setMoves(g.moves)
-        setEvals(g.evals ?? [])
-        setUciLines(tag(g.uci_tail ?? [], nextSeq))
-        setResult(g.result)
-        setReason(g.reason ?? null)
-        setStatus(g.status)
-        setClocks({
-          white: g.white_clock,
-          black: g.black_clock,
-          updatedAt: Date.now(),
-        })
+        setLive(fromDetail(g, Date.now(), tag(g.uci_tail ?? [], nextSeq)))
       })
       .catch((e: unknown) => {
         if (!cancelled) setLoadError(e)
@@ -100,10 +104,10 @@ export function useGame(id: string | undefined) {
     return () => {
       cancelled = true
     }
-  }, [id])
+  }, [id, detail])
 
+  const status = live.status
   useEffect(() => {
-    if (!id) return
     if (status !== 'playing') return
     const es = new EventSource(gameStreamUrl(id))
     es.onopen = () => setConnStatus('connected')
@@ -113,51 +117,68 @@ export function useGame(id: string | undefined) {
       )
     es.onmessage = (e) => {
       const event: StreamEvent = JSON.parse(e.data)
+      const clocksOf = (ev: { white_clock: number; black_clock: number }): Clocks => ({
+        white: ev.white_clock,
+        black: ev.black_clock,
+        updatedAt: Date.now(),
+      })
 
       if (event.type === 'fen') {
-        setWhiteName(event.white_name)
-        setBlackName(event.black_name)
-        setMoves(event.moves ?? [])
-        setEvals(event.evals ?? [])
-        setResult(event.result)
-        setClocks({
-          white: event.white_clock,
-          black: event.black_clock,
-          updatedAt: Date.now(),
-        })
-        setStatus(event.status)
+        setLive((s) => ({
+          ...s,
+          whiteName: event.white_name,
+          blackName: event.black_name,
+          moves: event.moves ?? [],
+          evals: event.evals ?? [],
+          result: event.result,
+          clocks: clocksOf(event),
+          status: event.status,
+        }))
       } else if (event.type === 'game_start') {
-        setResult(null)
-        setReason(null)
-        setWhiteName(event.white_name)
-        setBlackName(event.black_name)
-        setMoves([])
-        setEvals([])
-        setUciLines([])
         nextSeq.current = 0
         setLiveSearch(null)
-        setClocks(null)
-        setStatus('playing')
-      } else if (event.type === 'move') {
-        setMoves((prev) => [...prev, event.san])
-        setEvals((prev) => [...prev, event.analysis ?? null])
-        setClocks({
-          white: event.white_clock,
-          black: event.black_clock,
-          updatedAt: Date.now(),
+        setLive({
+          ...EMPTY,
+          whiteName: event.white_name,
+          blackName: event.black_name,
+          status: 'playing',
         })
+      } else if (event.type === 'move') {
+        setLive((s) => ({
+          ...s,
+          moves: [...s.moves, event.san],
+          evals: [...s.evals, event.analysis ?? null],
+          clocks: clocksOf(event),
+        }))
       } else if (event.type === 'engine_info') {
         setLiveSearch({ side: event.side, ply: event.ply, info: event.info })
       } else if (event.type === 'uci_log') {
         const batch = tag(event.lines, nextSeq)
-        setUciLines((prev) => [...prev, ...batch].slice(-UCI_LIMIT))
+        setLive((s) => ({ ...s, uciLines: [...s.uciLines, ...batch].slice(-UCI_LIMIT) }))
       } else if (event.type === 'game_end') {
-        setResult(event.result)
-        setReason(event.reason ?? null)
-        setStatus(event.status ?? 'ended')
-        setEndedAt(Date.now())
         es.close()
         setConnStatus('disconnected')
+        setEndedAt(Date.now())
+        setLive((s) => ({
+          ...s,
+          result: event.result,
+          reason: event.reason ?? null,
+          status: event.status ?? 'ended',
+        }))
+        // A page rendered mid-game may connect after the end and get only
+        // this event: the final moves, clocks and status come from a refetch.
+        fetchGame(id)
+          .then((g) => {
+            setDetail(g)
+            setLive((s) =>
+              fromDetail(
+                g,
+                Date.now(),
+                s.uciLines.length ? s.uciLines : tag(g.uci_tail ?? [], nextSeq),
+              ),
+            )
+          })
+          .catch(() => {})
       }
     }
     return () => es.close()
@@ -167,23 +188,16 @@ export function useGame(id: string | undefined) {
     loadError,
     detail,
     connStatus,
-    whiteName,
-    blackName,
-    whiteVersion,
-    blackVersion,
-    whiteRating,
-    blackRating,
-    tc,
-    runnerId,
-    bookPlies,
-    moves,
-    evals,
+    ...live,
+    whiteVersion: detail?.white_version_name ?? null,
+    blackVersion: detail?.black_version_name ?? null,
+    // A game is rated after its end event, so only a refetch brings these.
+    whiteRating: detail?.white_rating ?? null,
+    blackRating: detail?.black_rating ?? null,
+    tc: detail?.tc ?? null,
+    runnerId: detail?.runner_id ?? null,
+    bookPlies: detail?.book_plies ?? 0,
     liveSearch,
-    uciLines,
-    result,
-    reason,
-    status,
-    clocks,
     endedAt,
   }
 }

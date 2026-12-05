@@ -26,7 +26,8 @@ function Clock({
   since: number
   ticking: boolean
 }) {
-  const [now, setNow] = useState(() => Date.now())
+  // Starts at `since`, so the server and the hydrating browser agree.
+  const [now, setNow] = useState(since)
 
   useEffect(() => {
     if (!ticking) return

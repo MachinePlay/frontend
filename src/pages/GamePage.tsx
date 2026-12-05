@@ -1,23 +1,22 @@
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link } from 'react-router'
 import type { Config } from '@lichess-org/chessground/config'
 import { FlipButton, MoveList, MoveNav, PlayerBar } from '../BoardParts'
 import { captured } from '../captured'
 import { Chessground } from '../Chessground'
 import {
   cancelGame,
+  fetchGame,
   isNotFound,
   runnerUrl,
   tournamentUrl,
+  type GameDetail,
   type SearchInfo,
 } from '../api'
 import { useAuth } from '../auth-context'
 import { EvalBar } from '../EvalBar'
 import { evalsAt, formatEval, toWhite } from '../eval'
-import {
-  capitalize,
-  formatResult,
-} from '../format'
+import { capitalize, formatResult, utcDate } from '../format'
 import { moveNumber } from '../games'
 import { GameDebug } from '../GameDebug'
 import { EngineSearch, EvalGraph } from '../GameLines'
@@ -37,6 +36,7 @@ import { usePositions } from '../usePositions'
 import NotFound from './NotFound'
 import type { Route } from './+types/GamePage'
 import { pageMeta, siteTitle } from '../meta'
+import { CACHE, cached, loaderHeaders, orNotFound, skipServer } from '../loaders'
 
 const TABS = [
   { value: 'moves', label: 'Moves' },
@@ -47,7 +47,13 @@ type Tab = (typeof TABS)[number]['value']
 
 const Dot = () => <span className="text-faint">·</span>
 
-function GameView({ id }: { id: string }) {
+function GameView({
+  id,
+  initial,
+}: {
+  id: string
+  initial?: { game: GameDetail; fetchedAt: number }
+}) {
   const { user } = useAuth()
   const {
     loadError,
@@ -71,7 +77,7 @@ function GameView({ id }: { id: string }) {
     status: gameStatus,
     clocks,
     endedAt,
-  } = useGame(id)
+  } = useGame(id, initial)
   const [orientation, setOrientation] = useState<'white' | 'black'>('white')
   const [tab, setTab] = useState<Tab>('moves')
 
@@ -347,11 +353,50 @@ function GameView({ id }: { id: string }) {
   )
 }
 
-/** Keyed on the id, so moving to another game starts from a clean slate. */
-export const meta: Route.MetaFunction = ({ params }) =>
-  pageMeta({ title: siteTitle('Game'), path: `/game/${params.id}` })
+export async function loader({ params }: Route.LoaderArgs) {
+  const game = await orNotFound(fetchGame(params.id))
+  const over = game.status === 'ended' || game.status === 'aborted'
+  return cached({ game }, over ? CACHE.finished : CACHE.liveGame)
+}
+export const clientLoader = skipServer
+export const headers = loaderHeaders
 
-export default function GamePage() {
-  const { id = '' } = useParams()
-  return <GameView key={id} id={id} />
+function describe(g: GameDetail): string {
+  const players = `${g.white_name} ${g.white_version_name} vs ${g.black_name} ${g.black_version_name}`
+  const where = g.tournament_name
+    ? ` in ${g.tournament_name}${g.tournament_seq != null ? `, game ${g.tournament_seq + 1}` : ''}`
+    : ''
+  const kind = `${g.rated ? `Rated ${ratingCategory(g.tc)}` : 'Unrated'}, ${formatTc(g.tc)}`
+  const moves = `${moveNumber(g.moves.length)} moves`
+  if (g.status === 'ended') {
+    return `${players}: ${formatResult(g.result)}${g.reason ? ` (${g.reason})` : ''} in ${moves}. ${kind}, played ${utcDate(g.ended_at ?? g.created_at)}${where}.`
+  }
+  if (g.status === 'aborted') {
+    return `${players}, aborted${g.reason ? ` (${g.reason})` : ''}. ${kind}${where}.`
+  }
+  return `${players}, ${g.status === 'playing' ? 'live' : 'waiting to start'}. ${kind}${where}.`
+}
+
+export const meta: Route.MetaFunction = ({ params, loaderData }) => {
+  const g = loaderData?.game
+  const state = !g
+    ? ''
+    : g.status === 'ended'
+      ? formatResult(g.result)
+      : g.status === 'playing'
+        ? 'live'
+        : g.status
+  return pageMeta({
+    title: siteTitle(
+      g ? `${g.white_name} vs ${g.black_name} · ${state} · ${formatTc(g.tc)}` : 'Game',
+    ),
+    description: g ? describe(g) : undefined,
+    path: `/game/${params.id}`,
+    noindex: g?.status === 'aborted',
+  })
+}
+
+/** Keyed on the id, so moving to another game starts from a clean slate. */
+export default function GamePage({ params, loaderData }: Route.ComponentProps) {
+  return <GameView key={params.id} id={params.id} initial={loaderData ?? undefined} />
 }

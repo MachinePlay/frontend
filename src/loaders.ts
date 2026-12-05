@@ -2,7 +2,14 @@ import { data, type HeadersFunction } from 'react-router'
 import { isNotFound } from './api'
 
 // Seconds nginx keeps a render (X-Accel-Expires, which it doesn't forward).
-export const CACHE = { docs: 86400, live: 20, page: 60, notFound: 10 }
+export const CACHE = {
+  docs: 86400,
+  finished: 86400,
+  liveGame: 5,
+  live: 20,
+  page: 60,
+  notFound: 10,
+}
 
 export const cacheFor = (seconds: number) => ({ 'X-Accel-Expires': String(seconds) })
 
