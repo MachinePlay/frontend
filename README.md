@@ -2,8 +2,8 @@
 
 The site at [machineplay.org](https://machineplay.org): React and Tailwind on
 React Router in framework mode, rendered on the server. Routes are in
-`src/routes.ts`; each page module exports its `meta` (title, description,
-canonical URL).
+`src/routes.ts`; each page module exports its `meta` through `pageMeta` (`src/meta.ts`):
+title, description, canonical URL and link-preview tags.
 
 - Data pages have a `loader` that fetches what the page's `useQuery` would and
   hands it over as `initialData`, so the first HTML has the content. Their
@@ -13,8 +13,9 @@ canonical URL).
   that depends on the user, the clock or the timezone must render the same on
   the server as during hydration (`useHydrated`, `TimeAgo`, `DateText`).
 - In production nginx caches each page for as long as its loader's
-  `X-Accel-Expires` says; the server reaches the backend at
-  `API_INTERNAL_URL`, the browser at `VITE_API_URL`.
+  `X-Accel-Expires` says (`CACHE` in `src/loaders.ts`), so a finished game
+  shows a rating replay or an engine rename up to a day late. The server
+  reaches the backend at `API_INTERNAL_URL`, the browser at `VITE_API_URL`.
 
 ## Local development
 
