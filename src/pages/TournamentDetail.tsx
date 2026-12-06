@@ -207,7 +207,7 @@ function Pairings({
         <Hint>Couldn't load the pairings</Hint>
       ) : (
         <>
-          <GameList games={games} empty={data ? 'No games match' : 'Loading…'} />
+          {data && <GameList games={games} empty="No games match" />}
           {hasNextPage && (
             <button
               type="button"

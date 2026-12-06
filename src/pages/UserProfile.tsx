@@ -99,9 +99,7 @@ function TokensPanel() {
       </span>
       {fresh && <FreshToken token={fresh} />}
       {error && <ErrorText>{error}</ErrorText>}
-      {tokens === undefined ? (
-        <Hint>Loading…</Hint>
-      ) : tokens.length === 0 ? (
+      {tokens === undefined ? null : tokens.length === 0 ? (
         <Hint>No tokens yet</Hint>
       ) : (
         <div className="flex flex-col">

@@ -96,11 +96,7 @@ export default function Tournaments({ loaderData }: Route.ComponentProps) {
             <div className="py-3">
               <Hint>Couldn't load tournaments</Hint>
             </div>
-          ) : tournaments === undefined ? (
-            <div className="py-3">
-              <Hint>Loading…</Hint>
-            </div>
-          ) : shown.length === 0 ? (
+          ) : tournaments === undefined ? null : shown.length === 0 ? (
             <div className="py-3">
               <Hint>{all.length ? 'No tournaments match' : 'No tournaments yet'}</Hint>
             </div>

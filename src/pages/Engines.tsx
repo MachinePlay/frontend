@@ -233,11 +233,7 @@ export default function Engines({ loaderData }: Route.ComponentProps) {
             <div className="py-3">
               <Hint>Couldn't load engines</Hint>
             </div>
-          ) : engines === undefined ? (
-            <div className="py-3">
-              <Hint>Loading…</Hint>
-            </div>
-          ) : shown.length === 0 ? (
+          ) : engines === undefined ? null : shown.length === 0 ? (
             <div className="py-3">
               <Hint>{all.length ? 'No engines match' : 'No engines yet'}</Hint>
             </div>

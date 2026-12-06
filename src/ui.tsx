@@ -26,7 +26,7 @@ export function Page({
   children,
 }: {
   className?: string
-  children: ReactNode
+  children?: ReactNode
 }) {
   return <main className={`${page} ${className}`}>{children}</main>
 }
@@ -79,7 +79,7 @@ export function SectionHeader({
   )
 }
 
-/** Muted one-liner for loading and empty states. */
+/** Muted one-liner for empty states. */
 export function Hint({ children }: { children: ReactNode }) {
   return <p className="text-sm text-faint">{children}</p>
 }
@@ -133,12 +133,9 @@ export function DateText({ iso }: { iso: string }) {
   return <time dateTime={iso}>{useHydrated() ? formatDate(iso) : utcDate(iso)}</time>
 }
 
+/** Blank until the page's data arrives: client navigations are fast enough not to announce it. */
 export function Loading() {
-  return (
-    <Page>
-      <Hint>Loading…</Hint>
-    </Page>
-  )
+  return <Page />
 }
 
 export function Segmented<T extends string>({

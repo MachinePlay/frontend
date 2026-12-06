@@ -99,9 +99,7 @@ export default function Runners({ loaderData }: Route.ComponentProps) {
       </PageHeader>
       {error ? (
         <Hint>Couldn't load runners</Hint>
-      ) : runners === undefined ? (
-        <Hint>Loading…</Hint>
-      ) : runners.length === 0 ? (
+      ) : runners === undefined ? null : runners.length === 0 ? (
         <Hint>No runners registered</Hint>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">

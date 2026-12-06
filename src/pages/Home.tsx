@@ -225,9 +225,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </button>
           </div>
         </div>
-        {games === undefined ? (
-          <Hint>Loading…</Hint>
-        ) : live.length > 0 ? (
+        {games === undefined ? null : live.length > 0 ? (
           <LiveGameGrid games={live} />
         ) : lastFinished.length > 0 ? (
           <>
@@ -257,9 +255,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <SectionHeader title="Recent games" />
             {gamesError ? (
               <Hint>Couldn't load games</Hint>
-            ) : games === undefined ? (
-              <Hint>Loading…</Hint>
-            ) : (
+            ) : games === undefined ? null : (
               <GameList games={recent} />
             )}
           </section>
