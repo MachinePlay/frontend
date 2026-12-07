@@ -1113,6 +1113,55 @@
         }
       }
     },
+    "/stream/runners": {
+      "get": {
+        "tags": [
+          "Runners"
+        ],
+        "summary": "Sse Runner Stream",
+        "operationId": "sse_runner_stream",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunnerLiveEvent"
+                },
+                "itemSchema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "string"
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "retry": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/tournament": {
       "post": {
         "tags": [
@@ -1875,55 +1924,6 @@
               "text/event-stream": {
                 "schema": {
                   "$ref": "#/components/schemas/LiveStreamEvent"
-                },
-                "itemSchema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "string"
-                    },
-                    "event": {
-                      "type": "string"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "retry": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "text/event-stream": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/stream/runners": {
-      "get": {
-        "tags": [
-          "Live streaming"
-        ],
-        "summary": "Sse Runner Stream",
-        "operationId": "sse_runner_stream",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "text/event-stream": {
-                "schema": {
-                  "$ref": "#/components/schemas/RunnerLiveEvent"
                 },
                 "itemSchema": {
                   "type": "object",
@@ -5068,7 +5068,7 @@
     },
     {
       "name": "Runners",
-      "description": "The machines that play games: registered runners with their hardware and live online status."
+      "description": "The machines that play games: registered runners with their hardware and live online status, and the runner WebSocket."
     },
     {
       "name": "Games",
@@ -5092,7 +5092,7 @@
     },
     {
       "name": "Live streaming",
-      "description": "Server-Sent Events for live game updates and the runner WebSocket."
+      "description": "Server-Sent Events for live game updates."
     }
   ]
 }

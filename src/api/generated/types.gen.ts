@@ -2570,6 +2570,31 @@ export type UpdateRunnerResponses = {
 
 export type UpdateRunnerResponse = UpdateRunnerResponses[keyof UpdateRunnerResponses];
 
+export type SseRunnerStreamData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/stream/runners';
+};
+
+export type SseRunnerStreamErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type SseRunnerStreamError = SseRunnerStreamErrors[keyof SseRunnerStreamErrors];
+
+export type SseRunnerStreamResponses = {
+    /**
+     * Successful Response
+     */
+    200: RunnerLiveEvent;
+};
+
+export type SseRunnerStreamResponse = SseRunnerStreamResponses[keyof SseRunnerStreamResponses];
+
 export type ListTournamentsData = {
     body?: never;
     path?: never;
@@ -3068,28 +3093,3 @@ export type SseLiveStreamResponses = {
 };
 
 export type SseLiveStreamResponse = SseLiveStreamResponses[keyof SseLiveStreamResponses];
-
-export type SseRunnerStreamData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/stream/runners';
-};
-
-export type SseRunnerStreamErrors = {
-    /**
-     * Error
-     */
-    default: ErrorOut;
-};
-
-export type SseRunnerStreamError = SseRunnerStreamErrors[keyof SseRunnerStreamErrors];
-
-export type SseRunnerStreamResponses = {
-    /**
-     * Successful Response
-     */
-    200: RunnerLiveEvent;
-};
-
-export type SseRunnerStreamResponse = SseRunnerStreamResponses[keyof SseRunnerStreamResponses];
