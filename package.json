@@ -9,7 +9,8 @@
     "typecheck": "react-router typegen && tsc -b",
     "build": "pnpm typecheck && react-router build",
     "lint": "eslint .",
-    "gen-api": "openapi-ts"
+    "gen-api": "openapi-ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@lichess-org/chessground": "^10.1.1",
@@ -42,7 +43,8 @@
     "globals": "^17.5.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.58.2",
-    "vite": "^8.0.10"
+    "vite": "^8.0.10",
+    "vitest": "^5.1.2"
   },
   "volta": {
     "node": "24.15.0"

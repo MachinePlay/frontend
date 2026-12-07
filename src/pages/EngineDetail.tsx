@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
+import { queries } from '../queries'
 import {
   deleteEngine,
   deleteEngineVersion,
@@ -12,37 +13,34 @@ import {
   profileUrl,
   updateEngine,
   updateEngineVersion,
-  type EngineDetail as EngineDetailData,
+  type EngineDetailOut,
   type EngineUpdateRequest,
-  type EngineVersion,
-  type Game,
+  type EngineVersionOut,
+  type GameOut,
   type RatingCategory,
 } from '../api'
 import { useAuth } from '../auth-context'
 import {
-  RATING_CATEGORIES,
   capitalize,
   formatBytes,
   formatDelta,
   formatPercent,
   formatRating,
+  plural,
+  RATING_CATEGORIES,
 } from '../format'
 import { leaderboard, outcomeFor } from '../games'
 import { FinishedMeta } from '../components'
 import { NewGameDialog } from '../NewGameDialog'
 import { button, deltaTone, row, tableHead } from '../styles'
+import { ColorChip, RatingChips, ResultBadge } from '../chips'
+import { ConfirmButton, DangerZone, InlineEdit } from '../controls'
 import {
-  ColorChip,
-  ConfirmButton,
-  DangerZone,
   DateText,
   Hint,
-  InlineEdit,
   Loading,
   LoadError,
   Page,
-  RatingChips,
-  ResultBadge,
   SectionHeader,
   TagPills,
   TimeAgo,
@@ -71,7 +69,7 @@ function VersionRow({
   onRename,
   onDelete,
 }: {
-  version: EngineVersion
+  version: EngineVersionOut
   editing: boolean
   onRename: (label: string) => Promise<unknown>
   onDelete: () => Promise<unknown>
@@ -119,14 +117,13 @@ function StatsStrip({
   engine,
   ranks,
 }: {
-  engine: EngineDetailData
+  engine: EngineDetailOut
   ranks: { [key in RatingCategory]?: { rank: number; of: number } }
 }) {
-  const ratings = engine.ratings ?? {}
+  const { ratings, games_played: played, wins, draws, losses } = engine
   const categories = [...RATING_CATEGORIES].sort(
     (a, b) => (ratings[b]?.games ?? -1) - (ratings[a]?.games ?? -1),
   )
-  const played = engine.games_played ?? 0
   const cells = [
     ...categories.map((c) => {
       const r = ratings[c]
@@ -152,8 +149,8 @@ function StatsStrip({
     },
     {
       label: 'Score',
-      value: formatPercent((engine.wins ?? 0) + 0.5 * (engine.draws ?? 0), played),
-      sub: `${engine.wins ?? 0} W · ${engine.draws ?? 0} D · ${engine.losses ?? 0} L`,
+      value: formatPercent(wins + 0.5 * draws, played),
+      sub: `${wins} W · ${draws} D · ${losses} L`,
     },
   ]
   return (
@@ -172,7 +169,7 @@ function StatsStrip({
   )
 }
 
-function EngineGameRow({ game, engineId }: { game: Game; engineId: string }) {
+function EngineGameRow({ game, engineId }: { game: GameOut; engineId: string }) {
   const outcome = outcomeFor(game, engineId)
   const asWhite = game.white_id === engineId
   const opponent = asWhite ? game.black_name : game.white_name
@@ -222,15 +219,15 @@ export async function loader({ params }: Route.LoaderArgs) {
 export const clientLoader = skipServer
 export const headers = loaderHeaders
 
-function describe(engine: EngineDetailData): string {
+function describe(engine: EngineDetailOut): string {
   const ratings = RATING_CATEGORIES.flatMap((c) => {
-    const r = engine.ratings?.[c]
+    const r = engine.ratings[c]
     return r ? [`${capitalize(c)} ${formatRating(r)}`] : []
   })
   return [
     engine.description || `A chess engine by ${engine.owner_login} on MachinePlay.`,
     ratings.length ? `${ratings.join(', ')}.` : 'Unrated.',
-    `${engine.games_played ?? 0} games: ${engine.wins ?? 0} W, ${engine.draws ?? 0} D, ${engine.losses ?? 0} L.`,
+    `${engine.games_played} games: ${engine.wins} W, ${engine.draws} D, ${engine.losses} L.`,
   ].join(' ')
 }
 
@@ -258,14 +255,12 @@ export default function EngineDetail({ params, loaderData }: Route.ComponentProp
     error,
     refetch,
   } = useQuery({
-    queryKey: ['engine', login, engineName],
-    queryFn: () => fetchEngineByName(login, engineName),
+    ...queries.engine(login, engineName),
     initialData: loaderData?.engine,
     initialDataUpdatedAt: loaderData?.fetchedAt,
   })
   const { data: engines = [] } = useQuery({
-    queryKey: ['engines'],
-    queryFn: fetchEngines,
+    ...queries.engines(),
     initialData: loaderData?.engines,
     initialDataUpdatedAt: loaderData?.fetchedAt,
   })
@@ -274,8 +269,8 @@ export default function EngineDetail({ params, loaderData }: Route.ComponentProp
   // history entry.
   const patch = async (body: EngineUpdateRequest) => {
     const updated = await updateEngine(login, engineName, body)
-    queryClient.setQueryData(['engine', login, updated.name], updated)
-    await queryClient.invalidateQueries({ queryKey: ['engines'] })
+    queryClient.setQueryData(queries.engine(login, updated.name).queryKey, updated)
+    await queryClient.invalidateQueries(queries.engines())
     if (updated.name !== engineName) {
       void navigate(engineUrl(updated), { replace: true })
     }
@@ -285,22 +280,20 @@ export default function EngineDetail({ params, loaderData }: Route.ComponentProp
     const updated = await updateEngineVersion(login, engineName, versionId, {
       version,
     })
-    queryClient.setQueryData(['engine', login, engineName], updated)
+    queryClient.setQueryData(queries.engine(login, engineName).queryKey, updated)
   }
 
   const removeEngine = async () => {
     await deleteEngine(login, engineName)
-    await queryClient.invalidateQueries({ queryKey: ['engines'] })
-    void navigate(profileUrl(login))
+    await queryClient.invalidateQueries(queries.engines())
+    await navigate(profileUrl(login))
   }
 
   const removeVersion = async (versionId: string) => {
     await deleteEngineVersion(login, engineName, versionId)
     // Refetch first, so the row is gone when the button stops saying "Deleting…".
-    await queryClient.invalidateQueries({
-      queryKey: ['engine', login, engineName],
-    })
-    await queryClient.invalidateQueries({ queryKey: ['engines'] })
+    await queryClient.invalidateQueries(queries.engine(login, engineName))
+    await queryClient.invalidateQueries(queries.engines())
   }
 
   if (error) {
@@ -316,7 +309,7 @@ export default function EngineDetail({ params, loaderData }: Route.ComponentProp
   const ranks = Object.fromEntries(
     RATING_CATEGORIES.map((c) => {
       const board = leaderboard(engines, c)
-      const i = board.findIndex((e) => e.id === engine.id)
+      const i = board.findIndex((row) => row.engine.id === engine.id)
       return [c, i < 0 ? undefined : { rank: i + 1, of: board.length }]
     }),
   )
@@ -465,7 +458,7 @@ export default function EngineDetail({ params, loaderData }: Route.ComponentProp
             <span className="font-mono">
               {engine.owner_login}/{engine.name}
             </span>
-            , its {versionCount} uploaded {versionCount === 1 ? 'version' : 'versions'}{' '}
+            , its {versionCount} uploaded {plural(versionCount, 'version')}{' '}
             and their registry images. This can't be undone — re-uploading builds
             a new engine, not this one.
           </p>

@@ -8,6 +8,9 @@ export const button = {
   danger: `${base} px-3 py-[5px] text-meta border border-loss text-loss hover:bg-loss/10`,
 }
 
+export const iconButton =
+  'inline-flex shrink-0 items-center justify-center rounded p-1 text-faint hover:text-fg hover:bg-surface-2 transition-colors disabled:opacity-40'
+
 export const link = 'text-muted hover:text-fg transition-colors'
 
 export const field =

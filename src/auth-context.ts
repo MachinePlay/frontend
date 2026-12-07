@@ -1,13 +1,13 @@
 import { createContext, useContext } from 'react'
-import type { User } from './api'
+import type { UserOut } from './api'
 
 export interface AuthState {
-  user: User | null
+  user: UserOut | null
   loading: boolean
   login: () => void
   logout: () => Promise<void>
   // After signup, or null after account deletion.
-  setUser: (user: User | null) => void
+  setUser: (user: UserOut | null) => void
 }
 
 export const AuthContext = createContext<AuthState | undefined>(undefined)

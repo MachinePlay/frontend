@@ -11,7 +11,7 @@ export default defineConfig([
     files: ['**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,
-      tseslint.configs.recommended,
+      tseslint.configs.recommendedTypeChecked,
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite({
         allowExportNames: ['meta', 'headers', 'loader', 'clientLoader', 'ErrorBoundary', 'Layout'],
@@ -19,6 +19,15 @@ export default defineConfig([
     ],
     languageOptions: {
       globals: globals.browser,
+      parserOptions: { projectService: true },
+    },
+    rules: {
+      '@typescript-eslint/no-unnecessary-condition': 'error',
+      // Loaders throw react-router's data() to answer with a status.
+      '@typescript-eslint/only-throw-error': [
+        'error',
+        { allow: [{ from: 'package', package: 'react-router', name: 'DataWithResponseInit' }] },
+      ],
     },
   },
 ])

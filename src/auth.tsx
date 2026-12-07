@@ -1,27 +1,20 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { fetchMe, githubLoginUrl, logout as apiLogout, type User } from './api'
+import type { ReactNode } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { queries } from './queries'
+import { githubLoginUrl, logout as apiLogout, type UserOut } from './api'
 import { AuthContext } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
+  const queryClient = useQueryClient()
+  const { data: user = null, isPending: loading } = useQuery(queries.me())
 
-  useEffect(() => {
-    let cancelled = false
-    fetchMe()
-      .then((u) => {
-        if (!cancelled) setUser(u)
-      })
-      .catch(() => {
-        if (!cancelled) setUser(null)
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return () => {
-      cancelled = true
+  const setUser = (next: UserOut | null) => {
+    if (next === null) {
+      // Drop what the old session could see, such as its tokens.
+      void queryClient.resetQueries({ predicate: (q) => q.queryKey[0] !== 'me' })
     }
-  }, [])
+    queryClient.setQueryData(queries.me().queryKey, next)
+  }
 
   const login = () => {
     window.location.href = githubLoginUrl()

@@ -4,34 +4,26 @@ import type {
   EngineDetailOut,
   EngineOut,
   EngineUpdateRequest,
-  EngineVersionOut,
   EngineVersionUpdateRequest,
   GameDetailOut,
   GameOut,
   GameStatus,
   HandleCheckOut,
-  HardwareInfo,
   HumanGameOut,
   NewGameResponse,
   PendingSignupOut,
   RunnerDetailOut,
-  RunnerLiveEvent,
   RunnerOut,
-  SsePlayStreamResponse,
-  SseStreamResponse,
   StartGameResponse,
   TokenOut,
   TournamentCreateRequest,
   TournamentDetailOut,
-  TournamentGameRow as TournamentGameRowType,
   TournamentGamesOut,
   TournamentOut,
-  TournamentParticipantOut,
-  TournamentProgress as TournamentProgressType,
-  StandingRow,
   UserOut,
   UserProfileOut,
 } from './api/generated'
+import { DELETED_LOGIN } from './mirrors'
 
 // Server renders reach the backend directly, not through the public hostname.
 export const API_URL = import.meta.env.SSR
@@ -59,7 +51,7 @@ export const isUnreachable = (error: unknown): boolean =>
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let r: Response
   try {
-    r = await fetch(`${API_URL}${path}`, init)
+    r = await fetch(`${API_URL}${path}`, { credentials: 'include', ...init })
   } catch {
     // No HTTP response at all: down, unresolvable, or blocked by CORS.
     throw new ApiError(`could not reach the API at ${API_URL}`, 0)
@@ -78,16 +70,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await r.json()) as T
 }
 
-function post(body?: unknown): RequestInit {
+function json(method: 'POST' | 'PATCH', body?: unknown): RequestInit {
   return {
-    method: 'POST',
-    credentials: 'include',
+    method,
     ...(body !== undefined && {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     }),
   }
 }
+
+const post = (body?: unknown) => json('POST', body)
+const DELETE: RequestInit = { method: 'DELETE' }
 
 const nullOn401 = (e: unknown): null => {
   if (e instanceof ApiError && e.status === 401) return null
@@ -104,28 +98,25 @@ export const runnerStreamUrl = (): string => `${API_URL}/stream/runners`
 
 export const githubLoginUrl = (): string => `${API_URL}/auth/github/login`
 
-export const fetchMe = (): Promise<User | null> =>
-  request<User>('/me', { credentials: 'include' }).catch(nullOn401)
+export const fetchMe = (): Promise<UserOut | null> =>
+  request<UserOut>('/me').catch(nullOn401)
 
 export const logout = (): Promise<void> =>
   request('/auth/logout', post())
-
-/** Mirrors `DELETED_LOGIN` in the backend's `app/users/deletion.py`. */
-export const DELETED_LOGIN = '[deleted]'
 
 /** Render such a handle as text, not a link to a 404 or its next owner. */
 export const isDeletedLogin = (login: string): boolean =>
   login === DELETED_LOGIN
 
 export const deleteAccount = (): Promise<void> =>
-  request('/me', { method: 'DELETE', credentials: 'include' })
+  request('/me', DELETE)
 
-export const fetchEngines = (): Promise<Engine[]> => request('/engine')
+export const fetchEngines = (): Promise<EngineOut[]> => request('/engine')
 
 export const fetchEngineByName = (
   login: string,
   name: string,
-): Promise<EngineDetail> =>
+): Promise<EngineDetailOut> =>
   request(`/user/${encodeURIComponent(login)}/${encodeURIComponent(name)}`)
 
 // A rename moves the engine's URL: navigate to the returned name.
@@ -133,19 +124,11 @@ export const updateEngine = (
   login: string,
   name: string,
   patch: EngineUpdateRequest,
-): Promise<EngineDetail> =>
-  request(`/user/${encodeURIComponent(login)}/${encodeURIComponent(name)}`, {
-    method: 'PATCH',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(patch),
-  })
+): Promise<EngineDetailOut> =>
+  request(`/user/${encodeURIComponent(login)}/${encodeURIComponent(name)}`, json('PATCH', patch))
 
 export const deleteEngine = (login: string, name: string): Promise<void> =>
-  request(`/user/${encodeURIComponent(login)}/${encodeURIComponent(name)}`, {
-    method: 'DELETE',
-    credentials: 'include',
-  })
+  request(`/user/${encodeURIComponent(login)}/${encodeURIComponent(name)}`, DELETE)
 
 const versionPath = (login: string, name: string, versionId: string): string =>
   `/user/${encodeURIComponent(login)}/${encodeURIComponent(name)}/version/${versionId}`
@@ -155,47 +138,34 @@ export const updateEngineVersion = (
   name: string,
   versionId: string,
   patch: EngineVersionUpdateRequest,
-): Promise<EngineDetail> =>
-  request(versionPath(login, name, versionId), {
-    method: 'PATCH',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(patch),
-  })
+): Promise<EngineDetailOut> =>
+  request(versionPath(login, name, versionId), json('PATCH', patch))
 
 export const deleteEngineVersion = (
   login: string,
   name: string,
   versionId: string,
 ): Promise<void> =>
-  request(versionPath(login, name, versionId), {
-    method: 'DELETE',
-    credentials: 'include',
-  })
+  request(versionPath(login, name, versionId), DELETE)
 
-export const fetchUserProfile = (login: string): Promise<UserProfile> =>
+export const fetchUserProfile = (login: string): Promise<UserProfileOut> =>
   request(`/user/${encodeURIComponent(login)}`)
 
-export const fetchGames = (): Promise<Game[]> => request('/game')
+export const fetchGames = (): Promise<GameOut[]> => request('/game')
 
-export const fetchGame = (id: string): Promise<GameDetail> =>
+export const fetchGame = (id: string): Promise<GameDetailOut> =>
   request(`/game/${id}`)
 
-export const fetchRunners = (): Promise<Runner[]> => request('/runners')
+export const fetchRunners = (): Promise<RunnerOut[]> => request('/runners')
 
-export const fetchRunner = (id: string): Promise<RunnerDetail> =>
+export const fetchRunner = (id: string): Promise<RunnerDetailOut> =>
   request(`/runner/${id}`)
 
 export const updateRunner = (
   id: string,
   patch: { name?: string; description?: string },
-): Promise<Runner> =>
-  request(`/runner/${id}`, {
-    method: 'PATCH',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(patch),
-  })
+): Promise<RunnerOut> =>
+  request(`/runner/${id}`, json('PATCH', patch))
 
 // Returns the new game id; omitted versions and tc default server-side.
 export const startGame = async (req: {
@@ -226,7 +196,7 @@ export const cancelGame = (id: string): Promise<void> =>
 export const playStreamUrl = (id: string): string =>
   `${API_URL}/stream/play/${id}`
 
-export const fetchHumanGame = (id: string): Promise<HumanGame> =>
+export const fetchHumanGame = (id: string): Promise<HumanGameOut> =>
   request(`/play/${id}`)
 
 // The SSE stream delivers what these change.
@@ -245,7 +215,7 @@ export const resignGame = (id: string): Promise<void> =>
 // Returns the new game's id.
 export const newHumanGame = async (
   id: string,
-  humanSide: HumanGame['human_side'],
+  humanSide: HumanGameOut['human_side'],
 ): Promise<string> =>
   (
     await request<NewGameResponse>(
@@ -255,18 +225,18 @@ export const newHumanGame = async (
   ).id
 
 // Static for the life of a deploy, so callers cache it hard.
-export const fetchBooks = (): Promise<Book[]> => request('/book')
+export const fetchBooks = (): Promise<BookOut[]> => request('/book')
 
-export const fetchTournaments = (): Promise<Tournament[]> =>
+export const fetchTournaments = (): Promise<TournamentOut[]> =>
   request('/tournament')
 
-export const fetchTournament = (id: string): Promise<TournamentDetail> =>
+export const fetchTournament = (id: string): Promise<TournamentDetailOut> =>
   request(`/tournament/${id}`)
 
 export const fetchTournamentGames = (
   id: string,
   opts: { status?: GameStatus; limit: number; offset: number },
-): Promise<TournamentGames> => {
+): Promise<TournamentGamesOut> => {
   const params = new URLSearchParams({
     limit: String(opts.limit),
     offset: String(opts.offset),
@@ -277,7 +247,7 @@ export const fetchTournamentGames = (
 
 export const createTournament = (
   req: TournamentCreateRequest,
-): Promise<TournamentDetail> => request('/tournament', post(req))
+): Promise<TournamentDetailOut> => request('/tournament', post(req))
 
 export const cancelTournament = (id: string): Promise<void> =>
   request(`/tournament/${id}/cancel`, post())
@@ -285,21 +255,21 @@ export const cancelTournament = (id: string): Promise<void> =>
 export const createCliToken = async (): Promise<string> =>
   (await request<TokenOut>('/me/tokens', post())).token
 
-export const fetchTokens = (): Promise<ApiToken[]> =>
-  request('/me/tokens', { credentials: 'include' })
+export const fetchTokens = (): Promise<ApiTokenOut[]> =>
+  request('/me/tokens')
 
 export const revokeToken = (id: string): Promise<void> =>
-  request(`/me/tokens/${id}`, { method: 'DELETE', credentials: 'include' })
+  request(`/me/tokens/${id}`, DELETE)
 
-export const fetchPendingSignup = (): Promise<PendingSignup | null> =>
-  request<PendingSignup>('/auth/pending', { credentials: 'include' }).catch(
+export const fetchPendingSignup = (): Promise<PendingSignupOut | null> =>
+  request<PendingSignupOut>('/auth/pending').catch(
     nullOn401,
   )
 
-export const completeSignup = (login: string): Promise<User> =>
+export const completeSignup = (login: string): Promise<UserOut> =>
   request('/auth/register', post({ login }))
 
-export const checkHandle = (login: string): Promise<HandleCheck> =>
+export const checkHandle = (login: string): Promise<HandleCheckOut> =>
   request(`/auth/handle/${encodeURIComponent(login)}`)
 
 export const profileUrl = (login: string): string => `/${login}`
@@ -313,36 +283,10 @@ export const tournamentUrl = (id: string): string => `/tournament/${id}`
 export const START_FEN =
   'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 
-export type Engine = EngineOut
-export type EngineDetail = EngineDetailOut
-export type EngineVersion = EngineVersionOut
-export type Runner = RunnerOut
-export type RunnerDetail = RunnerDetailOut
-export type HandleCheck = HandleCheckOut
-export type RunnerLive = RunnerLiveEvent
-export type Hardware = HardwareInfo
-export type Game = GameOut
-export type GameDetail = GameDetailOut
-export type HumanGame = HumanGameOut
-export type PlayEvent = SsePlayStreamResponse
-export type User = UserOut
-export type StreamEvent = SseStreamResponse
-export type ApiToken = ApiTokenOut
-export type PendingSignup = PendingSignupOut
-export type UserProfile = UserProfileOut
-export type Book = BookOut
-export type Tournament = TournamentOut
-export type TournamentDetail = TournamentDetailOut
-export type TournamentGames = TournamentGamesOut
-export type TournamentGameRow = TournamentGameRowType
-export type TournamentParticipant = TournamentParticipantOut
-export type TournamentProgress = TournamentProgressType
-export type Standing = StandingRow
-
 // A draining runner is online but only finishes the games it has.
-export const takesGames = (r: Runner): boolean => r.online && !r.draining
+export const takesGames = (r: RunnerOut): boolean => r.online && !r.draining
 
-export const runnerOptionLabel = (r: Runner): string =>
+export const runnerOptionLabel = (r: RunnerOut): string =>
   r.name +
   (r.draining
     ? ' (shutting down)'
@@ -350,18 +294,4 @@ export const runnerOptionLabel = (r: Runner): string =>
       ? ` · ${r.max_games} slots`
       : ' (offline)')
 
-export type {
-  Rating,
-  RatingCategory,
-  RatingChange,
-  EngineUpdateRequest,
-  SearchInfo,
-  UciLine,
-  EngineVersionUpdateRequest,
-  GameStatus,
-  LiveStreamEvent,
-  RunnerTelemetry,
-  TournamentCreateRequest,
-  TournamentFormat,
-  TournamentStatus,
-} from './api/generated'
+export type * from './api/generated'

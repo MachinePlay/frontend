@@ -89,39 +89,39 @@ export type EngineDetailOut = {
     /**
      * Version Count
      */
-    version_count?: number;
+    version_count: number;
     /**
      * Ratings
      */
-    ratings?: {
+    ratings: {
         [key in RatingCategory]?: Rating;
     };
     /**
      * Week Delta
      */
-    week_delta?: {
+    week_delta: {
         [key in RatingCategory]?: number;
     };
     /**
      * Games Played
      */
-    games_played?: number;
+    games_played: number;
     /**
      * Wins
      */
-    wins?: number;
+    wins: number;
     /**
      * Draws
      */
-    draws?: number;
+    draws: number;
     /**
      * Losses
      */
-    losses?: number;
+    losses: number;
     /**
      * Last Game At
      */
-    last_game_at?: string | null;
+    last_game_at: string | null;
     /**
      * Versions
      */
@@ -141,7 +141,7 @@ export type EngineInfoEvent = {
     /**
      * Type
      */
-    type?: 'engine_info';
+    type: 'engine_info';
     /**
      * Side
      */
@@ -184,39 +184,39 @@ export type EngineOut = {
     /**
      * Version Count
      */
-    version_count?: number;
+    version_count: number;
     /**
      * Ratings
      */
-    ratings?: {
+    ratings: {
         [key in RatingCategory]?: Rating;
     };
     /**
      * Week Delta
      */
-    week_delta?: {
+    week_delta: {
         [key in RatingCategory]?: number;
     };
     /**
      * Games Played
      */
-    games_played?: number;
+    games_played: number;
     /**
      * Wins
      */
-    wins?: number;
+    wins: number;
     /**
      * Draws
      */
-    draws?: number;
+    draws: number;
     /**
      * Losses
      */
-    losses?: number;
+    losses: number;
     /**
      * Last Game At
      */
-    last_game_at?: string | null;
+    last_game_at: string | null;
 };
 
 /**
@@ -350,7 +350,7 @@ export type ErrorBody = {
     /**
      * Details
      */
-    details?: {
+    details: {
         [key: string]: unknown;
     };
 };
@@ -412,7 +412,7 @@ export type GameDetailOut = {
     /**
      * Reason
      */
-    reason?: string | null;
+    reason: string | null;
     /**
      * Moves
      */
@@ -440,34 +440,34 @@ export type GameDetailOut = {
     /**
      * Runner Id
      */
-    runner_id?: string | null;
+    runner_id: string | null;
     /**
      * Tournament Id
      */
-    tournament_id?: string | null;
+    tournament_id: string | null;
     /**
      * Tournament Name
      */
-    tournament_name?: string | null;
+    tournament_name: string | null;
     /**
      * Tournament Seq
      */
-    tournament_seq?: number | null;
+    tournament_seq: number | null;
     /**
      * Rated
      */
-    rated?: boolean;
-    white_rating?: RatingChange | null;
-    black_rating?: RatingChange | null;
+    rated: boolean;
+    white_rating: RatingChange | null;
+    black_rating: RatingChange | null;
     /**
      * Book
      */
-    book?: string | null;
+    book: string | null;
     /**
      * Book Plies
      */
-    book_plies?: number;
-    score?: Score | null;
+    book_plies: number;
+    score: Score | null;
     /**
      * Created At
      */
@@ -479,33 +479,34 @@ export type GameDetailOut = {
     /**
      * Pgn
      */
-    pgn?: string | null;
+    pgn: string | null;
     /**
      * Evals
      */
-    evals?: Array<SearchInfo | null>;
+    evals: Array<SearchInfo | null>;
     /**
      * Uci Tail
      */
-    uci_tail?: Array<UciLine>;
+    uci_tail: Array<UciLine>;
     /**
      * Runner Name
      */
-    runner_name?: string | null;
+    runner_name: string | null;
     /**
      * Runner Owner Id
      */
-    runner_owner_id?: string | null;
+    runner_owner_id: string | null;
     /**
      * Runner Online
      */
-    runner_online?: boolean;
+    runner_online: boolean;
     /**
      * Retried As Id
      */
-    retried_as_id?: string | null;
-    white_current?: Rating | null;
-    black_current?: Rating | null;
+    retried_as_id: string | null;
+    white_current: Rating | null;
+    black_current: Rating | null;
+    readonly rating_category: RatingCategory;
 };
 
 /**
@@ -515,7 +516,7 @@ export type GameEndEvent = {
     /**
      * Type
      */
-    type?: 'game_end';
+    type: 'game_end';
     /**
      * Result
      */
@@ -523,12 +524,12 @@ export type GameEndEvent = {
     /**
      * Pgn
      */
-    pgn?: string | null;
-    status?: GameStatus;
+    pgn: string | null;
+    status: GameStatus;
     /**
      * Reason
      */
-    reason?: string | null;
+    reason: string | null;
 };
 
 /**
@@ -579,7 +580,7 @@ export type GameOut = {
     /**
      * Reason
      */
-    reason?: string | null;
+    reason: string | null;
     /**
      * Moves
      */
@@ -607,34 +608,34 @@ export type GameOut = {
     /**
      * Runner Id
      */
-    runner_id?: string | null;
+    runner_id: string | null;
     /**
      * Tournament Id
      */
-    tournament_id?: string | null;
+    tournament_id: string | null;
     /**
      * Tournament Name
      */
-    tournament_name?: string | null;
+    tournament_name: string | null;
     /**
      * Tournament Seq
      */
-    tournament_seq?: number | null;
+    tournament_seq: number | null;
     /**
      * Rated
      */
-    rated?: boolean;
-    white_rating?: RatingChange | null;
-    black_rating?: RatingChange | null;
+    rated: boolean;
+    white_rating: RatingChange | null;
+    black_rating: RatingChange | null;
     /**
      * Book
      */
-    book?: string | null;
+    book: string | null;
     /**
      * Book Plies
      */
-    book_plies?: number;
-    score?: Score | null;
+    book_plies: number;
+    score: Score | null;
     /**
      * Created At
      */
@@ -643,6 +644,7 @@ export type GameOut = {
      * Ended At
      */
     ended_at: string | null;
+    readonly rating_category: RatingCategory;
 };
 
 /**
@@ -652,7 +654,7 @@ export type GameStartEvent = {
     /**
      * Type
      */
-    type?: 'game_start';
+    type: 'game_start';
     /**
      * White Name
      */
@@ -679,7 +681,7 @@ export type HandleCheckOut = {
     /**
      * Reason
      */
-    reason?: string | null;
+    reason: string | null;
 };
 
 /**
@@ -753,15 +755,15 @@ export type HumanGameOut = {
     /**
      * Online
      */
-    online?: boolean;
+    online: boolean;
     /**
      * Thinking
      */
-    thinking?: boolean;
+    thinking: boolean;
     /**
      * Error
      */
-    error?: string | null;
+    error: string | null;
 };
 
 /**
@@ -797,7 +799,7 @@ export type MoveEvent = {
     /**
      * Type
      */
-    type?: 'move';
+    type: 'move';
     /**
      * Ply
      */
@@ -822,7 +824,7 @@ export type MoveEvent = {
      * Black Clock
      */
     black_clock: number;
-    analysis?: SearchInfo | null;
+    analysis: SearchInfo | null;
 };
 
 /**
@@ -885,7 +887,7 @@ export type PlayStateEvent = {
     /**
      * Type
      */
-    type?: 'state';
+    type: 'state';
     game: HumanGameOut;
 };
 
@@ -1003,7 +1005,7 @@ export type RunnerDetailOut = {
     /**
      * Draining
      */
-    draining?: boolean;
+    draining: boolean;
     /**
      * Max Games
      */
@@ -1011,25 +1013,25 @@ export type RunnerDetailOut = {
     /**
      * Active Games
      */
-    active_games?: number;
+    active_games: number;
     /**
      * Last Seen At
      */
-    last_seen_at?: string | null;
-    hardware?: HardwareInfo | null;
+    last_seen_at: string | null;
+    hardware: HardwareInfo | null;
     /**
      * Protocol
      */
-    protocol?: string | null;
+    protocol: string | null;
     /**
      * Version
      */
-    version?: string | null;
-    telemetry?: RunnerTelemetry | null;
+    version: string | null;
+    telemetry: RunnerTelemetry | null;
     /**
      * Games Played
      */
-    games_played?: number;
+    games_played: number;
     /**
      * Playing
      */
@@ -1058,12 +1060,12 @@ export type RunnerLiveEvent = {
     /**
      * Draining
      */
-    draining?: boolean;
+    draining: boolean;
     /**
      * Active Games
      */
     active_games: number;
-    telemetry?: RunnerTelemetry | null;
+    telemetry: RunnerTelemetry | null;
 };
 
 /**
@@ -1093,7 +1095,7 @@ export type RunnerOut = {
     /**
      * Draining
      */
-    draining?: boolean;
+    draining: boolean;
     /**
      * Max Games
      */
@@ -1101,25 +1103,25 @@ export type RunnerOut = {
     /**
      * Active Games
      */
-    active_games?: number;
+    active_games: number;
     /**
      * Last Seen At
      */
-    last_seen_at?: string | null;
-    hardware?: HardwareInfo | null;
+    last_seen_at: string | null;
+    hardware: HardwareInfo | null;
     /**
      * Protocol
      */
-    protocol?: string | null;
+    protocol: string | null;
     /**
      * Version
      */
-    version?: string | null;
-    telemetry?: RunnerTelemetry | null;
+    version: string | null;
+    telemetry: RunnerTelemetry | null;
     /**
      * Games Played
      */
-    games_played?: number;
+    games_played: number;
 };
 
 /**
@@ -1163,11 +1165,11 @@ export type Score = {
     /**
      * Cp
      */
-    cp?: number | null;
+    cp: number | null;
     /**
      * Mate
      */
-    mate?: number | null;
+    mate: number | null;
 };
 
 /**
@@ -1182,35 +1184,35 @@ export type SearchInfo = {
     /**
      * Depth
      */
-    depth?: number | null;
+    depth: number | null;
     /**
      * Seldepth
      */
-    seldepth?: number | null;
+    seldepth: number | null;
     /**
      * Score Cp
      */
-    score_cp?: number | null;
+    score_cp: number | null;
     /**
      * Score Mate
      */
-    score_mate?: number | null;
+    score_mate: number | null;
     /**
      * Nodes
      */
-    nodes?: number | null;
+    nodes: number | null;
     /**
      * Nps
      */
-    nps?: number | null;
+    nps: number | null;
     /**
      * Time Ms
      */
-    time_ms?: number | null;
+    time_ms: number | null;
     /**
      * Pv
      */
-    pv?: Array<string>;
+    pv: Array<string>;
 };
 
 export type Side = 'white' | 'black';
@@ -1222,7 +1224,7 @@ export type SnapshotEvent = {
     /**
      * Type
      */
-    type?: 'snapshot';
+    type: 'snapshot';
     /**
      * Fen
      */
@@ -1246,7 +1248,7 @@ export type SnapshotEvent = {
     /**
      * Evals
      */
-    evals?: Array<SearchInfo | null>;
+    evals: Array<SearchInfo | null>;
     /**
      * White Clock
      */
@@ -1304,11 +1306,11 @@ export type StandingRow = {
      * Score
      */
     score: number;
-    rating?: Rating | null;
+    rating: Rating | null;
     /**
      * Rating Delta
      */
-    rating_delta?: number | null;
+    rating_delta: number | null;
 };
 
 /**
@@ -1454,11 +1456,11 @@ export type TournamentDetailOut = {
     /**
      * Book
      */
-    book?: string | null;
+    book: string | null;
     /**
      * Book Name
      */
-    book_name?: string | null;
+    book_name: string | null;
     /**
      * Participants
      */
@@ -1475,7 +1477,7 @@ export type TournamentDetailOut = {
     /**
      * Eta Seconds
      */
-    eta_seconds?: number | null;
+    eta_seconds: number | null;
     /**
      * Created At
      */
@@ -1483,7 +1485,7 @@ export type TournamentDetailOut = {
     /**
      * Ended At
      */
-    ended_at?: string | null;
+    ended_at: string | null;
 };
 
 /**
@@ -1548,7 +1550,7 @@ export type TournamentGameRow = {
     /**
      * Reason
      */
-    reason?: string | null;
+    reason: string | null;
     /**
      * Created At
      */
@@ -1627,7 +1629,7 @@ export type TournamentOut = {
     /**
      * Ended At
      */
-    ended_at?: string | null;
+    ended_at: string | null;
 };
 
 /**
@@ -1717,7 +1719,7 @@ export type UciLogEvent = {
     /**
      * Type
      */
-    type?: 'uci_log';
+    type: 'uci_log';
     /**
      * Lines
      */
@@ -1788,6 +1790,518 @@ export type UserProfileOut = {
      * Games
      */
     games: Array<GameOut>;
+    /**
+     * Runners
+     */
+    runners: Array<RunnerOut>;
+    /**
+     * Tournament Count
+     */
+    tournament_count: number;
+};
+
+/**
+ * EngineDetailOut
+ */
+export type EngineDetailOutWritable = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+    /**
+     * Owner Login
+     */
+    owner_login: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Version Count
+     */
+    version_count: number;
+    /**
+     * Ratings
+     */
+    ratings: {
+        [key in RatingCategory]?: Rating;
+    };
+    /**
+     * Week Delta
+     */
+    week_delta: {
+        [key in RatingCategory]?: number;
+    };
+    /**
+     * Games Played
+     */
+    games_played: number;
+    /**
+     * Wins
+     */
+    wins: number;
+    /**
+     * Draws
+     */
+    draws: number;
+    /**
+     * Losses
+     */
+    losses: number;
+    /**
+     * Last Game At
+     */
+    last_game_at: string | null;
+    /**
+     * Versions
+     */
+    versions: Array<EngineVersionOut>;
+    /**
+     * Games
+     */
+    games: Array<GameOutWritable>;
+};
+
+/**
+ * GameDetailOut
+ *
+ * GameOut plus what is too big for list responses.
+ */
+export type GameDetailOutWritable = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * White Id
+     */
+    white_id: string;
+    /**
+     * Black Id
+     */
+    black_id: string;
+    /**
+     * White Name
+     */
+    white_name: string;
+    /**
+     * Black Name
+     */
+    black_name: string;
+    /**
+     * White Version Name
+     */
+    white_version_name: string;
+    /**
+     * Black Version Name
+     */
+    black_version_name: string;
+    /**
+     * White Version Id
+     */
+    white_version_id: string;
+    /**
+     * Black Version Id
+     */
+    black_version_id: string;
+    status: GameStatus;
+    /**
+     * Result
+     */
+    result: string | null;
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * Moves
+     */
+    moves: Array<string>;
+    /**
+     * Fen
+     */
+    fen: string;
+    /**
+     * White Clock
+     */
+    white_clock: number;
+    /**
+     * Black Clock
+     */
+    black_clock: number;
+    /**
+     * Tc
+     */
+    tc: string;
+    /**
+     * Creator Id
+     */
+    creator_id: string;
+    /**
+     * Runner Id
+     */
+    runner_id: string | null;
+    /**
+     * Tournament Id
+     */
+    tournament_id: string | null;
+    /**
+     * Tournament Name
+     */
+    tournament_name: string | null;
+    /**
+     * Tournament Seq
+     */
+    tournament_seq: number | null;
+    /**
+     * Rated
+     */
+    rated: boolean;
+    white_rating: RatingChange | null;
+    black_rating: RatingChange | null;
+    /**
+     * Book
+     */
+    book: string | null;
+    /**
+     * Book Plies
+     */
+    book_plies: number;
+    score: Score | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Ended At
+     */
+    ended_at: string | null;
+    /**
+     * Pgn
+     */
+    pgn: string | null;
+    /**
+     * Evals
+     */
+    evals: Array<SearchInfo | null>;
+    /**
+     * Uci Tail
+     */
+    uci_tail: Array<UciLine>;
+    /**
+     * Runner Name
+     */
+    runner_name: string | null;
+    /**
+     * Runner Owner Id
+     */
+    runner_owner_id: string | null;
+    /**
+     * Runner Online
+     */
+    runner_online: boolean;
+    /**
+     * Retried As Id
+     */
+    retried_as_id: string | null;
+    white_current: Rating | null;
+    black_current: Rating | null;
+};
+
+/**
+ * GameOut
+ */
+export type GameOutWritable = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * White Id
+     */
+    white_id: string;
+    /**
+     * Black Id
+     */
+    black_id: string;
+    /**
+     * White Name
+     */
+    white_name: string;
+    /**
+     * Black Name
+     */
+    black_name: string;
+    /**
+     * White Version Name
+     */
+    white_version_name: string;
+    /**
+     * Black Version Name
+     */
+    black_version_name: string;
+    /**
+     * White Version Id
+     */
+    white_version_id: string;
+    /**
+     * Black Version Id
+     */
+    black_version_id: string;
+    status: GameStatus;
+    /**
+     * Result
+     */
+    result: string | null;
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * Moves
+     */
+    moves: Array<string>;
+    /**
+     * Fen
+     */
+    fen: string;
+    /**
+     * White Clock
+     */
+    white_clock: number;
+    /**
+     * Black Clock
+     */
+    black_clock: number;
+    /**
+     * Tc
+     */
+    tc: string;
+    /**
+     * Creator Id
+     */
+    creator_id: string;
+    /**
+     * Runner Id
+     */
+    runner_id: string | null;
+    /**
+     * Tournament Id
+     */
+    tournament_id: string | null;
+    /**
+     * Tournament Name
+     */
+    tournament_name: string | null;
+    /**
+     * Tournament Seq
+     */
+    tournament_seq: number | null;
+    /**
+     * Rated
+     */
+    rated: boolean;
+    white_rating: RatingChange | null;
+    black_rating: RatingChange | null;
+    /**
+     * Book
+     */
+    book: string | null;
+    /**
+     * Book Plies
+     */
+    book_plies: number;
+    score: Score | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Ended At
+     */
+    ended_at: string | null;
+};
+
+/**
+ * RunnerDetailOut
+ */
+export type RunnerDetailOutWritable = {
+    /**
+     * Runner Id
+     */
+    runner_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Owner Login
+     */
+    owner_login: string;
+    /**
+     * Online
+     */
+    online: boolean;
+    /**
+     * Draining
+     */
+    draining: boolean;
+    /**
+     * Max Games
+     */
+    max_games: number;
+    /**
+     * Active Games
+     */
+    active_games: number;
+    /**
+     * Last Seen At
+     */
+    last_seen_at: string | null;
+    hardware: HardwareInfo | null;
+    /**
+     * Protocol
+     */
+    protocol: string | null;
+    /**
+     * Version
+     */
+    version: string | null;
+    telemetry: RunnerTelemetry | null;
+    /**
+     * Games Played
+     */
+    games_played: number;
+    /**
+     * Playing
+     */
+    playing: Array<GameOutWritable>;
+    /**
+     * Recent
+     */
+    recent: Array<GameOutWritable>;
+};
+
+/**
+ * TournamentDetailOut
+ */
+export type TournamentDetailOutWritable = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    format: TournamentFormat;
+    status: TournamentStatus;
+    /**
+     * Rated
+     */
+    rated: boolean;
+    rating_category: RatingCategory;
+    /**
+     * Runner Id
+     */
+    runner_id: string;
+    /**
+     * Created By
+     */
+    created_by: string;
+    /**
+     * Tc
+     */
+    tc: string;
+    /**
+     * Games Per Pairing
+     */
+    games_per_pairing: number;
+    /**
+     * Gauntlet Head Version Id
+     */
+    gauntlet_head_version_id: string | null;
+    /**
+     * Book
+     */
+    book: string | null;
+    /**
+     * Book Name
+     */
+    book_name: string | null;
+    /**
+     * Participants
+     */
+    participants: Array<TournamentParticipantOut>;
+    /**
+     * Standings
+     */
+    standings: Array<StandingRow>;
+    progress: TournamentProgress;
+    /**
+     * Live Games
+     */
+    live_games: Array<GameOutWritable>;
+    /**
+     * Eta Seconds
+     */
+    eta_seconds: number | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Ended At
+     */
+    ended_at: string | null;
+};
+
+/**
+ * UserProfileOut
+ *
+ * Public profile: the user plus their engines and those engines' games.
+ */
+export type UserProfileOutWritable = {
+    /**
+     * Login
+     */
+    login: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Avatar Url
+     */
+    avatar_url: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Engines
+     */
+    engines: Array<EngineOut>;
+    /**
+     * Games
+     */
+    games: Array<GameOutWritable>;
     /**
      * Runners
      */

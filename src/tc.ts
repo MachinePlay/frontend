@@ -1,4 +1,11 @@
 import type { RatingCategory } from './api'
+import {
+  BLITZ_UNDER_SECONDS,
+  BULLET_UNDER_SECONDS,
+  CATEGORY_MOVES,
+  ETA_MOVES_PER_SIDE,
+  ETA_STARTUP_SECONDS,
+} from './mirrors'
 
 // "base+inc" in seconds, shared by the new-game and new-tournament forms.
 export const TC_PRESETS = [
@@ -19,20 +26,16 @@ export function formatTc(tc: string): string {
   return inc && Number(inc) !== 0 ? `${head}+${inc}` : head
 }
 
-// Mirrors `category` in backend/app/ratings/service.py.
+// The backend's `category` (app/ratings/service.py), for the tournament form.
 export function ratingCategory(tc: string): RatingCategory {
   const [base, inc] = tc.split('+')
-  const estimate = Number(base) + 40 * Number(inc ?? 0)
-  if (estimate < 60) return 'bullet'
-  if (estimate < 300) return 'blitz'
+  const estimate = Number(base) + CATEGORY_MOVES * Number(inc ?? 0)
+  if (estimate < BULLET_UNDER_SECONDS) return 'bullet'
+  if (estimate < BLITZ_UNDER_SECONDS) return 'blitz'
   return 'rapid'
 }
 
-// Mirrors `estimate_game_seconds` in backend/app/tournaments/standings.py, for the form
-// that runs before the tournament exists.
-const ETA_MOVES_PER_SIDE = 40
-const ETA_STARTUP_SECONDS = 10
-
+// The backend's `estimate_game_seconds` (app/tournaments/standings.py).
 export function estimateGameSeconds(tc: string): number {
   const [base, inc] = tc.split('+')
   return (

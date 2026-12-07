@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queries } from '../queries'
 import {
   cancelTournament,
   fetchRunner,
@@ -13,29 +14,21 @@ import {
   runnerUrl,
   type GameStatus,
   type LiveStreamEvent,
-  type Standing,
-  type TournamentDetail as TournamentDetailData,
-  type TournamentGames,
+  type StandingRow,
+  type TournamentDetailOut,
+  type TournamentGamesOut,
   type TournamentProgress,
 } from '../api'
 import { GameList, LiveGameGrid, TournamentStatusPill } from '../components'
 import { useAuth } from '../auth-context'
 import { applyLiveEvent, missedMove } from '../live'
 import { openStream } from '../stream'
-import { formatDuration, formatLabel, formatRating } from '../format'
+import { formatDuration, formatLabel, formatRating, plural } from '../format'
 import { link, row, tableHead } from '../styles'
 import { formatTc } from '../tc'
-import {
-  ConfirmButton,
-  Hint,
-  Loading,
-  LoadError,
-  Page,
-  RatingDelta,
-  SectionHeader,
-  Segmented,
-  TimeAgo,
-} from '../ui'
+import { RatingDelta } from '../chips'
+import { ConfirmButton, Segmented } from '../controls'
+import { Hint, Loading, LoadError, Page, SectionHeader, TimeAgo } from '../ui'
 import NotFound from './NotFound'
 import type { Route } from './+types/TournamentDetail'
 import { pageMeta, siteTitle } from '../meta'
@@ -66,7 +59,7 @@ function StandingsTable({
   headVersionId,
   rated,
 }: {
-  standings: Standing[]
+  standings: StandingRow[]
   headVersionId: string | null
   rated: boolean
 }) {
@@ -94,9 +87,9 @@ function StandingsTable({
       {standings.map((s, i) => (
         <div
           key={s.version_id}
-          className={`${grid} ${row} items-center py-2.5 text-sm tabular-nums`}
+          className={`${grid} ${row} items-center py-2.5 text-sm`}
         >
-          <span className="text-faint">{i + 1}</span>
+          <span className="num text-faint">{i + 1}</span>
           <span className="min-w-0 truncate">
             {s.engine_name}{' '}
             <span className="num text-xs text-faint">{s.version_name}</span>
@@ -104,11 +97,11 @@ function StandingsTable({
               <span className="ml-2 text-xs text-muted">head</span>
             )}
           </span>
-          <span className="text-right text-muted">{s.played}</span>
-          <span className="text-right">{s.wins}</span>
-          <span className="text-right">{s.draws}</span>
-          <span className="text-right">{s.losses}</span>
-          <span className="text-right font-semibold">{s.score}</span>
+          <span className="num text-right text-muted">{s.played}</span>
+          <span className="num text-right">{s.wins}</span>
+          <span className="num text-right">{s.draws}</span>
+          <span className="num text-right">{s.losses}</span>
+          <span className="num text-right font-semibold">{s.score}</span>
           {rated && (
             <>
               <span
@@ -147,7 +140,7 @@ function ProgressBar({
         <span className="bg-loss/70" style={{ width: pct(aborted) }} />
         <span className="bg-accent" style={{ width: pct(playing) }} />
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-meta tabular-nums text-faint">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-faint">
         <span className="text-muted">
           {ended} / {total} played
         </span>
@@ -170,7 +163,7 @@ function Pairings({
   id: string
   running: boolean
   /** The unfiltered first page, from a server render. */
-  initial?: { games: TournamentGames; fetchedAt: number }
+  initial?: { games: TournamentGamesOut; fetchedAt: number }
 }) {
   const [filter, setFilter] = useState<Filter>('all')
   const status: GameStatus | undefined = filter === 'all' ? undefined : filter
@@ -180,7 +173,8 @@ function Pairings({
       queryFn: ({ pageParam }) =>
         fetchTournamentGames(id, { status, limit: GAMES_PAGE, offset: pageParam }),
       initialPageParam: 0,
-      initialData:
+      // A function: a bare `x | undefined` picks the overload that types `data` as defined.
+      initialData: () =>
         initial && filter === 'all' ? { pages: [initial.games], pageParams: [0] } : undefined,
       initialDataUpdatedAt: initial?.fetchedAt,
       getNextPageParam: (last, pages) => {
@@ -239,7 +233,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 export const clientLoader = skipServer
 export const headers = loaderHeaders
 
-function describe(t: TournamentDetailData): string {
+function describe(t: TournamentDetailOut): string {
   const kind = `${formatLabel(t.format)} of ${t.participants.length} engines: ${t.progress.total} games at ${formatTc(t.tc)}, ${t.rated ? `rated ${t.rating_category}` : 'unrated'}.`
   const top = t.standings[0]
   if (!top) return kind
@@ -272,16 +266,14 @@ export default function TournamentDetail({ params, loaderData }: Route.Component
     error,
     refetch,
   } = useQuery({
-    queryKey: ['tournament', id],
-    queryFn: () => fetchTournament(id),
+    ...queries.tournament(id),
     initialData: loaderData?.tournament,
     initialDataUpdatedAt: loaderData?.fetchedAt,
     refetchInterval: (query) =>
       query.state.data?.status === 'running' ? 3_000 : false,
   })
   const { data: runner } = useQuery({
-    queryKey: ['runner', t?.runner_id],
-    queryFn: () => fetchRunner(t!.runner_id),
+    ...queries.runner(t?.runner_id ?? ''),
     initialData: loaderData?.runner ?? undefined,
     initialDataUpdatedAt: loaderData?.fetchedAt,
     enabled: t !== undefined,
@@ -291,20 +283,20 @@ export default function TournamentDetail({ params, loaderData }: Route.Component
   // Animate the boards already on screen; the poll adds new ones. No refetch
   // on game_end: at short time controls that fires several times a second.
   useEffect(() => {
-    const key = ['tournament', id]
+    const key = queries.tournament(id).queryKey
     const refetch = () => void queryClient.invalidateQueries({ queryKey: key })
     const stream = openStream<LiveStreamEvent>(liveStreamUrl(), {
       onOpen: (reopened) => {
         if (reopened) refetch()
       },
       onEvent: (event) => {
-        const prev = queryClient.getQueryData<TournamentDetailData>(key)
+        const prev = queryClient.getQueryData(key)
         if (!prev || !prev.live_games.some((g) => g.id === event.game_id)) return
         if (missedMove(prev.live_games, event)) {
           refetch()
           return
         }
-        queryClient.setQueryData<TournamentDetailData>(key, {
+        queryClient.setQueryData(key, {
           ...prev,
           live_games: applyLiveEvent(prev.live_games, event),
         })
@@ -335,7 +327,7 @@ export default function TournamentDetail({ params, loaderData }: Route.Component
           </div>
           <p className="text-sm text-muted">
             {formatLabel(t.format)} · {t.progress.total}{' '}
-            {t.progress.total === 1 ? 'game' : 'games'}
+            {plural(t.progress.total, 'game')}
             {t.participants.length > 2 && <> ({t.games_per_pairing}/pairing)</>} ·{' '}
             <span className="num">{formatTc(t.tc)}</span> ·{' '}
             {t.rated ? `rated ${t.rating_category}` : 'unrated'} · on{' '}
@@ -357,8 +349,8 @@ export default function TournamentDetail({ params, loaderData }: Route.Component
               busyLabel="Cancelling…"
               onConfirm={async () => {
                 await cancelTournament(t.id)
-                await queryClient.invalidateQueries({ queryKey: ['tournament', id] })
-                await queryClient.invalidateQueries({ queryKey: ['tournaments'] })
+                await queryClient.invalidateQueries(queries.tournament(id))
+                await queryClient.invalidateQueries(queries.tournaments())
               }}
             />
           </span>

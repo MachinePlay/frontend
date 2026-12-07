@@ -1,11 +1,11 @@
-import type { Engine, Game, Rating, RatingCategory } from './api'
+import type { EngineOut, GameOut, Rating, RatingCategory } from './api'
 import { RATING_CATEGORIES, formatResult } from './format'
 
 export type Outcome = 'W' | 'D' | 'L' | 'live'
 
 /** How `engineId` fared in `game`; null for an aborted or unfinished one. */
 export function outcomeFor(
-  game: Pick<Game, 'white_id' | 'black_id' | 'status' | 'result'>,
+  game: Pick<GameOut, 'white_id' | 'black_id' | 'status' | 'result'>,
   engineId: string,
 ): Outcome | null {
   if (game.status === 'playing') return 'live'
@@ -20,7 +20,7 @@ export function outcomeFor(
   return won ? 'W' : lost ? 'L' : null
 }
 
-export const resultText = (game: Pick<Game, 'status' | 'result'>): string =>
+export const resultText = (game: Pick<GameOut, 'status' | 'result'>): string =>
   game.status === 'ended' ? formatResult(game.result) : ''
 
 export const moveNumber = (plies: number): number =>
@@ -38,14 +38,20 @@ export function primaryRating(ratings: {
 }
 
 /** Rated engines in `category`, best first. */
-export function leaderboard(engines: Engine[], category: RatingCategory): Engine[] {
+export function leaderboard(
+  engines: EngineOut[],
+  category: RatingCategory,
+): { engine: EngineOut; rating: Rating }[] {
   return engines
-    .filter((e) => e.ratings?.[category])
-    .sort((a, b) => b.ratings![category]!.mu - a.ratings![category]!.mu)
+    .flatMap((engine) => {
+      const rating = engine.ratings[category]
+      return rating ? [{ engine, rating }] : []
+    })
+    .sort((a, b) => b.rating.mu - a.rating.mu)
 }
 
 /** The category most engines are rated in. */
-export function busiestCategory(engines: Engine[]): RatingCategory {
-  const rated = (c: RatingCategory) => engines.filter((e) => e.ratings?.[c]).length
-  return [...RATING_CATEGORIES].sort((a, b) => rated(b) - rated(a))[0]
+export function busiestCategory(engines: EngineOut[]): RatingCategory {
+  const rated = (c: RatingCategory) => engines.filter((e) => e.ratings[c]).length
+  return RATING_CATEGORIES.reduce((best, c) => (rated(c) > rated(best) ? c : best))
 }

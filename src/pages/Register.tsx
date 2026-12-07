@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import {
-  checkHandle,
-  completeSignup,
-  fetchPendingSignup,
-  type PendingSignup,
-} from '../api'
+import { queries } from '../queries'
+import { useAction } from '../useAction'
+import { completeSignup, profileUrl } from '../api'
 import { useAuth } from '../auth-context'
 import { capitalize } from '../format'
 import { button } from '../styles'
@@ -31,58 +28,30 @@ export const meta: Route.MetaFunction = () => pageMeta({ title: siteTitle('Sign 
 export default function Register() {
   const { setUser } = useAuth()
   const navigate = useNavigate()
-  const [pending, setPending] = useState<PendingSignup | null>(null)
-  const [checked, setChecked] = useState(false)
-  const [handle, setHandle] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { data: pending, isPending: checking } = useQuery(queries.pendingSignup())
+  // null until edited: the suggestion fills it.
+  const [edited, setEdited] = useState<string | null>(null)
+  const handle = edited ?? pending?.suggested_login ?? ''
+  const { busy, error, run } = useAction()
   const typed = handle.trim().toLowerCase()
   const settled = useDebounced(typed, CHECK_DELAY_MS)
   const { data: availability } = useQuery({
-    queryKey: ['handle', settled],
-    queryFn: () => checkHandle(settled),
-    enabled: pending !== null && settled !== '',
-    staleTime: 10_000,
+    ...queries.handle(settled),
+    enabled: pending != null && settled !== '',
   })
   // A stale answer for an earlier spelling says nothing.
   const verdict = settled === typed ? availability : undefined
 
-  useEffect(() => {
-    let cancelled = false
-    fetchPendingSignup()
-      .then((p) => {
-        if (cancelled) return
-        setPending(p)
-        if (p) setHandle(p.suggested_login)
-      })
-      .catch(() => {
-        if (!cancelled) setPending(null)
-      })
-      .finally(() => {
-        if (!cancelled) setChecked(true)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  const submit = async () => {
-    setBusy(true)
-    setError(null)
-    try {
+  const submit = () =>
+    run(async () => {
       const user = await completeSignup(typed)
       setUser(user)
-      navigate(`/${user.login}`)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed')
-    } finally {
-      setBusy(false)
-    }
-  }
+      await navigate(profileUrl(user.login))
+    })
 
   const narrow = '!max-w-[480px] !gap-7 sm:!pt-24'
 
-  if (!checked) {
+  if (checking) {
     return (
       <Page className={narrow}>
         <Hint>…</Hint>
@@ -141,7 +110,7 @@ export default function Register() {
             <input
               id="handle"
               value={handle}
-              onChange={(e) => setHandle(e.target.value)}
+              onChange={(e) => setEdited(e.target.value)}
               autoFocus
               spellCheck={false}
               autoComplete="off"

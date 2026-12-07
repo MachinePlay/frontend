@@ -1,40 +1,29 @@
-import { useEffect, useRef, useState } from 'react'
-import {
-  fetchHumanGame,
-  playStreamUrl,
-  type HumanGame,
-  type PlayEvent,
-} from './api'
+import { useEffect, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { playStreamUrl, type SsePlayStreamResponse } from './api'
+import { appendLines, type LiveSearch, type LoggedLine } from './gameState'
+import { queries } from './queries'
 import { openStream } from './stream'
-import { UCI_LIMIT, tag, type LiveSearch, type LoggedLine } from './useGame'
 
 /** One human game's live state: the initial fetch, then SSE while playing. */
 export function useHumanGame(id: string) {
-  const [loadError, setLoadError] = useState<unknown>(null)
-  const [game, setGame] = useState<HumanGame | null>(null)
+  const queryClient = useQueryClient()
+  // The stream writes every change into the cache.
+  const { data: game, error } = useQuery({
+    ...queries.humanGame(id),
+    staleTime: Infinity,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  })
   const [connected, setConnected] = useState(true)
   const [liveSearch, setLiveSearch] = useState<LiveSearch | null>(null)
   const [uciLines, setUciLines] = useState<LoggedLine[]>([])
-  const nextSeq = useRef(0)
-
-  useEffect(() => {
-    let cancelled = false
-    fetchHumanGame(id)
-      .then((g) => {
-        if (!cancelled) setGame(g)
-      })
-      .catch((e: unknown) => {
-        if (!cancelled) setLoadError(e)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [id])
 
   const playing = game?.status === 'playing'
   useEffect(() => {
     if (!playing) return
-    const stream = openStream<PlayEvent>(playStreamUrl(id), {
+    const stream = openStream<SsePlayStreamResponse>(playStreamUrl(id), {
       onOpen: () => {
         setConnected(true)
         // The backend sends its tail again on every connection.
@@ -43,18 +32,17 @@ export function useHumanGame(id: string) {
       onDown: () => setConnected(false),
       onEvent: (event) => {
         if (event.type === 'state') {
-          setGame(event.game)
+          queryClient.setQueryData(queries.humanGame(id).queryKey, event.game)
           if (!event.game.thinking) setLiveSearch(null)
         } else if (event.type === 'engine_info') {
           setLiveSearch({ side: event.side, ply: event.ply, info: event.info })
         } else {
-          const batch = tag(event.lines, nextSeq)
-          setUciLines((prev) => [...prev, ...batch].slice(-UCI_LIMIT))
+          setUciLines((prev) => appendLines(prev, event.lines))
         }
       },
     })
     return () => stream.close()
-  }, [id, playing])
+  }, [id, playing, queryClient])
 
-  return { loadError, game, connected, liveSearch, uciLines }
+  return { loadError: game ? null : error, game: game ?? null, connected, liveSearch, uciLines }
 }

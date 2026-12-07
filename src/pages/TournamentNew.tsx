@@ -1,45 +1,31 @@
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAction } from '../useAction'
+import { queries } from '../queries'
 import { useAuth } from '../auth-context'
+import { RunnerSelect, TcSelect } from '../GameSetup'
+import { usePlayableEngines, useRunnerPick } from '../useGameSetup'
 import {
   createTournament,
-  fetchBooks,
-  fetchEngines,
-  fetchRunners,
-  runnerOptionLabel,
   takesGames,
   tournamentUrl,
-  type Engine,
+  type EngineOut,
   type TournamentFormat,
 } from '../api'
 import { useEngineVersions } from '../useEngineVersions'
 import {
   DEFAULT_TC,
-  TC_PRESETS,
   estimateTournamentSeconds,
   ratingCategory,
 } from '../tc'
-import { formatCount, formatDuration } from '../format'
+import { formatCount, formatDuration, plural } from '../format'
 import { button, field, link, panel } from '../styles'
-import {
-  ErrorText,
-  Hint,
-  Page,
-  PageHeader,
-  Segmented,
-  Select,
-  StatusDot,
-  Switch,
-} from '../ui'
+import { Segmented, Select, Switch } from '../controls'
+import { ErrorText, Hint, Page, PageHeader } from '../ui'
 import type { Route } from './+types/TournamentNew'
 import { pageMeta, siteTitle } from '../meta'
-
-// Mirrors MAX_GAMES_PER_TOURNAMENT in backend/app/tournaments/schemas.py.
-const MAX_GAMES = 2000
-
-// Mirrors books.NO_BOOK in backend/app/books/service.py.
-const NO_BOOK = 'none'
+import { MAX_GAMES_PER_TOURNAMENT, NO_BOOK } from '../mirrors'
 
 // `key` keeps a row's identity (and the gauntlet head) across removals;
 // `versionId` '' means latest.
@@ -68,7 +54,7 @@ function EntryRow({
   onRemove,
 }: {
   entry: Entry
-  engines: Engine[]
+  engines: EngineOut[]
   gauntlet: boolean
   isHead: boolean
   onEngine: (engineId: string) => void
@@ -158,21 +144,9 @@ export default function TournamentNew() {
   const queryClient = useQueryClient()
   const { user, login } = useAuth()
 
-  const { data: allEngines = [] } = useQuery({
-    queryKey: ['engines'],
-    queryFn: fetchEngines,
-  })
-  const { data: runners = [] } = useQuery({
-    queryKey: ['runners'],
-    queryFn: fetchRunners,
-    staleTime: 5_000,
-  })
-  const { data: books = [] } = useQuery({
-    queryKey: ['books'],
-    queryFn: fetchBooks,
-    staleTime: Infinity,
-  })
-  const engines = allEngines.filter((e) => (e.version_count ?? 0) > 0)
+  const engines = usePlayableEngines()
+  const { runners, runnerId, runner: selectedRunner, pick: pickRunner } = useRunnerPick()
+  const { data: books = [] } = useQuery(queries.books())
 
   const [name, setName] = useState('')
   const [format, setFormat] = useState<TournamentFormat>('round_robin')
@@ -180,29 +154,22 @@ export default function TournamentNew() {
   const [seeded, setSeeded] = useState(false)
   const [headKey, setHeadKey] = useState('')
   const [gamesPerPairing, setGamesPerPairing] = useState(2)
-  const [runnerSel, setRunnerSel] = useState('')
   const [tcSel, setTcSel] = useState(DEFAULT_TC)
   const [rated, setRated] = useState(true)
   // '' until the catalog loads, then the first book.
   const [bookSel, setBookSel] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy: submitting, error, run } = useAction()
 
   // Seeded during render, not in an effect, to avoid an extra commit.
-  if (!seeded && engines.length > 0) {
+  const [first, second] = engines
+  if (!seeded && first) {
     setSeeded(true)
-    setEntries([
-      mkEntry(engines[0].id),
-      mkEntry(engines[Math.min(1, engines.length - 1)].id),
-    ])
+    setEntries([mkEntry(first.id), mkEntry((second ?? first).id)])
   }
 
   const book = bookSel || books[0]?.slug || NO_BOOK
   const selectedBook = books.find((b) => b.slug === book)
 
-  const runnerId =
-    runnerSel || runners.find(takesGames)?.runner_id || runners[0]?.runner_id || ''
-  const selectedRunner = runners.find((r) => r.runner_id === runnerId)
 
   const effectiveHeadKey =
     format === 'gauntlet'
@@ -218,8 +185,8 @@ export default function TournamentNew() {
 
   const pairings = pairingCount(format, entries.length)
   const games = pairings * gamesPerPairing
-  const maxPerPairing = pairings > 0 ? Math.floor(MAX_GAMES / pairings) : MAX_GAMES
-  const tooManyGames = games > MAX_GAMES
+  const maxPerPairing = pairings > 0 ? Math.floor(MAX_GAMES_PER_TOURNAMENT / pairings) : MAX_GAMES_PER_TOURNAMENT
+  const tooManyGames = games > MAX_GAMES_PER_TOURNAMENT
   const eta = estimateTournamentSeconds(
     games,
     tcSel,
@@ -243,9 +210,7 @@ export default function TournamentNew() {
 
   const submit = async () => {
     if (!valid) return
-    setSubmitting(true)
-    setError(null)
-    try {
+    await run(async () => {
       const detail = await createTournament({
         name: name.trim(),
         format,
@@ -263,13 +228,9 @@ export default function TournamentNew() {
         rated,
         book,
       })
-      await queryClient.invalidateQueries({ queryKey: ['tournaments'] })
-      navigate(tournamentUrl(detail.id))
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-    } finally {
-      setSubmitting(false)
-    }
+      await queryClient.invalidateQueries(queries.tournaments())
+      await navigate(tournamentUrl(detail.id))
+    })
   }
 
   return (
@@ -309,7 +270,7 @@ export default function TournamentNew() {
         </SetupRow>
         <SetupRow
           label="Games per pairing"
-          hint={`Colours alternate · up to ${formatCount(maxPerPairing)} for ${pairings} ${pairings === 1 ? 'pairing' : 'pairings'}`}
+          hint={`Colours alternate · up to ${formatCount(maxPerPairing)} for ${pairings} ${plural(pairings, 'pairing')}`}
         >
           <input
             type="number"
@@ -323,37 +284,13 @@ export default function TournamentNew() {
           />
         </SetupRow>
         <SetupRow label="Runner">
-          <Select
-            aria-label="Runner"
+          <RunnerSelect
             className="flex-1"
-            value={runnerId}
-            onChange={(e) => setRunnerSel(e.target.value)}
-            disabled={runners.length === 0}
-            leading={selectedRunner && <StatusDot online={selectedRunner.online} size={7} />}
-          >
-            {runners.length === 0 ? (
-              <option value="">No runners registered</option>
-            ) : (
-              runners.map((r) => (
-                <option key={r.runner_id} value={r.runner_id} disabled={!takesGames(r)}>
-                  {runnerOptionLabel(r)}
-                </option>
-              ))
-            )}
-          </Select>
-          <Select
-            aria-label="Time control"
-            title="Time control (base + increment)"
-            className="w-[120px] shrink-0"
-            value={tcSel}
-            onChange={(e) => setTcSel(e.target.value)}
-          >
-            {TC_PRESETS.map((tc) => (
-              <option key={tc.value} value={tc.value}>
-                {tc.label}
-              </option>
-            ))}
-          </Select>
+            runners={runners}
+            runner={selectedRunner}
+            onChange={pickRunner}
+          />
+          <TcSelect className="w-[120px] shrink-0" value={tcSel} onChange={setTcSel} />
         </SetupRow>
         <SetupRow label="Rated">
           <Switch checked={rated} onChange={setRated} label="Rated" />
@@ -392,7 +329,7 @@ export default function TournamentNew() {
 
       <div className={`${panel} flex flex-col gap-3 p-6`}>
         <span className="text-meta text-faint">Participants · {entries.length}</span>
-        {engines.length === 0 ? (
+        {!first ? (
           <Hint>No engines to enter — upload one first</Hint>
         ) : (
           <>
@@ -417,7 +354,7 @@ export default function TournamentNew() {
             </div>
             <button
               type="button"
-              onClick={() => setEntries((prev) => [...prev, mkEntry(engines[0].id)])}
+              onClick={() => setEntries((prev) => [...prev, mkEntry(first.id)])}
               className={`${link} self-start text-sm`}
             >
               + Add participant
@@ -446,7 +383,7 @@ export default function TournamentNew() {
         )}
         {entries.length >= 2 && !dup && (
           <span className="text-meta text-muted">
-            {formatCount(games)} {games === 1 ? 'game' : 'games'} on{' '}
+            {formatCount(games)} {plural(games, 'game')} on{' '}
             {selectedRunner?.name ?? '—'}
             {selectedRunner && (
               <span className="text-faint"> ({selectedRunner.max_games} at a time)</span>
@@ -457,9 +394,9 @@ export default function TournamentNew() {
       </div>
       {tooManyGames && (
         <ErrorText>
-          {formatCount(games)} games is over the {formatCount(MAX_GAMES)} limit — at
+          {formatCount(games)} games is over the {formatCount(MAX_GAMES_PER_TOURNAMENT)} limit — at
           most {maxPerPairing} per pairing with {pairings}{' '}
-          {pairings === 1 ? 'pairing' : 'pairings'}
+          {plural(pairings, 'pairing')}
         </ErrorText>
       )}
       {error && <ErrorText>{error}</ErrorText>}

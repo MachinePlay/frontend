@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { fetchRunners, runnerUrl, type Runner, type RunnerLive } from '../api'
+import { queries } from '../queries'
+import { fetchRunners, runnerUrl, type RunnerOut, type RunnerLiveEvent } from '../api'
 import { formatBytes } from '../format'
 import { link, panel } from '../styles'
 import { Hint, Meter, Page, PageHeader, StatusDot, TimeAgo } from '../ui'
@@ -9,17 +10,17 @@ import type { Route } from './+types/Runners'
 import { pageMeta, siteTitle } from '../meta'
 import { CACHE, cached, loaderHeaders, skipServer } from '../loaders'
 
-function hardwareLine(runner: Runner): string | null {
+function hardwareLine(runner: RunnerOut): string | null {
   const hw = runner.hardware
   if (!hw) return null
   return `${hw.cpu_model} · ${hw.cpu_physical_cores} cores / ${hw.cpu_logical_cores} threads · ${formatBytes(hw.ram_total_bytes)}`
 }
 
 // Live status, when present, wins over the polled row.
-function RunnerCard({ runner, live }: { runner: Runner; live?: RunnerLive }) {
+function RunnerCard({ runner, live }: { runner: RunnerOut; live?: RunnerLiveEvent }) {
   const online = live?.online ?? runner.online
   const draining = online && (live?.draining ?? runner.draining)
-  const active = live?.active_games ?? runner.active_games ?? 0
+  const active = live?.active_games ?? runner.active_games
   const telemetry = online ? (live?.telemetry ?? runner.telemetry) : null
   const hw = hardwareLine(runner)
   return (
@@ -76,11 +77,9 @@ export const meta: Route.MetaFunction = () =>
 
 export default function Runners({ loaderData }: Route.ComponentProps) {
   const { data: runners, error } = useQuery({
-    queryKey: ['runners'],
-    queryFn: fetchRunners,
+    ...queries.runners(),
     initialData: loaderData?.runners,
     initialDataUpdatedAt: loaderData?.fetchedAt,
-    staleTime: 5_000,
   })
   const live = useRunnerStream()
   const online = (runners ?? []).filter(

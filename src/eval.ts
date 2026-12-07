@@ -1,11 +1,9 @@
 import { Chess } from 'chess.js'
-import type { SearchInfo } from './api'
-
-export type Side = 'white' | 'black'
+import type { SearchInfo, Side } from './api'
 
 /** A score in White's frame (UCI's own is the mover's). Exactly one of `cp`
     and `mate` is set; `mate` is negative when Black mates. */
-export type Eval = { cp?: number | null; mate?: number | null }
+export type Eval = { cp: number | null; mate: number | null }
 
 export function toWhite(
   info: SearchInfo | null | undefined,

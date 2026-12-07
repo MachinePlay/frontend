@@ -1,14 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
-import { engineUrl, fetchEngines, type Engine, type RatingCategory } from '../api'
-import {
-  RATING_CATEGORIES,
-  capitalize,
-  formatRating,
-} from '../format'
+import { queries } from '../queries'
+import { engineUrl, fetchEngines, type EngineOut, type RatingCategory } from '../api'
+import { capitalize, formatRating, plural, RATING_CATEGORIES } from '../format'
 import { busiestCategory } from '../games'
 import { button, field, row, tableHead } from '../styles'
-import { Hint, Page, PageHeader, Segmented, Select, TagPills, TimeAgo } from '../ui'
+import { Segmented, Select } from '../controls'
+import { Hint, Page, PageHeader, TagPills, TimeAgo } from '../ui'
 import type { Route } from './+types/Engines'
 import { pageMeta, siteTitle } from '../meta'
 import { CACHE, cached, loaderHeaders, skipServer } from '../loaders'
@@ -26,21 +24,21 @@ const TOP_TAGS = 5
 const grid =
   'grid grid-cols-[28px_minmax(0,1fr)_96px] gap-3 sm:grid-cols-[36px_minmax(0,1.6fr)_minmax(0,1fr)_110px_70px_70px_90px]'
 
-function sortEngines(engines: Engine[], sort: Sort, cat: RatingCategory): Engine[] {
-  const byName = (a: Engine, b: Engine) =>
+function sortEngines(engines: EngineOut[], sort: Sort, cat: RatingCategory): EngineOut[] {
+  const byName = (a: EngineOut, b: EngineOut) =>
     `${a.owner_login}/${a.name}`.localeCompare(`${b.owner_login}/${b.name}`)
   return [...engines].sort((a, b) => {
     if (sort === 'newest') return b.created_at.localeCompare(a.created_at)
     if (sort === 'games') {
-      return (b.games_played ?? 0) - (a.games_played ?? 0) || byName(a, b)
+      return b.games_played - a.games_played || byName(a, b)
     }
-    const ra = a.ratings?.[cat]?.mu ?? -Infinity
-    const rb = b.ratings?.[cat]?.mu ?? -Infinity
+    const ra = a.ratings[cat]?.mu ?? -Infinity
+    const rb = b.ratings[cat]?.mu ?? -Infinity
     return rb - ra || byName(a, b)
   })
 }
 
-function matches(e: Engine, query: string, tag: string | null): boolean {
+function matches(e: EngineOut, query: string, tag: string | null): boolean {
   if (tag && !e.tags.includes(tag)) return false
   const q = query.trim().toLowerCase()
   if (!q) return true
@@ -51,7 +49,7 @@ function matches(e: Engine, query: string, tag: string | null): boolean {
   )
 }
 
-function topTags(engines: Engine[]): string[] {
+function topTags(engines: EngineOut[]): string[] {
   const counts = new Map<string, number>()
   for (const e of engines) {
     for (const t of e.tags) counts.set(t, (counts.get(t) ?? 0) + 1)
@@ -67,15 +65,15 @@ function EngineTableRow({
   rank,
   cat,
 }: {
-  engine: Engine
+  engine: EngineOut
   rank: number
   cat: RatingCategory
 }) {
-  const rating = e.ratings?.[cat]
+  const rating = e.ratings[cat]
   return (
     <Link
       to={engineUrl(e)}
-      className={`${grid} ${row} items-center py-3 text-sm tabular-nums transition-colors hover:bg-surface`}
+      className={`${grid} ${row} items-center py-3 text-sm transition-colors hover:bg-surface`}
     >
       <span className="num text-faint">{rank}</span>
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -100,8 +98,8 @@ function EngineTableRow({
           <span className="text-faint">—</span>
         )}
       </span>
-      <span className="hidden text-right text-muted sm:block">{e.games_played}</span>
-      <span className="hidden text-right text-muted sm:block">
+      <span className="num hidden text-right text-muted sm:block">{e.games_played}</span>
+      <span className="num hidden text-right text-muted sm:block">
         {e.version_count || <span className="text-loss">0</span>}
       </span>
       <span className="hidden text-right text-meta text-faint sm:block">
@@ -124,13 +122,11 @@ export const meta: Route.MetaFunction = () =>
 
 export default function Engines({ loaderData }: Route.ComponentProps) {
   const [params, setParams] = useSearchParams()
-  const sort = (SORTS.find((s) => s.value === params.get('sort'))?.value ??
-    'rating') as Sort
+  const sort: Sort = SORTS.find((s) => s.value === params.get('sort'))?.value ?? 'rating'
   const query = params.get('q') ?? ''
   const tag = params.get('tag')
   const { data: engines, error } = useQuery({
-    queryKey: ['engines'],
-    queryFn: fetchEngines,
+    ...queries.engines(),
     initialData: loaderData?.engines,
     initialDataUpdatedAt: loaderData?.fetchedAt,
   })
@@ -162,7 +158,7 @@ export default function Engines({ loaderData }: Route.ComponentProps) {
         title="Engines"
         subtitle={
           engines &&
-          `${all.length} ${all.length === 1 ? 'engine' : 'engines'} by ${owners} ${owners === 1 ? 'person' : 'people'}`
+          `${all.length} ${plural(all.length, 'engine')} by ${owners} ${plural(owners, 'person', 'people')}`
         }
       >
         <Link to="/engine/upload" className={button.primary}>

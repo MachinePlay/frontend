@@ -2083,8 +2083,7 @@
               "$ref": "#/components/schemas/RatingCategory"
             },
             "type": "object",
-            "title": "Ratings",
-            "default": {}
+            "title": "Ratings"
           },
           "week_delta": {
             "additionalProperties": {
@@ -2094,8 +2093,7 @@
               "$ref": "#/components/schemas/RatingCategory"
             },
             "type": "object",
-            "title": "Week Delta",
-            "default": {}
+            "title": "Week Delta"
           },
           "games_played": {
             "type": "integer",
@@ -2152,6 +2150,14 @@
           "tags",
           "owner_login",
           "created_at",
+          "version_count",
+          "ratings",
+          "week_delta",
+          "games_played",
+          "wins",
+          "draws",
+          "losses",
+          "last_game_at",
           "versions",
           "games"
         ],
@@ -2183,6 +2189,7 @@
         },
         "type": "object",
         "required": [
+          "type",
           "side",
           "ply",
           "info"
@@ -2234,8 +2241,7 @@
               "$ref": "#/components/schemas/RatingCategory"
             },
             "type": "object",
-            "title": "Ratings",
-            "default": {}
+            "title": "Ratings"
           },
           "week_delta": {
             "additionalProperties": {
@@ -2245,8 +2251,7 @@
               "$ref": "#/components/schemas/RatingCategory"
             },
             "type": "object",
-            "title": "Week Delta",
-            "default": {}
+            "title": "Week Delta"
           },
           "games_played": {
             "type": "integer",
@@ -2288,7 +2293,15 @@
           "description",
           "tags",
           "owner_login",
-          "created_at"
+          "created_at",
+          "version_count",
+          "ratings",
+          "week_delta",
+          "games_played",
+          "wins",
+          "draws",
+          "losses",
+          "last_game_at"
         ],
         "title": "EngineOut"
       },
@@ -2490,14 +2503,14 @@
           "details": {
             "additionalProperties": true,
             "type": "object",
-            "title": "Details",
-            "default": {}
+            "title": "Details"
           }
         },
         "type": "object",
         "required": [
           "code",
-          "message"
+          "message",
+          "details"
         ],
         "title": "ErrorBody"
       },
@@ -2746,16 +2759,14 @@
               ]
             },
             "type": "array",
-            "title": "Evals",
-            "default": []
+            "title": "Evals"
           },
           "uci_tail": {
             "items": {
               "$ref": "#/components/schemas/UciLine"
             },
             "type": "array",
-            "title": "Uci Tail",
-            "default": []
+            "title": "Uci Tail"
           },
           "runner_name": {
             "anyOf": [
@@ -2816,6 +2827,10 @@
                 "type": "null"
               }
             ]
+          },
+          "rating_category": {
+            "$ref": "#/components/schemas/RatingCategory",
+            "readOnly": true
           }
         },
         "type": "object",
@@ -2831,14 +2846,35 @@
           "black_version_id",
           "status",
           "result",
+          "reason",
           "moves",
           "fen",
           "white_clock",
           "black_clock",
           "tc",
           "creator_id",
+          "runner_id",
+          "tournament_id",
+          "tournament_name",
+          "tournament_seq",
+          "rated",
+          "white_rating",
+          "black_rating",
+          "book",
+          "book_plies",
+          "score",
           "created_at",
-          "ended_at"
+          "ended_at",
+          "pgn",
+          "evals",
+          "uci_tail",
+          "runner_name",
+          "runner_owner_id",
+          "runner_online",
+          "retried_as_id",
+          "white_current",
+          "black_current",
+          "rating_category"
         ],
         "title": "GameDetailOut",
         "description": "GameOut plus what is too big for list responses."
@@ -2891,7 +2927,11 @@
         },
         "type": "object",
         "required": [
-          "result"
+          "type",
+          "result",
+          "pgn",
+          "status",
+          "reason"
         ],
         "title": "GameEndEvent"
       },
@@ -3104,6 +3144,10 @@
               }
             ],
             "title": "Ended At"
+          },
+          "rating_category": {
+            "$ref": "#/components/schemas/RatingCategory",
+            "readOnly": true
           }
         },
         "type": "object",
@@ -3119,14 +3163,26 @@
           "black_version_id",
           "status",
           "result",
+          "reason",
           "moves",
           "fen",
           "white_clock",
           "black_clock",
           "tc",
           "creator_id",
+          "runner_id",
+          "tournament_id",
+          "tournament_name",
+          "tournament_seq",
+          "rated",
+          "white_rating",
+          "black_rating",
+          "book",
+          "book_plies",
+          "score",
           "created_at",
-          "ended_at"
+          "ended_at",
+          "rating_category"
         ],
         "title": "GameOut"
       },
@@ -3149,6 +3205,7 @@
         },
         "type": "object",
         "required": [
+          "type",
           "white_name",
           "black_name"
         ],
@@ -3184,7 +3241,8 @@
         },
         "type": "object",
         "required": [
-          "available"
+          "available",
+          "reason"
         ],
         "title": "HandleCheckOut"
       },
@@ -3337,7 +3395,10 @@
           "moves",
           "evals",
           "created_at",
-          "ended_at"
+          "ended_at",
+          "online",
+          "thinking",
+          "error"
         ],
         "title": "HumanGameOut"
       },
@@ -3435,12 +3496,14 @@
         },
         "type": "object",
         "required": [
+          "type",
           "ply",
           "uci",
           "san",
           "fen",
           "white_clock",
-          "black_clock"
+          "black_clock",
+          "analysis"
         ],
         "title": "MoveEvent"
       },
@@ -3533,6 +3596,7 @@
         },
         "type": "object",
         "required": [
+          "type",
           "game"
         ],
         "title": "PlayStateEvent",
@@ -3767,7 +3831,15 @@
           "description",
           "owner_login",
           "online",
+          "draining",
           "max_games",
+          "active_games",
+          "last_seen_at",
+          "hardware",
+          "protocol",
+          "version",
+          "telemetry",
+          "games_played",
           "playing",
           "recent"
         ],
@@ -3808,7 +3880,9 @@
         "required": [
           "runner_id",
           "online",
-          "active_games"
+          "draining",
+          "active_games",
+          "telemetry"
         ],
         "title": "RunnerLiveEvent",
         "description": "One runner's live status, pushed over the /stream/runners SSE feed on\nconnect, on each telemetry sample, and on disconnect."
@@ -3917,7 +3991,15 @@
           "description",
           "owner_login",
           "online",
-          "max_games"
+          "draining",
+          "max_games",
+          "active_games",
+          "last_seen_at",
+          "hardware",
+          "protocol",
+          "version",
+          "telemetry",
+          "games_played"
         ],
         "title": "RunnerOut"
       },
@@ -4002,6 +4084,10 @@
           }
         },
         "type": "object",
+        "required": [
+          "cp",
+          "mate"
+        ],
         "title": "Score",
         "description": "An eval in White's frame: exactly one of `cp` and `mate` is set."
       },
@@ -4093,6 +4179,16 @@
           }
         },
         "type": "object",
+        "required": [
+          "depth",
+          "seldepth",
+          "score_cp",
+          "score_mate",
+          "nodes",
+          "nps",
+          "time_ms",
+          "pv"
+        ],
         "title": "SearchInfo",
         "description": "One engine's search, distilled from `info` lines.\n\nScores are from the searching side's point of view, `score_cp` or\n`score_mate` but never both. `pv` is capped."
       },
@@ -4173,11 +4269,13 @@
         },
         "type": "object",
         "required": [
+          "type",
           "fen",
           "ply",
           "white_name",
           "black_name",
           "moves",
+          "evals",
           "white_clock",
           "black_clock",
           "result",
@@ -4257,7 +4355,9 @@
           "wins",
           "draws",
           "losses",
-          "score"
+          "score",
+          "rating",
+          "rating_delta"
         ],
         "title": "StandingRow",
         "description": "One participant's tally over the finished games, keyed by version_id."
@@ -4565,11 +4665,15 @@
           "tc",
           "games_per_pairing",
           "gauntlet_head_version_id",
+          "book",
+          "book_name",
           "participants",
           "standings",
           "progress",
           "live_games",
-          "created_at"
+          "eta_seconds",
+          "created_at",
+          "ended_at"
         ],
         "title": "TournamentDetailOut"
       },
@@ -4694,6 +4798,7 @@
           "black_version_id",
           "status",
           "result",
+          "reason",
           "created_at",
           "ended_at"
         ],
@@ -4803,7 +4908,8 @@
           "participant_count",
           "games_total",
           "games_completed",
-          "created_at"
+          "created_at",
+          "ended_at"
         ],
         "title": "TournamentOut",
         "description": "List-view summary: metadata plus game-progress counts."
@@ -4932,6 +5038,7 @@
         },
         "type": "object",
         "required": [
+          "type",
           "lines"
         ],
         "title": "UciLogEvent"

@@ -1,22 +1,22 @@
 import { useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
+import { queries } from '../queries'
 import {
   fetchRunner,
   isNotFound,
   profileUrl,
   updateRunner,
-  type RunnerDetail as RunnerDetailData,
 } from '../api'
 import { GameList, GameRow } from '../components'
 import { useAuth } from '../auth-context'
 import { useRunnerStream } from '../useRunnerStream'
-import { formatBytes, formatCount } from '../format'
+import { formatBytes, formatCount, plural } from '../format'
 import { moveNumber } from '../games'
 import { button, panel } from '../styles'
+import { InlineEdit } from '../controls'
 import {
   Hint,
-  InlineEdit,
   LiveDot,
   Loading,
   LoadError,
@@ -73,11 +73,9 @@ export default function RunnerDetail({ params, loaderData }: Route.ComponentProp
     error,
     refetch,
   } = useQuery({
-    queryKey: ['runner', id],
-    queryFn: () => fetchRunner(id),
+    ...queries.runner(id),
     initialData: loaderData?.runner,
     initialDataUpdatedAt: loaderData?.fetchedAt,
-    staleTime: 5_000,
     refetchInterval: (q) => (q.state.data?.online ? 5_000 : false),
   })
   const liveMap = useRunnerStream()
@@ -85,10 +83,10 @@ export default function RunnerDetail({ params, loaderData }: Route.ComponentProp
   // Written straight into the cache so the field doesn't flicker back.
   const patch = async (body: { name?: string; description?: string }) => {
     const updated = await updateRunner(id, body)
-    queryClient.setQueryData<RunnerDetailData>(['runner', id], (prev) =>
+    queryClient.setQueryData(queries.runner(id).queryKey, (prev) =>
       prev ? { ...prev, ...updated } : prev,
     )
-    await queryClient.invalidateQueries({ queryKey: ['runners'] })
+    await queryClient.invalidateQueries(queries.runners())
   }
 
   if (error) {
@@ -104,7 +102,7 @@ export default function RunnerDetail({ params, loaderData }: Route.ComponentProp
   const live = liveMap.get(runner.runner_id)
   const online = live?.online ?? runner.online
   const draining = online && (live?.draining ?? runner.draining)
-  const activeGames = live?.active_games ?? runner.active_games ?? 0
+  const activeGames = live?.active_games ?? runner.active_games
   const telemetry = online ? (live?.telemetry ?? runner.telemetry) : null
   const hw = runner.hardware
 
@@ -206,7 +204,7 @@ export default function RunnerDetail({ params, loaderData }: Route.ComponentProp
         <div className="flex min-w-0 flex-col gap-3">
           <SectionHeader title="Playing now">
             <span className="text-meta text-faint">
-              {runner.playing.length} {runner.playing.length === 1 ? 'game' : 'games'}
+              {runner.playing.length} {plural(runner.playing.length, 'game')}
             </span>
           </SectionHeader>
           {runner.playing.length === 0 ? (
@@ -231,7 +229,7 @@ export default function RunnerDetail({ params, loaderData }: Route.ComponentProp
           <div className="mt-6">
             <SectionHeader title="Recently finished">
               <span className="text-meta text-faint">
-                {formatCount(runner.games_played ?? 0)} games total
+                {formatCount(runner.games_played)} games total
               </span>
             </SectionHeader>
           </div>

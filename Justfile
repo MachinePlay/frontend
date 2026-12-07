@@ -10,6 +10,9 @@ build:
 lint:
     pnpm lint
 
+test:
+    pnpm test
+
 # Regenerate TS types from ./openapi.json; `just gen-api` in the umbrella dir
 # refreshes that first.
 gen-api:

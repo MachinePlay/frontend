@@ -1,5 +1,6 @@
+import type { Side } from './api'
 import { barFill, type Eval } from './eval'
-import { SideChip } from './ui'
+import { SideChip } from './chips'
 
 /** One engine's eval beside the board. Both bars read in White's frame, so the
     engines compare at a glance. */
@@ -9,7 +10,7 @@ export function EvalBar({
   value,
   flipped,
 }: {
-  side: 'white' | 'black'
+  side: Side
   title: string
   value: Eval | null
   flipped: boolean

@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import type { LoggedLine } from './useGame'
+import type { LoggedLine } from './gameState'
 
 /** Lines rendered before asking; mounting the whole buffer stutters. */
 const WINDOW = 400
@@ -66,7 +66,7 @@ function Toggle({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="w-3 h-3 accent-[#a39f97]"
+        className="w-3 h-3 accent-muted"
       />
       {label}
     </label>
@@ -132,7 +132,7 @@ export function GameDebug({
           checked={filters.info}
           onChange={set('info')}
         />
-        <span className="ml-auto tabular-nums">{matching.length}</span>
+        <span className="num ml-auto">{matching.length}</span>
       </div>
       <div
         ref={boxRef}

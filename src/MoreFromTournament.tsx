@@ -1,9 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { queries, queryPrefix } from './queries'
 import {
-  fetchTournament,
-  fetchTournamentGames,
   gameUrl,
   tournamentUrl,
   type GameStatus,
@@ -12,7 +11,8 @@ import { GameRow } from './components'
 import { capitalize } from './format'
 import { moveNumber } from './games'
 import { link } from './styles'
-import { Checkbox, Hint } from './ui'
+import { Checkbox } from './controls'
+import { Hint } from './ui'
 
 const AUTOPLAY_KEY = 'mp:autoplay'
 const PREVIEW = 3
@@ -54,9 +54,7 @@ function Column({
 
 function usePreview(id: string, status: GameStatus, running: boolean) {
   return useQuery({
-    queryKey: ['tournament-games', id, status, 'preview'],
-    queryFn: () =>
-      fetchTournamentGames(id, { status, limit: PREVIEW, offset: 0 }),
+    ...queries.tournamentPreview(id, status, PREVIEW),
     refetchInterval: running ? 10_000 : false,
   })
 }
@@ -80,8 +78,7 @@ export function MoreFromTournament({
   const [autoplay, setAutoplay] = useState(readAutoplay)
   const waiting = autoplay && endedAt !== null
   const { data: t, dataUpdatedAt } = useQuery({
-    queryKey: ['tournament', tournamentId],
-    queryFn: () => fetchTournament(tournamentId),
+    ...queries.tournament(tournamentId),
     refetchInterval: (q) =>
       q.state.data?.status === 'running' ? (waiting ? 2_000 : 5_000) : false,
   })
@@ -91,18 +88,16 @@ export function MoreFromTournament({
 
   useEffect(() => {
     if (endedAt === null) return
-    void queryClient.invalidateQueries({ queryKey: ['tournament', tournamentId] })
-    void queryClient.invalidateQueries({
-      queryKey: ['tournament-games', tournamentId],
-    })
+    void queryClient.invalidateQueries(queries.tournament(tournamentId))
+    void queryClient.invalidateQueries({ queryKey: queryPrefix.tournamentGames(tournamentId) })
   }, [endedAt, queryClient, tournamentId])
 
   // Only a fetch from after the end knows which games are still playing.
   useEffect(() => {
-    if (!waiting || !t || dataUpdatedAt <= endedAt!) return
+    if (endedAt === null || !autoplay || !t || dataUpdatedAt <= endedAt) return
     const next = t.live_games.find((g) => g.id !== gameId)
     if (next) void navigate(gameUrl(next.id))
-  }, [waiting, t, dataUpdatedAt, endedAt, gameId, navigate])
+  }, [autoplay, t, dataUpdatedAt, endedAt, gameId, navigate])
 
   if (!t) return null
 

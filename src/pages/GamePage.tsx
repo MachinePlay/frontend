@@ -12,8 +12,9 @@ import {
   isNotFound,
   runnerUrl,
   tournamentUrl,
-  type GameDetail,
+  type GameDetailOut,
   type SearchInfo,
+  type Side,
 } from '../api'
 import { useAuth } from '../auth-context'
 import { EvalBar } from '../EvalBar'
@@ -24,18 +25,13 @@ import { GameDebug } from '../GameDebug'
 import { EngineSearch, EvalGraph } from '../GameLines'
 import { MoreFromTournament } from '../MoreFromTournament'
 import { panel } from '../styles'
-import { formatTc, ratingCategory } from '../tc'
-import {
-  ConfirmButton,
-  LiveDot,
-  LoadError,
-  Page,
-  Tabs,
-} from '../ui'
+import { formatTc } from '../tc'
+import { ConfirmButton, Tabs } from '../controls'
+import { LiveDot, LoadError, Page } from '../ui'
 import { useGame } from '../useGame'
 import { useRunnerStream } from '../useRunnerStream'
 import { usePlyNav } from '../usePlyNav'
-import { usePositions } from '../usePositions'
+import { positionAt, usePositions } from '../usePositions'
 import NotFound from './NotFound'
 import type { Route } from './+types/GamePage'
 import { pageMeta, siteTitle } from '../meta'
@@ -55,7 +51,7 @@ function GameView({
   initial,
 }: {
   id: string
-  initial?: { game: GameDetail; fetchedAt: number }
+  initial?: { game: GameDetailOut; fetchedAt: number }
 }) {
   const { user } = useAuth()
   const {
@@ -82,7 +78,7 @@ function GameView({
     endedAt,
     refresh,
   } = useGame(id, initial)
-  const [orientation, setOrientation] = useState<'white' | 'black'>('white')
+  const [orientation, setOrientation] = useState<Side>('white')
   const [tab, setTab] = useState<Tab>('moves')
 
   const { boardRef, viewPly, activePly: effectiveViewPly, jumpTo } = usePlyNav(
@@ -98,10 +94,8 @@ function GameView({
     !(runners.get(runnerId)?.online ?? detail?.runner_online ?? true)
   const isClockTicking = following && !runnerAway
 
-  // A move that failed to parse leaves the line short.
   const positions = usePositions(moves)
-  const shown = positions[Math.min(effectiveViewPly, positions.length - 1)]
-  const displayFen = shown.fen
+  const { fen: displayFen, from, to } = positionAt(positions, effectiveViewPly)
 
   // Chessground redraws whenever this identity changes.
   const cgConfig = useMemo(
@@ -109,10 +103,10 @@ function GameView({
       viewOnly: true,
       coordinates: true,
       orientation,
-      fen: shown.fen,
-      lastMove: shown.from && shown.to ? [shown.from, shown.to] : undefined,
+      fen: displayFen,
+      lastMove: from && to ? [from, to] : undefined,
     }),
-    [orientation, shown],
+    [orientation, displayFen, from, to],
   )
 
   if (loadError) {
@@ -128,7 +122,7 @@ function GameView({
   const liveIsCurrent =
     liveSearch !== null && following && liveSearch.ply === moves.length
   const searchFor = (
-    side: 'white' | 'black',
+    side: Side,
   ): { info: SearchInfo | null; fen: string | null; startPly: number } => {
     if (liveIsCurrent && liveSearch.side === side) {
       return { info: liveSearch.info, fen: displayFen, startPly: moves.length }
@@ -137,7 +131,7 @@ function GameView({
     if (!found) return { info: null, fen: null, startPly: 0 }
     return {
       info: found.info,
-      fen: positions[Math.min(found.ply, positions.length - 1)].fen,
+      fen: positionAt(positions, found.ply).fen,
       startPly: found.ply,
     }
   }
@@ -147,7 +141,7 @@ function GameView({
   const blackEval = toWhite(blackSearch.info, 'black')
 
   const { byWhite, byBlack } = captured(displayFen)
-  const sideToMove: 'white' | 'black' =
+  const sideToMove: Side =
     displayFen.split(' ')[1] === 'b' ? 'black' : 'white'
   const whiteBar = {
     color: 'white',
@@ -174,8 +168,8 @@ function GameView({
   const top = orientation === 'white' ? blackBar : whiteBar
   const bottom = orientation === 'white' ? whiteBar : blackBar
 
-  const evalTitle = (side: string, name: string | null, info: SearchInfo | null) =>
-    `${side} engine${name ? ` (${name})` : ''}: ${formatEval(toWhite(info, side === 'White' ? 'white' : 'black'))}${
+  const evalTitle = (side: Side, name: string | null, info: SearchInfo | null) =>
+    `${capitalize(side)} engine${name ? ` (${name})` : ''}: ${formatEval(toWhite(info, side))}${
       info?.depth ? ` at depth ${info.depth}` : ''
     }`
 
@@ -248,7 +242,7 @@ function GameView({
         {tc && (
           <>
             <Dot />
-            <span>{detail?.rated ? `rated ${ratingCategory(tc)}` : 'unrated'}</span>
+            <span>{detail?.rated ? `rated ${detail.rating_category}` : 'unrated'}</span>
             <Dot />
             <span className="num">{formatTc(tc)}</span>
           </>
@@ -270,13 +264,13 @@ function GameView({
             <div className="flex gap-1">
               <EvalBar
                 side="white"
-                title={evalTitle('White', whiteName, whiteSearch.info)}
+                title={evalTitle('white', whiteName, whiteSearch.info)}
                 value={whiteEval}
                 flipped={orientation === 'black'}
               />
               <EvalBar
                 side="black"
-                title={evalTitle('Black', blackName, blackSearch.info)}
+                title={evalTitle('black', blackName, blackSearch.info)}
                 value={blackEval}
                 flipped={orientation === 'black'}
               />
@@ -395,12 +389,12 @@ export async function loader({ params }: Route.LoaderArgs) {
 export const clientLoader = skipServer
 export const headers = loaderHeaders
 
-function describe(g: GameDetail): string {
+function describe(g: GameDetailOut): string {
   const players = `${g.white_name} ${g.white_version_name} vs ${g.black_name} ${g.black_version_name}`
   const where = g.tournament_name
     ? ` in ${g.tournament_name}${g.tournament_seq != null ? `, game ${g.tournament_seq + 1}` : ''}`
     : ''
-  const kind = `${g.rated ? `Rated ${ratingCategory(g.tc)}` : 'Unrated'}, ${formatTc(g.tc)}`
+  const kind = `${g.rated ? `Rated ${g.rating_category}` : 'Unrated'}, ${formatTc(g.tc)}`
   const moves = `${moveNumber(g.moves.length)} moves`
   if (g.status === 'ended') {
     return `${players}: ${formatResult(g.result)}${g.reason ? ` (${g.reason})` : ''} in ${moves}. ${kind}, played ${utcDate(g.ended_at ?? g.created_at)}${where}.`

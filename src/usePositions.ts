@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react'
 import type { Key } from '@lichess-org/chessground/types'
 import { Chess } from 'chess.js'
+import { START_FEN } from './api'
 
 /** A board after some number of plies, plus the squares the last move joined. */
 export type Position = { fen: string; from?: Key; to?: Key }
-
-const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 
 type Cache = { moves: string[]; positions: Position[]; chess: Chess }
 
@@ -26,14 +25,14 @@ export function usePositions(moves: string[]): Position[] {
       cache.moves.every((m, i) => m === moves[i])
     if (!reusable) Object.assign(cache, freshCache())
 
-    for (let i = cache.moves.length; i < moves.length; i++) {
+    for (const san of moves.slice(cache.moves.length)) {
       let move
       try {
-        move = cache.chess.move(moves[i])
+        move = cache.chess.move(san)
       } catch {
         break // illegal SAN: stop extending, callers clamp to what we have
       }
-      cache.moves.push(moves[i])
+      cache.moves.push(san)
       cache.positions.push({
         fen: cache.chess.fen(),
         from: move.from,
@@ -43,3 +42,8 @@ export function usePositions(moves: string[]): Position[] {
     return cache.positions
   }, [moves, cache])
 }
+
+/** The position after `ply` plies, or the last one a short line reached (a
+    move that failed to parse). */
+export const positionAt = (positions: Position[], ply: number): Position =>
+  positions[Math.min(ply, positions.length - 1)] ?? { fen: START_FEN }

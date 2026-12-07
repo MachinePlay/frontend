@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router'
 import type { Config } from '@lichess-org/chessground/config'
 import type { Key } from '@lichess-org/chessground/types'
 import { Chess } from 'chess.js'
+import { errorMessage } from '../useAction'
 import {
   isNotFound,
   newHumanGame,
@@ -11,34 +12,25 @@ import {
   resignGame,
   retryMove,
   takeBack,
-  type HumanGame,
+  type HumanGameOut,
+  type Side,
 } from '../api'
 import { useAuth } from '../auth-context'
 import { FlipButton, MoveList, MoveNav, PlayerBar } from '../BoardParts'
 import { captured } from '../captured'
 import { Chessground } from '../Chessground'
 import { EvalBar } from '../EvalBar'
-import { evalsAt, formatEval, toWhite, type Side } from '../eval'
+import { evalsAt, formatEval, toWhite } from '../eval'
 import { capitalize, formatResult } from '../format'
 import { GameDebug } from '../GameDebug'
 import { EngineSearch, EvalGraph } from '../GameLines'
 import { button, panel } from '../styles'
-import {
-  ConfirmButton,
-  ErrorText,
-  LiveDot,
-  Loading,
-  LoadError,
-  Page,
-  Segmented,
-  StatusDot,
-  Switch,
-  Tabs,
-} from '../ui'
-import type { LiveSearch, LoggedLine } from '../useGame'
+import { ConfirmButton, Segmented, Switch, Tabs } from '../controls'
+import { ErrorText, LiveDot, Loading, LoadError, Page, StatusDot } from '../ui'
+import type { LiveSearch, LoggedLine } from '../gameState'
 import { useHumanGame } from '../useHumanGame'
 import { usePlyNav } from '../usePlyNav'
-import { usePositions } from '../usePositions'
+import { positionAt, usePositions } from '../usePositions'
 import NotFound from './NotFound'
 import type { Route } from './+types/PlayPage'
 import { pageMeta, siteTitle } from '../meta'
@@ -119,7 +111,7 @@ function Status({
   connected,
   isOwner,
 }: {
-  game: HumanGame
+  game: HumanGameOut
   connected: boolean
   isOwner: boolean
 }) {
@@ -150,7 +142,7 @@ function Status({
       </span>
     )
   } else if (game.error) {
-    const [summary, ...rest] = game.error.split('\n')
+    const [summary = '', ...rest] = game.error.split('\n')
     body = (
       <div className="flex flex-col gap-2">
         <span className="break-words text-loss">{capitalize(summary)}</span>
@@ -190,7 +182,7 @@ function Controls({
   game,
   act,
 }: {
-  game: HumanGame
+  game: HumanGameOut
   act: (action: () => Promise<unknown>) => Promise<void>
 }) {
   const navigate = useNavigate()
@@ -266,7 +258,7 @@ function PlayView({
   liveSearch,
   uciLines,
 }: {
-  game: HumanGame
+  game: HumanGameOut
   connected: boolean
   liveSearch: LiveSearch | null
   uciLines: LoggedLine[]
@@ -287,7 +279,7 @@ function PlayView({
 
   const { boardRef, activePly, jumpTo } = usePlyNav(moves.length, playing)
   const positions = usePositions(moves)
-  const shown = positions[Math.min(activePly, positions.length - 1)]
+  const shown = positionAt(positions, activePly)
   const atLatest = activePly === moves.length
   const canMove =
     isOwner &&
@@ -300,7 +292,7 @@ function PlayView({
     try {
       await action()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(errorMessage(e))
       setBoardReset((n) => n + 1)
     }
   }, [setError, setBoardReset])
@@ -348,7 +340,7 @@ function PlayView({
   const searchPly = live ? moves.length : (stored?.ply ?? 0)
   const info = live?.info ?? stored?.info ?? null
   const searchFen = info
-    ? positions[Math.min(searchPly, positions.length - 1)].fen
+    ? positionAt(positions, searchPly).fen
     : null
   const value = toWhite(info, engineSide)
 
@@ -370,7 +362,7 @@ function PlayView({
   return (
     <Page>
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-meta text-muted">
-        <StatusDot online={game.online ?? false} />
+        <StatusDot online={game.online} />
         <span>
           <span className="text-fg">{game.engine_name}</span> on{' '}
           {isOwner ? 'your' : `${game.owner_login}'s`} machine

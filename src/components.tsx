@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Config } from '@lichess-org/chessground/config'
 import { Chessground } from './Chessground'
-import { gameUrl, type Game, type TournamentStatus } from './api'
+import { gameUrl, type GameOut, type TournamentStatus } from './api'
 import { barFill } from './eval'
 import { capitalize, formatClock } from './format'
 import { moveNumber, resultText } from './games'
@@ -11,7 +11,7 @@ import { Hint, LiveDot, TimeAgo } from './ui'
 
 /** Fields shared by `Game` and the lean `TournamentGameRow`. */
 type GameRowData = Pick<
-  Game,
+  GameOut,
   | 'id'
   | 'white_name'
   | 'black_name'
@@ -26,7 +26,7 @@ type GameRowData = Pick<
 export function FinishedMeta({
   game,
 }: {
-  game: Pick<Game, 'reason' | 'created_at' | 'ended_at'>
+  game: Pick<GameOut, 'reason' | 'created_at' | 'ended_at'>
 }) {
   const iso = game.ended_at ?? game.created_at
   if (!game.reason) return <TimeAgo iso={iso} capital />
@@ -104,7 +104,7 @@ export function GameList({
 }
 
 /** A thin vertical eval bar, White's share filled from the bottom. */
-function MiniEvalBar({ game }: { game: Game }) {
+function MiniEvalBar({ game }: { game: GameOut }) {
   const fill = barFill(game.score ?? null)
   return (
     <div className="relative w-1.5 shrink-0 overflow-hidden rounded-sm bg-track">
@@ -137,7 +137,7 @@ function CardPlayer({
 
 /** A game's board preview, on the home and tournament pages. A finished one
     sits dimmed in its final position, its result where the move count goes. */
-export function LiveGameCard({ game }: { game: Game }) {
+export function LiveGameCard({ game }: { game: GameOut }) {
   const finished = game.status !== 'playing'
   // A fresh config would redraw the board on every render.
   const config = useMemo(
@@ -198,7 +198,7 @@ export function LiveGameGrid({
   games,
   columns = 4,
 }: {
-  games: Game[]
+  games: GameOut[]
   columns?: 2 | 4
 }) {
   return (

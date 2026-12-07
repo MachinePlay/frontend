@@ -1,41 +1,38 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { queries } from '../queries'
 import { useAuth } from '../auth-context'
 import {
   engineUrl,
   fetchEngines,
-  fetchGames,
-  fetchRunners,
-  fetchTournaments,
   liveStreamUrl,
   tournamentUrl,
-  type Engine,
-  type Game,
+  type EngineOut,
   type LiveStreamEvent,
   type RatingCategory,
-  type Tournament,
+  type TournamentOut,
 } from '../api'
 import {
   GameList,
   LiveGameGrid,
   TournamentStatusText,
 } from '../components'
-import { RATING_CATEGORIES, capitalize, formatLabel, formatRating } from '../format'
+import {
+  capitalize,
+  formatLabel,
+  formatRating,
+  plural,
+  RATING_CATEGORIES,
+} from '../format'
 import { busiestCategory, leaderboard } from '../games'
 import { applyLiveEvent, missedMove } from '../live'
 import { openStream } from '../stream'
 import { NewGameDialog } from '../NewGameDialog'
 import { button, link, row, tableHead } from '../styles'
-import {
-  Hint,
-  LiveDot,
-  Page,
-  RatingDelta,
-  SectionHeader,
-  Segmented,
-  ThinProgress,
-} from '../ui'
+import { RatingDelta } from '../chips'
+import { Segmented } from '../controls'
+import { Hint, LiveDot, Page, SectionHeader, ThinProgress } from '../ui'
 import type { Route } from './+types/Home'
 import { pageMeta } from '../meta'
 import { CACHE, cached, loaderHeaders, skipServer } from '../loaders'
@@ -46,7 +43,7 @@ const LEADERS = 8
 // second, and live events don't carry a game's tournament or time control.
 const REFETCH_THROTTLE_MS = 5_000
 
-function Leaderboard({ engines }: { engines: Engine[] }) {
+function Leaderboard({ engines }: { engines: EngineOut[] }) {
   const [picked, setPicked] = useState<RatingCategory | null>(null)
   const category = picked ?? busiestCategory(engines)
   const leaders = leaderboard(engines, category).slice(0, LEADERS)
@@ -75,23 +72,22 @@ function Leaderboard({ engines }: { engines: Engine[] }) {
             <Hint>No rated {category} games yet</Hint>
           </div>
         ) : (
-          leaders.map((e, i) => {
-            const r = e.ratings![category]!
+          leaders.map(({ engine: e, rating: r }, i) => {
             return (
               <Link
                 key={e.id}
                 to={engineUrl(e)}
-                className={`${grid} ${row} items-center py-2.5 text-sm tabular-nums transition-colors hover:bg-surface`}
+                className={`${grid} ${row} items-center py-2.5 text-sm transition-colors hover:bg-surface`}
               >
-                <span className="text-faint">{i + 1}</span>
+                <span className="num text-faint">{i + 1}</span>
                 <span className="truncate">
                   <span className="text-faint">{e.owner_login}/</span>
                   {e.name}
                 </span>
                 <span className="num text-right">{formatRating(r)}</span>
-                <span className="text-right text-muted">{r.games}</span>
+                <span className="num text-right text-muted">{r.games}</span>
                 <RatingDelta
-                  delta={e.week_delta?.[category] ?? 0}
+                  delta={e.week_delta[category] ?? 0}
                   className="text-right text-meta"
                 />
               </Link>
@@ -106,7 +102,7 @@ function Leaderboard({ engines }: { engines: Engine[] }) {
   )
 }
 
-function TournamentRows({ tournaments }: { tournaments: Tournament[] }) {
+function TournamentRows({ tournaments }: { tournaments: TournamentOut[] }) {
   if (tournaments.length === 0) return <Hint>No tournaments yet</Hint>
   return (
     <div className="flex flex-col">
@@ -145,45 +141,37 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const [starting, setStarting] = useState(false)
   const [showAllLive, setShowAllLive] = useState(false)
   const { data: engines = [] } = useQuery({
-    queryKey: ['engines'],
-    queryFn: fetchEngines,
+    ...queries.engines(),
     initialData: loaderData?.engines,
     initialDataUpdatedAt: loaderData?.fetchedAt,
   })
-  const { data: runners = [] } = useQuery({
-    queryKey: ['runners'],
-    queryFn: fetchRunners,
-    refetchInterval: 15_000,
-  })
-  const { data: games, error: gamesError } = useQuery({
-    queryKey: ['games'],
-    queryFn: fetchGames,
-  })
+  const { data: runners = [] } = useQuery({ ...queries.runners(), refetchInterval: 15_000 })
+  const { data: games, error: gamesError } = useQuery(queries.games())
   const { data: tournaments = [] } = useQuery({
-    queryKey: ['tournaments'],
-    queryFn: fetchTournaments,
+    ...queries.tournaments(),
     refetchInterval: 10_000,
   })
 
-  // Live events update the shared ['games'] cache.
+  // Live events update the shared games cache.
   useEffect(() => {
+    const key = queries.games().queryKey
     let lastRefetch = 0
     const refetch = () => {
       lastRefetch = Date.now()
-      void queryClient.invalidateQueries({ queryKey: ['games'] })
+      void queryClient.invalidateQueries({ queryKey: key })
     }
     const stream = openStream<LiveStreamEvent>(liveStreamUrl(), {
       onOpen: (reopened) => {
         if (reopened) refetch()
       },
       onEvent: (event) => {
-        const games = queryClient.getQueryData<Game[]>(['games'])
+        const games = queryClient.getQueryData(key)
         if (!games) return
         if (missedMove(games, event)) {
           refetch()
           return
         }
-        queryClient.setQueryData<Game[]>(['games'], applyLiveEvent(games, event))
+        queryClient.setQueryData(key, applyLiveEvent(games, event))
         if (
           event.event.type === 'game_start' &&
           Date.now() - lastRefetch > REFETCH_THROTTLE_MS
@@ -214,8 +202,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             Live now
           </h1>
           <span className="text-sm text-muted">
-            {allLive.length} {allLive.length === 1 ? 'game' : 'games'} · {online}{' '}
-            {online === 1 ? 'runner' : 'runners'} online
+            {allLive.length} {plural(allLive.length, 'game')} · {online}{' '}
+            {plural(online, 'runner')} online
           </span>
           <div className="ml-auto flex items-center gap-5">
             {allLive.length > LIVE_PREVIEW && (

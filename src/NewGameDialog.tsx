@@ -1,19 +1,19 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useQuery } from '@tanstack/react-query'
+import { useAction } from './useAction'
 import {
-  fetchEngines,
-  fetchRunners,
   gameUrl,
-  runnerOptionLabel,
   startGame,
   takesGames,
-  type Engine,
-  type EngineVersion,
+  type EngineOut,
+  type EngineVersionOut,
 } from './api'
 import { button } from './styles'
-import { DEFAULT_TC, TC_PRESETS } from './tc'
-import { ErrorText, Hint, Modal, Select, StatusDot } from './ui'
+import { RunnerSelect, TcSelect } from './GameSetup'
+import { usePlayableEngines, useRunnerPick } from './useGameSetup'
+import { DEFAULT_TC } from './tc'
+import { Select } from './controls'
+import { ErrorText, Hint, Modal } from './ui'
 import { useEngineVersions } from './useEngineVersions'
 
 function SideRow({
@@ -26,10 +26,10 @@ function SideRow({
   onVersion,
 }: {
   label: string
-  engines: Engine[]
+  engines: EngineOut[]
   engineId: string
   onEngine: (id: string) => void
-  versions: EngineVersion[]
+  versions: EngineVersionOut[]
   versionId: string
   onVersion: (id: string) => void
 }) {
@@ -69,32 +69,19 @@ function SideRow({
 
 function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
   const navigate = useNavigate()
-  const { data: allEngines = [] } = useQuery({
-    queryKey: ['engines'],
-    queryFn: fetchEngines,
-  })
-  const { data: runners = [] } = useQuery({
-    queryKey: ['runners'],
-    queryFn: fetchRunners,
-    staleTime: 5_000,
-  })
-  const engines = allEngines.filter((e) => (e.version_count ?? 0) > 0)
+  const engines = usePlayableEngines()
+  const { runners, runnerId, runner, pick } = useRunnerPick()
   // '' means "use the default".
   const [whiteSel, setWhiteSel] = useState(whiteEngineId ?? '')
   const [blackSel, setBlackSel] = useState('')
   const [whiteVerSel, setWhiteVerSel] = useState('')
   const [blackVerSel, setBlackVerSel] = useState('')
-  const [runnerSel, setRunnerSel] = useState('')
   const [tc, setTc] = useState(DEFAULT_TC)
-  const [starting, setStarting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy: starting, error, run } = useAction()
 
   const whiteId = whiteSel || engines[0]?.id || ''
   const blackId =
     blackSel || engines.find((e) => e.id !== whiteId)?.id || engines[0]?.id || ''
-  const runnerId =
-    runnerSel || runners.find(takesGames)?.runner_id || runners[0]?.runner_id || ''
-  const runner = runners.find((r) => r.runner_id === runnerId)
 
   const whiteVersions = useEngineVersions(engines.find((e) => e.id === whiteId))
   const blackVersions = useEngineVersions(engines.find((e) => e.id === blackId))
@@ -103,9 +90,7 @@ function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
 
   const start = async () => {
     if (!whiteId || !blackId || !runner || !takesGames(runner)) return
-    setStarting(true)
-    setError(null)
-    try {
+    await run(async () => {
       const id = await startGame({
         whiteEngineId: whiteId,
         blackEngineId: blackId,
@@ -114,11 +99,8 @@ function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
         blackVersionId: blackVersionId || undefined,
         tc,
       })
-      navigate(gameUrl(id))
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-      setStarting(false)
-    }
+      await navigate(gameUrl(id))
+    })
   }
 
   if (engines.length === 0) {
@@ -159,35 +141,8 @@ function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
       />
       <div className="grid grid-cols-[64px_minmax(0,1fr)_112px] items-center gap-2">
         <span className="text-sm text-muted">Runner</span>
-        <Select
-          aria-label="Runner"
-          value={runnerId}
-          onChange={(e) => setRunnerSel(e.target.value)}
-          disabled={runners.length === 0}
-          leading={runner && <StatusDot online={runner.online} size={7} />}
-        >
-          {runners.length === 0 ? (
-            <option value="">No runners registered</option>
-          ) : (
-            runners.map((r) => (
-              <option key={r.runner_id} value={r.runner_id} disabled={!takesGames(r)}>
-                {runnerOptionLabel(r)}
-              </option>
-            ))
-          )}
-        </Select>
-        <Select
-          aria-label="Time control"
-          title="Time control (base + increment)"
-          value={tc}
-          onChange={(e) => setTc(e.target.value)}
-        >
-          {TC_PRESETS.map((p) => (
-            <option key={p.value} value={p.value}>
-              {p.label}
-            </option>
-          ))}
-        </Select>
+        <RunnerSelect runners={runners} runner={runner} onChange={pick} />
+        <TcSelect value={tc} onChange={setTc} />
       </div>
       {runner && !takesGames(runner) && (
         <ErrorText>

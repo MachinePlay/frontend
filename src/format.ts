@@ -5,8 +5,12 @@ export const RATING_CATEGORIES: RatingCategory[] = ['bullet', 'blitz', 'rapid']
 export const formatLabel = (f: TournamentFormat): string =>
   f === 'round_robin' ? 'Round robin' : 'Gauntlet'
 
+/** `word` for one, else its plural: `${n} ${plural(n, 'game')}`. */
+export const plural = (n: number, word: string, many = `${word}s`): string =>
+  n === 1 ? word : many
+
 export const capitalize = (s: string): string =>
-  s ? s[0].toUpperCase() + s.slice(1) : s
+  s.charAt(0).toUpperCase() + s.slice(1)
 
 /** "1-0" → "1–0", "1/2-1/2" → "½–½". */
 export function formatResult(result: string | null | undefined): string {

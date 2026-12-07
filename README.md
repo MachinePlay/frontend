@@ -8,7 +8,9 @@ title, description, canonical URL and link-preview tags.
 - Data pages have a `loader` that fetches what the page's `useQuery` would and
   hands it over as `initialData`, so the first HTML has the content. Their
   `clientLoader` returns nothing: client-side navigations skip the server and
-  the queries fetch as before. Helpers are in `src/loaders.ts`.
+  the queries fetch as before. Helpers are in `src/loaders.ts`. Docs are the
+  exception: their loader renders the markdown (`src/docs/render.server.ts`),
+  so marked and highlight.js never reach the browser.
 - Renders are anonymous: the session cookie belongs to the API's host. Anything
   that depends on the user, the clock or the timezone must render the same on
   the server as during hydration (`useHydrated`, `TimeAgo`, `DateText`).
@@ -31,18 +33,20 @@ pnpm dev
 ```
 
 Open <http://localhost:5173>. The backend's CORS allows no other local origin
-by default, so if Vite picks another port because that one is taken, API calls
-fail.
+by default, so the dev server refuses to start when that port is taken.
 
-- `pnpm lint` runs eslint; `pnpm typecheck` generates route types and runs
-  `tsc`; `pnpm build` typechecks and builds into `build/client/` (static
-  assets) and `build/server/` (served by `react-router-serve`).
-- `pre-commit install` runs eslint and `tsc` on commit (get pre-commit with
-  `uv tool install pre-commit`).
+- `pnpm lint` runs eslint (type-aware); `pnpm typecheck` generates route
+  types and runs `tsc`; `pnpm test` runs the Vitest unit tests (`src/*.test.ts`);
+  `pnpm build` typechecks and builds into `build/client/` (static assets) and
+  `build/server/` (served by `react-router-serve`).
+- `pre-commit install` runs eslint, `tsc` and the tests on commit (get
+  pre-commit with `uv tool install pre-commit`).
 - After the backend's response models change, run `just gen-api` in a backend
   cloned next to this repo, then `pnpm gen-api` here. The first writes
   `openapi.json`, the second regenerates `src/api/generated` from it; commit
-  both.
+  both. The backend's tests fail while `openapi.json` is stale, and
+  check `src/mirrors.ts` against its constants.
+- Every query's key, fetcher and cache time is in `src/queries.ts`.
 
 ## Design system
 
@@ -61,7 +65,8 @@ reach for them rather than raw colours.
 
 - Type: IBM Plex Sans (variable; body at weight 450, since 400 looks
   hairline light-on-dark) for UI, Plex Mono with tabular figures (the `num`
-  utility) for numbers, clocks, moves, ratings, versions and evals. Sizes,
+  utility) for numbers, clocks, moves, ratings, versions and evals; a count
+  inside a sentence stays in the body font. Sizes,
   half a step above the original handoff: `text-title` 29 page titles,
   `text-section` 19 section titles, `text-md` 15.5, `text-sm` 14.5 body,
   `text-meta` 13.5, `text-xs` 12.5.
@@ -72,10 +77,11 @@ reach for them rather than raw colours.
 - Pages sit in `Page` (`src/ui.tsx`): max 1160px, 40px top padding, 40px
   section gap, 16px side gutter on phones.
 
-Primitives (buttons, inputs, segmented control, switch, tabs, pills, meters,
-the two-step `ConfirmButton` and typed-phrase `DangerZone`) live in
-`src/ui.tsx` with their class strings in `src/styles.ts`; game rows, live
-cards and status pills in `src/components.tsx`. Boards are chessground with
+Primitives have their class strings in `src/styles.ts`: layout, text, pills
+and meters in `src/ui.tsx`; form controls (segmented control, switch, tabs,
+the two-step `ConfirmButton`, typed-phrase `DangerZone`, `InlineEdit`) in
+`src/controls.tsx`; rating, result and colour chips in `src/chips.tsx`; game
+rows, live cards and status pills in `src/components.tsx`. Boards are chessground with
 cburnett pieces on lichess brown dimmed for the dark page (`--board-light`
 `#e4ceac`, `--board-dark` `#ac845f`).
 

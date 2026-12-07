@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
+import { queries } from '../queries'
 import { fetchTournaments, tournamentUrl, type TournamentStatus } from '../api'
 import { useAuth } from '../auth-context'
 import { TournamentStatusPill } from '../components'
 import { formatLabel } from '../format'
 import { button, row, tableHead } from '../styles'
 import { formatTc } from '../tc'
-import { Hint, Page, PageHeader, Segmented, Switch, ThinProgress, TimeAgo } from '../ui'
+import { Segmented, Switch } from '../controls'
+import { Hint, Page, PageHeader, ThinProgress, TimeAgo } from '../ui'
 import type { Route } from './+types/Tournaments'
 import { pageMeta, siteTitle } from '../meta'
 import { CACHE, cached, loaderHeaders, skipServer } from '../loaders'
@@ -41,8 +43,7 @@ export default function Tournaments({ loaderData }: Route.ComponentProps) {
   const [filter, setFilter] = useState<Filter>('all')
   const [mine, setMine] = useState(false)
   const { data: tournaments, error } = useQuery({
-    queryKey: ['tournaments'],
-    queryFn: fetchTournaments,
+    ...queries.tournaments(),
     initialData: loaderData?.tournaments,
     initialDataUpdatedAt: loaderData?.fetchedAt,
     refetchInterval: 5_000,

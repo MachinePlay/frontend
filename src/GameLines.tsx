@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react'
-import type { SearchInfo } from './api'
-import { barFill, formatEval, pvSan, toWhite, type Side } from './eval'
-import { SideChip } from './ui'
+import type { SearchInfo, Side } from './api'
+import { barFill, formatEval, pvSan, toWhite } from './eval'
+import { SideChip } from './chips'
 
 const compact = (n: number | null | undefined): string | null => {
   if (n == null) return null
@@ -42,7 +42,7 @@ export const EngineSearch = memo(function EngineSearch({
 }: SearchView & { side: Side }) {
   const value = toWhite(info, side)
   const line = useMemo(
-    () => (info && fen ? pvSan(fen, info.pv ?? []) : []),
+    () => (info && fen ? pvSan(fen, info.pv) : []),
     [info, fen],
   )
   const stats = [
@@ -124,7 +124,7 @@ export const EvalGraph = memo(function EvalGraph({
       <div className="flex items-center gap-4 text-xs text-faint">
         <span className="flex items-center gap-1.5">
           <svg width="14" height="4">
-            <line x1="0" y1="2" x2="14" y2="2" stroke="#f0eee9" strokeWidth="2" />
+            <line x1="0" y1="2" x2="14" y2="2" className="stroke-fg" strokeWidth="2" />
           </svg>
           White engine
         </span>
@@ -135,7 +135,7 @@ export const EvalGraph = memo(function EvalGraph({
               y1="2"
               x2="14"
               y2="2"
-              stroke="#a39f97"
+              className="stroke-muted"
               strokeWidth="2"
               strokeDasharray="3 2"
             />
@@ -153,12 +153,12 @@ export const EvalGraph = memo(function EvalGraph({
           onJump(Math.round(share * plies))
         }}
       >
-        <line x1="0" y1={H / 2} x2={W} y2={H / 2} stroke="#3a3733" strokeWidth="0.5" />
+        <line x1="0" y1={H / 2} x2={W} y2={H / 2} className="stroke-line-strong" strokeWidth="0.5" />
         {paths.white && (
           <path
             d={paths.white}
             fill="none"
-            stroke="#f0eee9"
+            className="stroke-fg"
             strokeWidth="1.5"
             vectorEffect="non-scaling-stroke"
           />
@@ -167,7 +167,7 @@ export const EvalGraph = memo(function EvalGraph({
           <path
             d={paths.black}
             fill="none"
-            stroke="#a39f97"
+            className="stroke-muted"
             strokeWidth="1.5"
             strokeDasharray="3 2"
             vectorEffect="non-scaling-stroke"
@@ -178,7 +178,7 @@ export const EvalGraph = memo(function EvalGraph({
           y1="0"
           x2={markerX}
           y2={H}
-          stroke="#857f77"
+          className="stroke-faint"
           strokeWidth="1"
           vectorEffect="non-scaling-stroke"
         />

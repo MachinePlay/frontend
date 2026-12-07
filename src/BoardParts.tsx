@@ -1,8 +1,8 @@
 import { memo, useEffect, useRef, useState } from 'react'
-import type { Rating, RatingChange } from './api'
+import type { Rating, RatingChange, Side } from './api'
 import type { CapturedPiece } from './captured'
 import { formatClock, formatRating } from './format'
-import { ColorChip, RatingDelta } from './ui'
+import { ColorChip, RatingDelta } from './chips'
 
 function CapturedPieces({ pieces }: { pieces: CapturedPiece[] }) {
   if (pieces.length === 0) return null
@@ -62,7 +62,7 @@ export function PlayerBar({
   since,
   active,
 }: {
-  color: 'white' | 'black'
+  color: Side
   name: string | null
   version: string | null
   change: RatingChange | null
@@ -80,13 +80,13 @@ export function PlayerBar({
         <span className="num shrink-0 text-xs text-faint">{version}</span>
       )}
       {change ? (
-        <span className="shrink-0 text-meta tabular-nums text-muted">
+        <span className="num shrink-0 text-meta text-muted">
           {Math.round(change.after)}{' '}
           <RatingDelta delta={change.after - change.before} />
         </span>
       ) : (
         current && (
-          <span className="shrink-0 text-meta tabular-nums text-muted">
+          <span className="num shrink-0 text-meta text-muted">
             {formatRating(current)}
           </span>
         )
@@ -108,7 +108,7 @@ const MoveRow = memo(function MoveRow({
   number: number
   white: string
   black: string | undefined
-  activeSide: 'white' | 'black' | null
+  activeSide: Side | null
   bookPlies: number
   onJump: (ply: number) => void
 }) {
@@ -167,23 +167,26 @@ export const MoveList = memo(function MoveList({
       ref={listRef}
       className="num grid h-full grid-cols-1 content-start gap-x-3 gap-y-0.5 overflow-y-auto px-2.5 py-2 text-sm sm:grid-cols-2"
     >
-      {Array.from({ length: Math.ceil(moves.length / 2) }, (_, i) => (
-        <MoveRow
-          key={i}
-          number={i + 1}
-          white={moves[i * 2]}
-          black={moves[i * 2 + 1]}
-          bookPlies={bookPlies}
-          activeSide={
-            activePly === i * 2 + 1
-              ? 'white'
-              : activePly === i * 2 + 2
-                ? 'black'
-                : null
-          }
-          onJump={onJump}
-        />
-      ))}
+      {Array.from({ length: Math.ceil(moves.length / 2) }, (_, i) => {
+        const [white = '', black] = moves.slice(i * 2, i * 2 + 2)
+        return (
+          <MoveRow
+            key={i}
+            number={i + 1}
+            white={white}
+            black={black}
+            bookPlies={bookPlies}
+            activeSide={
+              activePly === i * 2 + 1
+                ? 'white'
+                : activePly === i * 2 + 2
+                  ? 'black'
+                  : null
+            }
+            onJump={onJump}
+          />
+        )
+      })}
     </ol>
   )
 })

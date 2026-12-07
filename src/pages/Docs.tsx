@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { data, NavLink, useLocation, useNavigate } from 'react-router'
-import { DOCS, docPath, renderMarkdown, type Doc, type TocEntry } from '../docs'
+import { DOCS, docPath, type Doc, type TocEntry } from '../docs'
+import { renderDoc } from '../docs/render.server'
 import '../docs/figures/game-tree.js'
 import 'highlight.js/styles/github-dark.css'
 import { Page } from '../ui'
@@ -65,15 +66,10 @@ function findDoc(slug: string | undefined): Doc {
   return doc
 }
 
+// Rendered on the server, so marked and highlight.js stay out of the browser.
 // Docs change only with a deploy, which clears nginx's cache.
-export const loader = ({ params }: Route.LoaderArgs) => {
-  findDoc(params.slug)
-  return data(null, { headers: cacheFor(CACHE.docs) })
-}
-export const clientLoader = ({ params }: Route.ClientLoaderArgs) => {
-  findDoc(params.slug)
-  return null
-}
+export const loader = ({ params }: Route.LoaderArgs) =>
+  data(renderDoc(findDoc(params.slug).slug), { headers: cacheFor(CACHE.docs) })
 export const headers: Route.HeadersFunction = ({ loaderHeaders }) => loaderHeaders
 
 export const meta: Route.MetaFunction = ({ params }) => {
@@ -81,9 +77,8 @@ export const meta: Route.MetaFunction = ({ params }) => {
   return pageMeta({ title: siteTitle(doc.title), description: doc.description, path: docPath(doc) })
 }
 
-export default function Docs({ params }: Route.ComponentProps) {
+export default function Docs({ params, loaderData: rendered }: Route.ComponentProps) {
   const doc = findDoc(params.slug)
-  const rendered = useMemo(() => renderMarkdown(doc.source), [doc])
   const navigate = useNavigate()
   const { hash } = useLocation()
   const active = useActiveHeading(rendered.toc)

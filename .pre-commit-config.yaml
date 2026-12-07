@@ -1,5 +1,5 @@
 # Needs pre-commit from `uv tool install pre-commit`; a `uvx` install points the
-# hook into the GC-able uv cache. Both hooks check the whole project.
+# hook into the GC-able uv cache. The hooks check the whole project.
 
 repos:
 - repo: local
@@ -17,4 +17,11 @@ repos:
       entry: pnpm typecheck
       language: system
       types_or: [ts, tsx, javascript, jsx, json]
+      pass_filenames: false
+
+    - id: vitest
+      name: vitest
+      entry: pnpm test
+      language: system
+      types_or: [ts, tsx]
       pass_filenames: false

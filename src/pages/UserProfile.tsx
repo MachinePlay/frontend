@@ -1,26 +1,25 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAction } from '../useAction'
+import { queries } from '../queries'
 import {
   createCliToken,
   deleteAccount,
-  DELETED_LOGIN,
   engineUrl,
-  fetchTokens,
   fetchUserProfile,
   isNotFound,
   revokeToken,
   runnerUrl,
-  type ApiToken,
-  type Engine,
+  type EngineOut,
 } from '../api'
 import { useAuth } from '../auth-context'
 import { GameList } from '../components'
-import { formatDate, formatRating } from '../format'
+import { formatDate, formatRating, plural } from '../format'
 import { primaryRating } from '../games'
 import { button, link, panel, row } from '../styles'
+import { DangerZone } from '../controls'
 import {
-  DangerZone,
   DateText,
   ErrorText,
   FreshToken,
@@ -36,6 +35,7 @@ import {
 import NotFound from './NotFound'
 import type { Route } from './+types/UserProfile'
 import { pageMeta, siteTitle } from '../meta'
+import { DELETED_LOGIN } from '../mirrors'
 import { CACHE, cached, loaderHeaders, orNotFound, skipServer } from '../loaders'
 
 function lastUsed(iso: string | null | undefined): string {
@@ -46,39 +46,24 @@ function lastUsed(iso: string | null | undefined): string {
 
 function TokensPanel() {
   const queryClient = useQueryClient()
-  const { data: tokens, error: loadError } = useQuery({
-    queryKey: ['tokens'],
-    queryFn: fetchTokens,
-  })
+  const { data: tokens, error: loadError } = useQuery(queries.tokens())
   const [fresh, setFresh] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [actionError, setActionError] = useState<string | null>(null)
+  const { busy, error: actionError, run } = useAction()
   const error = actionError ?? (loadError ? "Couldn't load tokens" : null)
 
-  const generate = async () => {
-    setBusy(true)
-    setActionError(null)
-    try {
+  const generate = () =>
+    run(async () => {
       setFresh(await createCliToken())
-      await queryClient.invalidateQueries({ queryKey: ['tokens'] })
-    } catch (e) {
-      setActionError(`Couldn't create a token (${e instanceof Error ? e.message : e})`)
-    } finally {
-      setBusy(false)
-    }
-  }
+      await queryClient.invalidateQueries(queries.tokens())
+    })
 
-  const revoke = async (id: string) => {
-    setActionError(null)
-    try {
+  const revoke = (id: string) =>
+    run(async () => {
       await revokeToken(id)
-      queryClient.setQueryData<ApiToken[]>(['tokens'], (t) =>
+      queryClient.setQueryData(queries.tokens().queryKey, (t) =>
         t?.filter((tok) => tok.id !== id),
       )
-    } catch (e) {
-      setActionError(`Couldn't revoke the token (${e instanceof Error ? e.message : e})`)
-    }
-  }
+    })
 
   return (
     <div className={`${panel} flex flex-col gap-3.5 p-5`}>
@@ -135,7 +120,7 @@ function DeleteAccount({ login }: { login: string }) {
     await deleteAccount()
     // The backend already cleared the session.
     setUser(null)
-    void navigate('/', { replace: true })
+    await navigate('/', { replace: true })
   }
 
   return (
@@ -162,12 +147,12 @@ function DeleteAccount({ login }: { login: string }) {
   )
 }
 
-function EngineRows({ engines }: { engines: Engine[] }) {
+function EngineRows({ engines }: { engines: EngineOut[] }) {
   if (engines.length === 0) return <Hint>No engines yet</Hint>
   return (
     <div className="flex flex-col">
       {engines.map((e) => {
-        const rated = primaryRating(e.ratings ?? {})
+        const rated = primaryRating(e.ratings)
         return (
           <Link
             key={e.id}
@@ -238,8 +223,7 @@ export default function UserProfile({ params, loaderData }: Route.ComponentProps
     error,
     refetch,
   } = useQuery({
-    queryKey: ['profile', login],
-    queryFn: () => fetchUserProfile(login),
+    ...queries.profile(login),
     initialData: loaderData?.profile,
     initialDataUpdatedAt: loaderData?.fetchedAt,
   })
@@ -255,7 +239,6 @@ export default function UserProfile({ params, loaderData }: Route.ComponentProps
 
   const isOwn = user !== null && user.login.toLowerCase() === profile.login.toLowerCase()
   const runners = profile.runners
-  const plural = (n: number, one: string) => (n === 1 ? one : `${one}s`)
 
   return (
     <Page className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
