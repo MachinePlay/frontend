@@ -103,6 +103,7 @@ export default function RunnerDetail({ params, loaderData }: Route.ComponentProp
   const isOwner = user?.login === runner.owner_login
   const live = liveMap.get(runner.runner_id)
   const online = live?.online ?? runner.online
+  const draining = online && (live?.draining ?? runner.draining)
   const activeGames = live?.active_games ?? runner.active_games ?? 0
   const telemetry = online ? (live?.telemetry ?? runner.telemetry) : null
   const hw = runner.hardware
@@ -124,8 +125,10 @@ export default function RunnerDetail({ params, loaderData }: Route.ComponentProp
                 <span>{runner.name}</span>
               </InlineEdit>
             </h1>
-            <span className={`text-meta ${online ? 'text-win' : 'text-faint'}`}>
-              {online ? 'Online' : 'Offline'}
+            <span
+              className={`text-meta ${draining ? 'text-muted' : online ? 'text-win' : 'text-faint'}`}
+            >
+              {draining ? 'Shutting down' : online ? 'Online' : 'Offline'}
             </span>
           </div>
           <div className="text-md text-muted">

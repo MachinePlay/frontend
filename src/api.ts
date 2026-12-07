@@ -339,6 +339,17 @@ export type TournamentParticipant = TournamentParticipantOut
 export type TournamentProgress = TournamentProgressType
 export type Standing = StandingRow
 
+// A draining runner is online but only finishes the games it has.
+export const takesGames = (r: Runner): boolean => r.online && !r.draining
+
+export const runnerOptionLabel = (r: Runner): string =>
+  r.name +
+  (r.draining
+    ? ' (shutting down)'
+    : r.online
+      ? ` · ${r.max_games} slots`
+      : ' (offline)')
+
 export type {
   Rating,
   RatingCategory,

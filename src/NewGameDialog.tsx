@@ -5,7 +5,9 @@ import {
   fetchEngines,
   fetchRunners,
   gameUrl,
+  runnerOptionLabel,
   startGame,
+  takesGames,
   type Engine,
   type EngineVersion,
 } from './api'
@@ -90,9 +92,8 @@ function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
   const whiteId = whiteSel || engines[0]?.id || ''
   const blackId =
     blackSel || engines.find((e) => e.id !== whiteId)?.id || engines[0]?.id || ''
-  const onlineRunners = runners.filter((r) => r.online)
   const runnerId =
-    runnerSel || onlineRunners[0]?.runner_id || runners[0]?.runner_id || ''
+    runnerSel || runners.find(takesGames)?.runner_id || runners[0]?.runner_id || ''
   const runner = runners.find((r) => r.runner_id === runnerId)
 
   const whiteVersions = useEngineVersions(engines.find((e) => e.id === whiteId))
@@ -101,7 +102,7 @@ function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
   const blackVersionId = blackVerSel || blackVersions[0]?.id || ''
 
   const start = async () => {
-    if (!whiteId || !blackId || !runner?.online) return
+    if (!whiteId || !blackId || !runner || !takesGames(runner)) return
     setStarting(true)
     setError(null)
     try {
@@ -169,9 +170,8 @@ function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
             <option value="">No runners registered</option>
           ) : (
             runners.map((r) => (
-              <option key={r.runner_id} value={r.runner_id} disabled={!r.online}>
-                {r.name}
-                {r.online ? ` · ${r.max_games} slots` : ' (offline)'}
+              <option key={r.runner_id} value={r.runner_id} disabled={!takesGames(r)}>
+                {runnerOptionLabel(r)}
               </option>
             ))
           )}
@@ -189,14 +189,16 @@ function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
           ))}
         </Select>
       </div>
-      {runner && !runner.online && (
-        <ErrorText>Runner {runner.name} is offline</ErrorText>
+      {runner && !takesGames(runner) && (
+        <ErrorText>
+          Runner {runner.name} is {runner.online ? 'shutting down' : 'offline'}
+        </ErrorText>
       )}
       {error && <ErrorText>{error}</ErrorText>}
       <div className="mt-2 flex items-center gap-3">
         <button
           type="submit"
-          disabled={starting || !runner?.online}
+          disabled={starting || !runner || !takesGames(runner)}
           className={button.primary}
         >
           {starting ? 'Starting…' : 'Start game'}

@@ -7,6 +7,8 @@ import {
   fetchBooks,
   fetchEngines,
   fetchRunners,
+  runnerOptionLabel,
+  takesGames,
   tournamentUrl,
   type Engine,
   type TournamentFormat,
@@ -198,9 +200,8 @@ export default function TournamentNew() {
   const book = bookSel || books[0]?.slug || NO_BOOK
   const selectedBook = books.find((b) => b.slug === book)
 
-  const onlineRunners = runners.filter((r) => r.online)
   const runnerId =
-    runnerSel || onlineRunners[0]?.runner_id || runners[0]?.runner_id || ''
+    runnerSel || runners.find(takesGames)?.runner_id || runners[0]?.runner_id || ''
   const selectedRunner = runners.find((r) => r.runner_id === runnerId)
 
   const effectiveHeadKey =
@@ -236,7 +237,8 @@ export default function TournamentNew() {
     !dup &&
     gamesPerPairing >= 1 &&
     !tooManyGames &&
-    selectedRunner?.online === true &&
+    selectedRunner !== undefined &&
+    takesGames(selectedRunner) &&
     (format !== 'gauntlet' || effectiveHeadKey !== '')
 
   const submit = async () => {
@@ -333,9 +335,8 @@ export default function TournamentNew() {
               <option value="">No runners registered</option>
             ) : (
               runners.map((r) => (
-                <option key={r.runner_id} value={r.runner_id} disabled={!r.online}>
-                  {r.name}
-                  {r.online ? ` · ${r.max_games} slots` : ' (offline)'}
+                <option key={r.runner_id} value={r.runner_id} disabled={!takesGames(r)}>
+                  {runnerOptionLabel(r)}
                 </option>
               ))
             )}

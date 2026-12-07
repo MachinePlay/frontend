@@ -1001,6 +1001,10 @@ export type RunnerDetailOut = {
      */
     online: boolean;
     /**
+     * Draining
+     */
+    draining?: boolean;
+    /**
      * Max Games
      */
     max_games: number;
@@ -1052,6 +1056,10 @@ export type RunnerLiveEvent = {
      */
     online: boolean;
     /**
+     * Draining
+     */
+    draining?: boolean;
+    /**
      * Active Games
      */
     active_games: number;
@@ -1082,6 +1090,10 @@ export type RunnerOut = {
      * Online
      */
     online: boolean;
+    /**
+     * Draining
+     */
+    draining?: boolean;
     /**
      * Max Games
      */

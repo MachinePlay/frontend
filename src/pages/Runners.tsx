@@ -18,6 +18,7 @@ function hardwareLine(runner: Runner): string | null {
 // Live status, when present, wins over the polled row.
 function RunnerCard({ runner, live }: { runner: Runner; live?: RunnerLive }) {
   const online = live?.online ?? runner.online
+  const draining = online && (live?.draining ?? runner.draining)
   const active = live?.active_games ?? runner.active_games ?? 0
   const telemetry = online ? (live?.telemetry ?? runner.telemetry) : null
   const hw = hardwareLine(runner)
@@ -31,7 +32,9 @@ function RunnerCard({ runner, live }: { runner: Runner; live?: RunnerLive }) {
         <span className="min-w-0 truncate font-medium">{runner.name}</span>
         <span className="shrink-0 text-meta text-faint">{runner.owner_login}</span>
         <span className="ml-auto shrink-0 text-meta text-muted">
-          {online ? (
+          {draining ? (
+            'Shutting down'
+          ) : online ? (
             'Online'
           ) : runner.last_seen_at ? (
             <>

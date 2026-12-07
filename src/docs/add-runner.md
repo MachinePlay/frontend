@@ -59,6 +59,10 @@ The runner reconnects on its own if machineplay restarts or your network drops, 
 on meanwhile. Its identity is saved in `~/.config/machineplay/runner.json`, so restarting it brings
 back the same runner rather than a new one.
 
+To stop it, press Ctrl-C once: it takes no new games and exits when the ones it is playing have
+ended, which at 30+0.3 takes a few minutes. Press Ctrl-C again to stop those games at once; a
+tournament replays them later.
+
 ## What it runs on your machine
 
 A runner runs other people's code: every engine is a Docker image somebody uploaded. Each one runs
@@ -87,6 +91,9 @@ After=network-online.target docker.service
 ExecStart=%h/.local/bin/machineplay runner
 Environment=PYTHONUNBUFFERED=1
 Restart=on-failure
+# Stopping waits for the games in play to end; SIGTERM only to the runner.
+KillMode=mixed
+TimeoutStopSec=1h
 
 [Install]
 WantedBy=default.target

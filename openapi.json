@@ -3672,6 +3672,11 @@
             "type": "boolean",
             "title": "Online"
           },
+          "draining": {
+            "type": "boolean",
+            "title": "Draining",
+            "default": false
+          },
           "max_games": {
             "type": "integer",
             "title": "Max Games"
@@ -3779,6 +3784,11 @@
             "type": "boolean",
             "title": "Online"
           },
+          "draining": {
+            "type": "boolean",
+            "title": "Draining",
+            "default": false
+          },
           "active_games": {
             "type": "integer",
             "title": "Active Games"
@@ -3825,6 +3835,11 @@
           "online": {
             "type": "boolean",
             "title": "Online"
+          },
+          "draining": {
+            "type": "boolean",
+            "title": "Draining",
+            "default": false
           },
           "max_games": {
             "type": "integer",
