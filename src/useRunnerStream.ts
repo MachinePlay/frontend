@@ -4,11 +4,12 @@ import { runnerStreamUrl, type RunnerLive } from './api'
 import { openStream } from './stream'
 
 // runner_id -> latest live status, from the runners SSE feed.
-export function useRunnerStream(): Map<string, RunnerLive> {
+export function useRunnerStream(enabled = true): Map<string, RunnerLive> {
   const queryClient = useQueryClient()
   const [live, setLive] = useState<Map<string, RunnerLive>>(new Map())
 
   useEffect(() => {
+    if (!enabled) return
     const stream = openStream<RunnerLive>(runnerStreamUrl(), {
       onOpen: (reopened) => {
         if (!reopened) return
@@ -26,7 +27,7 @@ export function useRunnerStream(): Map<string, RunnerLive> {
         }),
     })
     return () => stream.close()
-  }, [queryClient])
+  }, [queryClient, enabled])
 
   return live
 }

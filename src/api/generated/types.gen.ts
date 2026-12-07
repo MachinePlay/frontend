@@ -496,6 +496,14 @@ export type GameDetailOut = {
      * Runner Owner Id
      */
     runner_owner_id?: string | null;
+    /**
+     * Runner Online
+     */
+    runner_online?: boolean;
+    /**
+     * Retried As Id
+     */
+    retried_as_id?: string | null;
     white_current?: Rating | null;
     black_current?: Rating | null;
 };

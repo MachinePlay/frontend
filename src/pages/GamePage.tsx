@@ -8,6 +8,7 @@ import {
   cancelGame,
   fetchGame,
   gameImageUrl,
+  gameUrl,
   isNotFound,
   runnerUrl,
   tournamentUrl,
@@ -32,6 +33,7 @@ import {
   Tabs,
 } from '../ui'
 import { useGame } from '../useGame'
+import { useRunnerStream } from '../useRunnerStream'
 import { usePlyNav } from '../usePlyNav'
 import { usePositions } from '../usePositions'
 import NotFound from './NotFound'
@@ -88,7 +90,13 @@ function GameView({
     gameStatus === 'playing',
   )
   const following = viewPly === null && gameStatus === 'playing'
-  const isClockTicking = gameStatus === 'playing' && following
+  // The game plays on while its runner is away; it resumes with a snapshot.
+  const runners = useRunnerStream(gameStatus === 'playing')
+  const runnerAway =
+    gameStatus === 'playing' &&
+    runnerId !== null &&
+    !(runners.get(runnerId)?.online ?? detail?.runner_online ?? true)
+  const isClockTicking = following && !runnerAway
 
   // A move that failed to parse leaves the line short.
   const positions = usePositions(moves)
@@ -179,15 +187,21 @@ function GameView({
   return (
     <Page>
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-meta text-muted">
-        {gameStatus === 'playing' && (
-          <>
-            <LiveDot />
-            <span className="text-accent">
-              {connStatus === 'error' ? 'Reconnecting…' : 'Live'}
-            </span>
-            <Dot />
-          </>
-        )}
+        {gameStatus === 'playing' &&
+          (runnerAway ? (
+            <>
+              <span>Runner reconnecting…</span>
+              <Dot />
+            </>
+          ) : (
+            <>
+              <LiveDot />
+              <span className="text-accent">
+                {connStatus === 'error' ? 'Reconnecting…' : 'Live'}
+              </span>
+              <Dot />
+            </>
+          ))}
         {gameStatus === 'pending' && (
           <>
             <span>Waiting for a slot</span>
@@ -204,6 +218,15 @@ function GameView({
         {gameStatus === 'aborted' && (
           <>
             <span className="text-loss">Aborted{reason ? ` · ${reason}` : ''}</span>
+            {detail?.retried_as_id && <Dot />}
+            {detail?.retried_as_id && (
+              <Link
+                to={gameUrl(detail.retried_as_id)}
+                className="text-fg transition-colors hover:text-muted"
+              >
+                Replayed as a new game
+              </Link>
+            )}
             <Dot />
           </>
         )}

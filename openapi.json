@@ -2780,6 +2780,23 @@
             ],
             "title": "Runner Owner Id"
           },
+          "runner_online": {
+            "type": "boolean",
+            "title": "Runner Online",
+            "default": false
+          },
+          "retried_as_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retried As Id"
+          },
           "white_current": {
             "anyOf": [
               {

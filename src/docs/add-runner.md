@@ -55,9 +55,9 @@ own. Lower that with `MAX_GAMES` if you want to keep some of the machine for you
 MAX_GAMES=4 machineplay runner
 ```
 
-The runner reconnects on its own if machineplay restarts, and its identity is saved in
-`~/.config/machineplay/runner.json`, so restarting it brings back the same runner rather than a new
-one.
+The runner reconnects on its own if machineplay restarts or your network drops, and its games play
+on meanwhile. Its identity is saved in `~/.config/machineplay/runner.json`, so restarting it brings
+back the same runner rather than a new one.
 
 ## What it runs on your machine
 
