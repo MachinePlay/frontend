@@ -246,6 +246,17 @@ export default function RunnerDetail({ params, loaderData }: Route.ComponentProp
                 online ? 'Now' : runner.last_seen_at ? <TimeAgo iso={runner.last_seen_at} /> : '—',
               ],
               [
+                'Software',
+                runner.version ? (
+                  <span>
+                    machineplay {runner.version}{' '}
+                    <span className="text-muted">· protocol {runner.protocol}</span>
+                  </span>
+                ) : (
+                  '—'
+                ),
+              ],
+              [
                 'Runner ID',
                 <span className="num text-meta text-muted">{runner.runner_id}</span>,
               ],

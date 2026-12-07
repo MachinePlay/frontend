@@ -48,6 +48,13 @@ function replaceAt(games: Game[], idx: number, game: Game): Game[] {
 }
 
 /** Merge one /stream/live event into the home page's game list. */
+/** A move past the board shown: the stream missed one. */
+export function missedMove(games: Game[], { game_id, event }: LiveStreamEvent): boolean {
+  if (event.type !== 'move') return false
+  const game = games.find((g) => g.id === game_id)
+  return game !== undefined && event.ply > game.moves.length
+}
+
 export function applyLiveEvent(
   games: Game[],
   { game_id, event }: LiveStreamEvent,
@@ -85,6 +92,8 @@ export function applyLiveEvent(
   if (idx < 0) return games
 
   if (event.type === 'move') {
+    // One the list's fetch already had.
+    if (event.ply !== games[idx].moves.length) return games
     const score = scoreAt(event.analysis, games[idx].moves.length)
     return replaceAt(games, idx, {
       ...games[idx],

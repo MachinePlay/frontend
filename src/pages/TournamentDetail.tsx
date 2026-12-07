@@ -20,7 +20,8 @@ import {
 } from '../api'
 import { GameList, LiveGameGrid, TournamentStatusPill } from '../components'
 import { useAuth } from '../auth-context'
-import { applyLiveEvent } from '../live'
+import { applyLiveEvent, missedMove } from '../live'
+import { openStream } from '../stream'
 import { formatDuration, formatLabel, formatRating } from '../format'
 import { link, row, tableHead } from '../styles'
 import { formatTc } from '../tc'
@@ -290,17 +291,26 @@ export default function TournamentDetail({ params, loaderData }: Route.Component
   // Animate the boards already on screen; the poll adds new ones. No refetch
   // on game_end: at short time controls that fires several times a second.
   useEffect(() => {
-    const es = new EventSource(liveStreamUrl())
-    es.onmessage = (e) => {
-      const event: LiveStreamEvent = JSON.parse(e.data)
-      queryClient.setQueryData<TournamentDetailData>(['tournament', id], (prev) => {
-        if (!prev || !prev.live_games.some((g) => g.id === event.game_id)) {
-          return prev
+    const key = ['tournament', id]
+    const refetch = () => void queryClient.invalidateQueries({ queryKey: key })
+    const stream = openStream<LiveStreamEvent>(liveStreamUrl(), {
+      onOpen: (reopened) => {
+        if (reopened) refetch()
+      },
+      onEvent: (event) => {
+        const prev = queryClient.getQueryData<TournamentDetailData>(key)
+        if (!prev || !prev.live_games.some((g) => g.id === event.game_id)) return
+        if (missedMove(prev.live_games, event)) {
+          refetch()
+          return
         }
-        return { ...prev, live_games: applyLiveEvent(prev.live_games, event) }
-      })
-    }
-    return () => es.close()
+        queryClient.setQueryData<TournamentDetailData>(key, {
+          ...prev,
+          live_games: applyLiveEvent(prev.live_games, event),
+        })
+      },
+    })
+    return () => stream.close()
   }, [queryClient, id])
 
   if (error) {

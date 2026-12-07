@@ -8,6 +8,7 @@ import {
   type StreamEvent,
   type UciLine,
 } from './api'
+import { openStream } from './stream'
 
 /** The search in progress; `ply` reveals a stale one after a move. */
 export type LiveSearch = {
@@ -127,79 +128,86 @@ export function useGame(id: string, initial?: { game: GameDetail; fetchedAt: num
 
   useEffect(() => {
     if (status !== 'playing') return
-    const es = new EventSource(gameStreamUrl(id))
-    es.onopen = () => setConnStatus('connected')
-    es.onerror = () =>
-      setConnStatus(
-        es.readyState === EventSource.CLOSED ? 'disconnected' : 'error',
-      )
-    es.onmessage = (e) => {
-      const event: StreamEvent = JSON.parse(e.data)
-      const clocksOf = (ev: { white_clock: number; black_clock: number }): Clocks => ({
-        white: ev.white_clock,
-        black: ev.black_clock,
-        updatedAt: Date.now(),
-      })
-
-      if (event.type === 'snapshot') {
-        setLive((s) => ({
-          ...s,
-          whiteName: event.white_name,
-          blackName: event.black_name,
-          moves: event.moves ?? [],
-          evals: event.evals ?? [],
-          result: event.result,
-          clocks: clocksOf(event),
-          status: event.status,
-        }))
-      } else if (event.type === 'game_start') {
-        nextSeq.current = 0
-        setLiveSearch(null)
-        setLive({
-          ...EMPTY,
-          whiteName: event.white_name,
-          blackName: event.black_name,
-          status: 'playing',
-        })
-      } else if (event.type === 'move') {
-        setLive((s) => ({
-          ...s,
-          moves: [...s.moves, event.san],
-          evals: [...s.evals, event.analysis ?? null],
-          clocks: clocksOf(event),
-        }))
-      } else if (event.type === 'engine_info') {
-        setLiveSearch({ side: event.side, ply: event.ply, info: event.info })
-      } else if (event.type === 'uci_log') {
-        const batch = tag(event.lines, nextSeq)
-        setLive((s) => ({ ...s, uciLines: [...s.uciLines, ...batch].slice(-UCI_LIMIT) }))
-      } else if (event.type === 'game_end') {
-        es.close()
-        setConnStatus('disconnected')
-        setEndedAt(Date.now())
-        setLive((s) => ({
-          ...s,
-          result: event.result,
-          reason: event.reason ?? null,
-          status: event.status ?? 'ended',
-        }))
-        // A page rendered mid-game may connect after the end and get only
-        // this event: the final moves, clocks and status come from a refetch.
-        fetchGame(id)
-          .then((g) => {
-            setDetail(g)
-            setLive((s) =>
-              fromDetail(
-                g,
-                Date.now(),
-                s.uciLines.length ? s.uciLines : tag(g.uci_tail ?? [], nextSeq),
-              ),
-            )
+    // The next move's ply, to notice a gap.
+    let ply: number | null = null
+    const clocksOf = (ev: { white_clock: number; black_clock: number }): Clocks => ({
+      white: ev.white_clock,
+      black: ev.black_clock,
+      updatedAt: Date.now(),
+    })
+    const stream = openStream<StreamEvent>(gameStreamUrl(id), {
+      onOpen: () => setConnStatus('connected'),
+      onDown: () => setConnStatus('error'),
+      onEvent: (event) => {
+        if (event.type === 'snapshot') {
+          ply = event.ply
+          // The UCI tail follows, again.
+          nextSeq.current = 0
+          setLive((s) => ({
+            ...s,
+            whiteName: event.white_name,
+            blackName: event.black_name,
+            moves: event.moves ?? [],
+            evals: event.evals ?? [],
+            uciLines: [],
+            result: event.result,
+            clocks: clocksOf(event),
+            status: event.status,
+          }))
+        } else if (event.type === 'game_start') {
+          ply = 0
+          nextSeq.current = 0
+          setLiveSearch(null)
+          setLive({
+            ...EMPTY,
+            whiteName: event.white_name,
+            blackName: event.black_name,
+            status: 'playing',
           })
-          .catch(() => {})
-      }
-    }
-    return () => es.close()
+        } else if (event.type === 'move') {
+          if (ply !== null && event.ply !== ply) {
+            stream.reopen()
+            return
+          }
+          ply = event.ply + 1
+          setLive((s) => ({
+            ...s,
+            moves: [...s.moves, event.san],
+            evals: [...s.evals, event.analysis ?? null],
+            clocks: clocksOf(event),
+          }))
+        } else if (event.type === 'engine_info') {
+          setLiveSearch({ side: event.side, ply: event.ply, info: event.info })
+        } else if (event.type === 'uci_log') {
+          const batch = tag(event.lines, nextSeq)
+          setLive((s) => ({ ...s, uciLines: [...s.uciLines, ...batch].slice(-UCI_LIMIT) }))
+        } else if (event.type === 'game_end') {
+          stream.close()
+          setConnStatus('disconnected')
+          setEndedAt(Date.now())
+          setLive((s) => ({
+            ...s,
+            result: event.result,
+            reason: event.reason ?? null,
+            status: event.status ?? 'ended',
+          }))
+          // The rest of the detail, such as the PGN.
+          fetchGame(id)
+            .then((g) => {
+              setDetail(g)
+              setLive((s) =>
+                fromDetail(
+                  g,
+                  Date.now(),
+                  s.uciLines.length ? s.uciLines : tag(g.uci_tail ?? [], nextSeq),
+                ),
+              )
+            })
+            .catch(() => {})
+        }
+      },
+    })
+    return () => stream.close()
   }, [id, status])
 
   return {

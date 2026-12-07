@@ -23,7 +23,8 @@ import {
 } from '../components'
 import { RATING_CATEGORIES, capitalize, formatLabel, formatRating } from '../format'
 import { busiestCategory, leaderboard } from '../games'
-import { applyLiveEvent } from '../live'
+import { applyLiveEvent, missedMove } from '../live'
+import { openStream } from '../stream'
 import { NewGameDialog } from '../NewGameDialog'
 import { button, link, row, tableHead } from '../styles'
 import {
@@ -167,21 +168,31 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   // Live events update the shared ['games'] cache.
   useEffect(() => {
     let lastRefetch = 0
-    const es = new EventSource(liveStreamUrl())
-    es.onmessage = (e) => {
-      const event: LiveStreamEvent = JSON.parse(e.data)
-      queryClient.setQueryData<Game[]>(['games'], (prev) =>
-        prev ? applyLiveEvent(prev, event) : prev,
-      )
-      if (
-        event.event.type === 'game_start' &&
-        Date.now() - lastRefetch > REFETCH_THROTTLE_MS
-      ) {
-        lastRefetch = Date.now()
-        void queryClient.invalidateQueries({ queryKey: ['games'] })
-      }
+    const refetch = () => {
+      lastRefetch = Date.now()
+      void queryClient.invalidateQueries({ queryKey: ['games'] })
     }
-    return () => es.close()
+    const stream = openStream<LiveStreamEvent>(liveStreamUrl(), {
+      onOpen: (reopened) => {
+        if (reopened) refetch()
+      },
+      onEvent: (event) => {
+        const games = queryClient.getQueryData<Game[]>(['games'])
+        if (!games) return
+        if (missedMove(games, event)) {
+          refetch()
+          return
+        }
+        queryClient.setQueryData<Game[]>(['games'], applyLiveEvent(games, event))
+        if (
+          event.event.type === 'game_start' &&
+          Date.now() - lastRefetch > REFETCH_THROTTLE_MS
+        ) {
+          refetch()
+        }
+      },
+    })
+    return () => stream.close()
   }, [queryClient])
 
   const allLive = (games ?? []).filter((g) => g.status === 'playing')

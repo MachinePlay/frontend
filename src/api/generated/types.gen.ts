@@ -1005,6 +1005,14 @@ export type RunnerDetailOut = {
      */
     last_seen_at?: string | null;
     hardware?: HardwareInfo | null;
+    /**
+     * Protocol
+     */
+    protocol?: string | null;
+    /**
+     * Version
+     */
+    version?: string | null;
     telemetry?: RunnerTelemetry | null;
     /**
      * Games Played
@@ -1079,6 +1087,14 @@ export type RunnerOut = {
      */
     last_seen_at?: string | null;
     hardware?: HardwareInfo | null;
+    /**
+     * Protocol
+     */
+    protocol?: string | null;
+    /**
+     * Version
+     */
+    version?: string | null;
     telemetry?: RunnerTelemetry | null;
     /**
      * Games Played
