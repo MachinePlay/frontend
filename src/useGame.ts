@@ -141,7 +141,7 @@ export function useGame(id: string, initial?: { game: GameDetail; fetchedAt: num
         updatedAt: Date.now(),
       })
 
-      if (event.type === 'fen') {
+      if (event.type === 'snapshot') {
         setLive((s) => ({
           ...s,
           whiteName: event.white_name,

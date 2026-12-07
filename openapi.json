@@ -1863,10 +1863,10 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/FenEvent"
+                      "$ref": "#/components/schemas/GameStartEvent"
                     },
                     {
-                      "$ref": "#/components/schemas/GameStartEvent"
+                      "$ref": "#/components/schemas/SnapshotEvent"
                     },
                     {
                       "$ref": "#/components/schemas/MoveEvent"
@@ -1884,8 +1884,8 @@
                   "discriminator": {
                     "propertyName": "type",
                     "mapping": {
-                      "fen": "#/components/schemas/FenEvent",
                       "game_start": "#/components/schemas/GameStartEvent",
+                      "snapshot": "#/components/schemas/SnapshotEvent",
                       "move": "#/components/schemas/MoveEvent",
                       "engine_info": "#/components/schemas/EngineInfoEvent",
                       "uci_log": "#/components/schemas/UciLogEvent",
@@ -2188,7 +2188,7 @@
           "info"
         ],
         "title": "EngineInfoEvent",
-        "description": "A search in progress. Throttled and never persisted: the MoveEvent's\n`analysis` supersedes it."
+        "description": "A search in progress, never persisted."
       },
       "EngineOut": {
         "properties": {
@@ -2512,115 +2512,6 @@
           "error"
         ],
         "title": "ErrorOut"
-      },
-      "FenEvent": {
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "fen",
-            "title": "Type",
-            "default": "fen"
-          },
-          "fen": {
-            "type": "string",
-            "title": "Fen"
-          },
-          "ply": {
-            "type": "integer",
-            "title": "Ply"
-          },
-          "white_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "White Name"
-          },
-          "black_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Black Name"
-          },
-          "moves": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Moves"
-          },
-          "evals": {
-            "items": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/SearchInfo"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "type": "array",
-            "title": "Evals"
-          },
-          "white_clock": {
-            "type": "number",
-            "title": "White Clock"
-          },
-          "black_clock": {
-            "type": "number",
-            "title": "Black Clock"
-          },
-          "result": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Result"
-          },
-          "status": {
-            "$ref": "#/components/schemas/GameStatus"
-          },
-          "game_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Game Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "fen",
-          "ply",
-          "white_name",
-          "black_name",
-          "moves",
-          "white_clock",
-          "black_clock",
-          "result",
-          "status",
-          "game_id"
-        ],
-        "title": "FenEvent"
       },
       "GameDetailOut": {
         "properties": {
@@ -3231,45 +3122,18 @@
             "default": "game_start"
           },
           "white_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "White Name"
           },
           "black_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Black Name"
-          },
-          "game_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Game Id"
           }
         },
         "type": "object",
         "required": [
           "white_name",
-          "black_name",
-          "game_id"
+          "black_name"
         ],
         "title": "GameStartEvent"
       },
@@ -3333,8 +3197,7 @@
           "cpu_logical_cores",
           "ram_total_bytes"
         ],
-        "title": "HardwareInfo",
-        "description": "Static hardware a runner reports in its Introduction."
+        "title": "HardwareInfo"
       },
       "HumanGameOut": {
         "properties": {
@@ -3471,10 +3334,10 @@
           "event": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/FenEvent"
+                "$ref": "#/components/schemas/GameStartEvent"
               },
               {
-                "$ref": "#/components/schemas/GameStartEvent"
+                "$ref": "#/components/schemas/SnapshotEvent"
               },
               {
                 "$ref": "#/components/schemas/MoveEvent"
@@ -3494,10 +3357,10 @@
               "propertyName": "type",
               "mapping": {
                 "engine_info": "#/components/schemas/EngineInfoEvent",
-                "fen": "#/components/schemas/FenEvent",
                 "game_end": "#/components/schemas/GameEndEvent",
                 "game_start": "#/components/schemas/GameStartEvent",
                 "move": "#/components/schemas/MoveEvent",
+                "snapshot": "#/components/schemas/SnapshotEvent",
                 "uci_log": "#/components/schemas/UciLogEvent"
               }
             }
@@ -3518,6 +3381,10 @@
             "title": "Type",
             "default": "move"
           },
+          "ply": {
+            "type": "integer",
+            "title": "Ply"
+          },
           "uci": {
             "type": "string",
             "title": "Uci"
@@ -3526,21 +3393,9 @@
             "type": "string",
             "title": "San"
           },
-          "from_square": {
-            "type": "string",
-            "title": "From Square"
-          },
-          "to_square": {
-            "type": "string",
-            "title": "To Square"
-          },
           "fen": {
             "type": "string",
             "title": "Fen"
-          },
-          "ply": {
-            "type": "integer",
-            "title": "Ply"
           },
           "white_clock": {
             "type": "number",
@@ -3563,12 +3418,10 @@
         },
         "type": "object",
         "required": [
+          "ply",
           "uci",
           "san",
-          "from_square",
-          "to_square",
           "fen",
-          "ply",
           "white_clock",
           "black_clock"
         ],
@@ -3836,7 +3689,7 @@
           "telemetry": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Telemetry"
+                "$ref": "#/components/schemas/RunnerTelemetry"
               },
               {
                 "type": "null"
@@ -3894,7 +3747,7 @@
           "telemetry": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Telemetry"
+                "$ref": "#/components/schemas/RunnerTelemetry"
               },
               {
                 "type": "null"
@@ -3968,7 +3821,7 @@
           "telemetry": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Telemetry"
+                "$ref": "#/components/schemas/RunnerTelemetry"
               },
               {
                 "type": "null"
@@ -3991,6 +3844,29 @@
           "max_games"
         ],
         "title": "RunnerOut"
+      },
+      "RunnerTelemetry": {
+        "properties": {
+          "cpu_percent": {
+            "type": "number",
+            "title": "Cpu Percent"
+          },
+          "ram_used_bytes": {
+            "type": "integer",
+            "title": "Ram Used Bytes"
+          },
+          "ram_percent": {
+            "type": "number",
+            "title": "Ram Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cpu_percent",
+          "ram_used_bytes",
+          "ram_percent"
+        ],
+        "title": "RunnerTelemetry"
       },
       "RunnerUpdateRequest": {
         "properties": {
@@ -4150,6 +4026,88 @@
           "white",
           "black"
         ]
+      },
+      "SnapshotEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "snapshot",
+            "title": "Type",
+            "default": "snapshot"
+          },
+          "fen": {
+            "type": "string",
+            "title": "Fen"
+          },
+          "ply": {
+            "type": "integer",
+            "title": "Ply"
+          },
+          "white_name": {
+            "type": "string",
+            "title": "White Name"
+          },
+          "black_name": {
+            "type": "string",
+            "title": "Black Name"
+          },
+          "moves": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Moves"
+          },
+          "evals": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SearchInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Evals"
+          },
+          "white_clock": {
+            "type": "number",
+            "title": "White Clock"
+          },
+          "black_clock": {
+            "type": "number",
+            "title": "Black Clock"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GameStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fen",
+          "ply",
+          "white_name",
+          "black_name",
+          "moves",
+          "white_clock",
+          "black_clock",
+          "result",
+          "status"
+        ],
+        "title": "SnapshotEvent"
       },
       "StandingRow": {
         "properties": {
@@ -4312,36 +4270,6 @@
           "black"
         ],
         "title": "StartGameResponse"
-      },
-      "Telemetry": {
-        "properties": {
-          "cmd": {
-            "type": "string",
-            "const": "telemetry",
-            "title": "Cmd",
-            "default": "telemetry"
-          },
-          "cpu_percent": {
-            "type": "number",
-            "title": "Cpu Percent"
-          },
-          "ram_used_bytes": {
-            "type": "integer",
-            "title": "Ram Used Bytes"
-          },
-          "ram_percent": {
-            "type": "number",
-            "title": "Ram Percent"
-          }
-        },
-        "type": "object",
-        "required": [
-          "cpu_percent",
-          "ram_used_bytes",
-          "ram_percent"
-        ],
-        "title": "Telemetry",
-        "description": "Live utilization a runner reports periodically; never persisted."
       },
       "TokenOut": {
         "properties": {
@@ -4908,7 +4836,7 @@
           "ply"
         ],
         "title": "UciLine",
-        "description": "One line of the UCI conversation. `sent` is True for what fastchess sent\nthe engine; `ply` is the game's ply when it was logged."
+        "description": "One line of the UCI conversation. `sent` is True for what fastchess sent\nthe engine."
       },
       "UciLogEvent": {
         "properties": {
@@ -4930,8 +4858,7 @@
         "required": [
           "lines"
         ],
-        "title": "UciLogEvent",
-        "description": "A batch of UCI transcript lines; the backend keeps only a tail."
+        "title": "UciLogEvent"
       },
       "UserOut": {
         "properties": {

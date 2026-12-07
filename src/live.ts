@@ -55,10 +55,7 @@ export function applyLiveEvent(
   const idx = games.findIndex((g) => g.id === game_id)
 
   if (event.type === 'game_start') {
-    const names = {
-      white_name: event.white_name ?? games[idx]?.white_name ?? '',
-      black_name: event.black_name ?? games[idx]?.black_name ?? '',
-    }
+    const names = { white_name: event.white_name, black_name: event.black_name }
     if (idx < 0) return [freshGame(game_id, names), ...games]
     return replaceAt(games, idx, {
       ...games[idx],
@@ -69,13 +66,13 @@ export function applyLiveEvent(
     })
   }
 
-  if (event.type === 'fen') {
+  if (event.type === 'snapshot') {
     const update: Partial<Game> = {
-      white_name: event.white_name ?? games[idx]?.white_name ?? '',
-      black_name: event.black_name ?? games[idx]?.black_name ?? '',
+      white_name: event.white_name,
+      black_name: event.black_name,
       fen: event.fen,
       moves: event.moves,
-      status: event.status ?? 'playing',
+      status: event.status,
       result: event.result,
       white_clock: event.white_clock,
       black_clock: event.black_clock,

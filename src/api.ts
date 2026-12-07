@@ -19,7 +19,6 @@ import type {
   RunnerOut,
   SsePlayStreamResponse,
   SseStreamResponse,
-  Telemetry,
   StartGameResponse,
   TokenOut,
   TournamentCreateRequest,
@@ -322,7 +321,6 @@ export type RunnerDetail = RunnerDetailOut
 export type HandleCheck = HandleCheckOut
 export type RunnerLive = RunnerLiveEvent
 export type Hardware = HardwareInfo
-export type RunnerTelemetry = Telemetry
 export type Game = GameOut
 export type GameDetail = GameDetailOut
 export type HumanGame = HumanGameOut
@@ -351,6 +349,7 @@ export type {
   EngineVersionUpdateRequest,
   GameStatus,
   LiveStreamEvent,
+  RunnerTelemetry,
   TournamentCreateRequest,
   TournamentFormat,
   TournamentStatus,

@@ -135,8 +135,7 @@ export type EngineDetailOut = {
 /**
  * EngineInfoEvent
  *
- * A search in progress. Throttled and never persisted: the MoveEvent's
- * `analysis` supersedes it.
+ * A search in progress, never persisted.
  */
 export type EngineInfoEvent = {
     /**
@@ -361,57 +360,6 @@ export type ErrorBody = {
  */
 export type ErrorOut = {
     error: ErrorBody;
-};
-
-/**
- * FenEvent
- */
-export type FenEvent = {
-    /**
-     * Type
-     */
-    type?: 'fen';
-    /**
-     * Fen
-     */
-    fen: string;
-    /**
-     * Ply
-     */
-    ply: number;
-    /**
-     * White Name
-     */
-    white_name: string | null;
-    /**
-     * Black Name
-     */
-    black_name: string | null;
-    /**
-     * Moves
-     */
-    moves: Array<string>;
-    /**
-     * Evals
-     */
-    evals?: Array<SearchInfo | null>;
-    /**
-     * White Clock
-     */
-    white_clock: number;
-    /**
-     * Black Clock
-     */
-    black_clock: number;
-    /**
-     * Result
-     */
-    result: string | null;
-    status: GameStatus;
-    /**
-     * Game Id
-     */
-    game_id: string | null;
 };
 
 /**
@@ -700,15 +648,11 @@ export type GameStartEvent = {
     /**
      * White Name
      */
-    white_name: string | null;
+    white_name: string;
     /**
      * Black Name
      */
-    black_name: string | null;
-    /**
-     * Game Id
-     */
-    game_id: string | null;
+    black_name: string;
 };
 
 /**
@@ -732,8 +676,6 @@ export type HandleCheckOut = {
 
 /**
  * HardwareInfo
- *
- * Static hardware a runner reports in its Introduction.
  */
 export type HardwareInfo = {
     /**
@@ -826,10 +768,10 @@ export type LiveStreamEvent = {
      * Event
      */
     event: ({
-        type: 'fen';
-    } & FenEvent) | ({
         type: 'game_start';
     } & GameStartEvent) | ({
+        type: 'snapshot';
+    } & SnapshotEvent) | ({
         type: 'move';
     } & MoveEvent) | ({
         type: 'engine_info';
@@ -849,6 +791,10 @@ export type MoveEvent = {
      */
     type?: 'move';
     /**
+     * Ply
+     */
+    ply: number;
+    /**
      * Uci
      */
     uci: string;
@@ -857,21 +803,9 @@ export type MoveEvent = {
      */
     san: string;
     /**
-     * From Square
-     */
-    from_square: string;
-    /**
-     * To Square
-     */
-    to_square: string;
-    /**
      * Fen
      */
     fen: string;
-    /**
-     * Ply
-     */
-    ply: number;
     /**
      * White Clock
      */
@@ -1071,7 +1005,7 @@ export type RunnerDetailOut = {
      */
     last_seen_at?: string | null;
     hardware?: HardwareInfo | null;
-    telemetry?: Telemetry | null;
+    telemetry?: RunnerTelemetry | null;
     /**
      * Games Played
      */
@@ -1105,7 +1039,7 @@ export type RunnerLiveEvent = {
      * Active Games
      */
     active_games: number;
-    telemetry?: Telemetry | null;
+    telemetry?: RunnerTelemetry | null;
 };
 
 /**
@@ -1145,11 +1079,29 @@ export type RunnerOut = {
      */
     last_seen_at?: string | null;
     hardware?: HardwareInfo | null;
-    telemetry?: Telemetry | null;
+    telemetry?: RunnerTelemetry | null;
     /**
      * Games Played
      */
     games_played?: number;
+};
+
+/**
+ * RunnerTelemetry
+ */
+export type RunnerTelemetry = {
+    /**
+     * Cpu Percent
+     */
+    cpu_percent: number;
+    /**
+     * Ram Used Bytes
+     */
+    ram_used_bytes: number;
+    /**
+     * Ram Percent
+     */
+    ram_percent: number;
 };
 
 /**
@@ -1226,6 +1178,53 @@ export type SearchInfo = {
 };
 
 export type Side = 'white' | 'black';
+
+/**
+ * SnapshotEvent
+ */
+export type SnapshotEvent = {
+    /**
+     * Type
+     */
+    type?: 'snapshot';
+    /**
+     * Fen
+     */
+    fen: string;
+    /**
+     * Ply
+     */
+    ply: number;
+    /**
+     * White Name
+     */
+    white_name: string;
+    /**
+     * Black Name
+     */
+    black_name: string;
+    /**
+     * Moves
+     */
+    moves: Array<string>;
+    /**
+     * Evals
+     */
+    evals?: Array<SearchInfo | null>;
+    /**
+     * White Clock
+     */
+    white_clock: number;
+    /**
+     * Black Clock
+     */
+    black_clock: number;
+    /**
+     * Result
+     */
+    result: string | null;
+    status: GameStatus;
+};
 
 /**
  * StandingRow
@@ -1326,30 +1325,6 @@ export type StartGameResponse = {
      * Black
      */
     black: string;
-};
-
-/**
- * Telemetry
- *
- * Live utilization a runner reports periodically; never persisted.
- */
-export type Telemetry = {
-    /**
-     * Cmd
-     */
-    cmd?: 'telemetry';
-    /**
-     * Cpu Percent
-     */
-    cpu_percent: number;
-    /**
-     * Ram Used Bytes
-     */
-    ram_used_bytes: number;
-    /**
-     * Ram Percent
-     */
-    ram_percent: number;
 };
 
 /**
@@ -1678,7 +1653,7 @@ export type TournamentStatus = 'running' | 'completed' | 'aborted';
  * UciLine
  *
  * One line of the UCI conversation. `sent` is True for what fastchess sent
- * the engine; `ply` is the game's ply when it was logged.
+ * the engine.
  */
 export type UciLine = {
     /**
@@ -1701,8 +1676,6 @@ export type UciLine = {
 
 /**
  * UciLogEvent
- *
- * A batch of UCI transcript lines; the backend keeps only a tail.
  */
 export type UciLogEvent = {
     /**
@@ -3053,10 +3026,10 @@ export type SseStreamResponses = {
      * Successful Response
      */
     200: ({
-        type: 'fen';
-    } & FenEvent) | ({
         type: 'game_start';
     } & GameStartEvent) | ({
+        type: 'snapshot';
+    } & SnapshotEvent) | ({
         type: 'move';
     } & MoveEvent) | ({
         type: 'engine_info';
