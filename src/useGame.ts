@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   fetchGame,
   gameStreamUrl,
@@ -73,8 +73,11 @@ const fromDetail = (g: GameDetail, at: number, uciLines: LoggedLine[]): Live => 
   clocks: { white: g.white_clock, black: g.black_clock, updatedAt: at },
 })
 
-/** One game's state: `initial` (a server render's) or a fetch, then SSE
-    updates while playing. */
+/** Between polls of a game waiting for a runner slot. */
+const PENDING_POLL_MS = 3000
+
+/** One game's state: `initial` (a server render's) or a fetch, polled while
+    pending, then SSE updates while playing. */
 export function useGame(id: string, initial?: { game: GameDetail; fetchedAt: number }) {
   const nextSeq = useRef(initial?.game.uci_tail?.length ?? 0)
   const [loadError, setLoadError] = useState<unknown>(null)
@@ -106,7 +109,22 @@ export function useGame(id: string, initial?: { game: GameDetail; fetchedAt: num
     }
   }, [id, detail])
 
+  const refresh = useCallback(
+    () =>
+      fetchGame(id).then((g) => {
+        setDetail(g)
+        setLive(fromDetail(g, Date.now(), tag(g.uci_tail ?? [], nextSeq)))
+      }),
+    [id],
+  )
+
   const status = live.status
+  useEffect(() => {
+    if (status !== 'pending') return
+    const timer = setInterval(() => void refresh().catch(() => {}), PENDING_POLL_MS)
+    return () => clearInterval(timer)
+  }, [status, refresh])
+
   useEffect(() => {
     if (status !== 'playing') return
     const es = new EventSource(gameStreamUrl(id))
@@ -199,5 +217,6 @@ export function useGame(id: string, initial?: { game: GameDetail; fetchedAt: num
     bookPlies: detail?.book_plies ?? 0,
     liveSearch,
     endedAt,
+    refresh,
   }
 }

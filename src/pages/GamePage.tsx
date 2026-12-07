@@ -78,6 +78,7 @@ function GameView({
     status: gameStatus,
     clocks,
     endedAt,
+    refresh,
   } = useGame(id, initial)
   const [orientation, setOrientation] = useState<'white' | 'black'>('white')
   const [tab, setTab] = useState<Tab>('moves')
@@ -184,6 +185,12 @@ function GameView({
             <span className="text-accent">
               {connStatus === 'error' ? 'Reconnecting…' : 'Live'}
             </span>
+            <Dot />
+          </>
+        )}
+        {gameStatus === 'pending' && (
+          <>
+            <span>Waiting for a slot</span>
             <Dot />
           </>
         )}
@@ -327,14 +334,17 @@ function GameView({
               {effectiveViewPly < moves.length && ` / ${moveNumber(moves.length)}`}
               {gameStatus === 'playing' && following && ` · ${sideToMove} to move`}
             </span>
-            {gameStatus === 'playing' && canCancel && (
+            {(gameStatus === 'playing' || gameStatus === 'pending') && canCancel && (
               <span className="ml-auto">
                 <ConfirmButton
                   label="Cancel game"
                   confirmLabel="Really cancel?"
                   busyLabel="Cancelling…"
-                  // The SSE stream delivers the aborted game_end.
-                  onConfirm={() => cancelGame(id)}
+                  // A playing game's SSE stream delivers the aborted game_end.
+                  onConfirm={async () => {
+                    await cancelGame(id)
+                    if (gameStatus === 'pending') await refresh()
+                  }}
                 />
               </span>
             )}
