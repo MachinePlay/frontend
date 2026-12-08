@@ -211,6 +211,18 @@ export type EngineDetailOut = {
      */
     last_game_at: string | null;
     /**
+     * Author
+     */
+    author: string;
+    /**
+     * Source Url
+     */
+    source_url: string;
+    /**
+     * License
+     */
+    license: string;
+    /**
      * Versions
      */
     versions: Array<EngineVersionOut>;
@@ -379,6 +391,18 @@ export type EngineUpdateRequest = {
      * Tags
      */
     tags?: Array<string> | null;
+    /**
+     * Author
+     */
+    author?: string | null;
+    /**
+     * Source Url
+     */
+    source_url?: string | null;
+    /**
+     * License
+     */
+    license?: string | null;
 };
 
 /**
@@ -450,6 +474,10 @@ export type EngineVersionOut = {
         [key in RatingCategory]?: Rating;
     };
     /**
+     * Released On
+     */
+    released_on: string;
+    /**
      * Created At
      */
     created_at: string;
@@ -463,6 +491,10 @@ export type EngineVersionUpdateRequest = {
      * Version
      */
     version?: string | null;
+    /**
+     * Released On
+     */
+    released_on?: string | null;
 };
 
 /**
@@ -2208,6 +2240,18 @@ export type EngineDetailOutWritable = {
      * Last Game At
      */
     last_game_at: string | null;
+    /**
+     * Author
+     */
+    author: string;
+    /**
+     * Source Url
+     */
+    source_url: string;
+    /**
+     * License
+     */
+    license: string;
     /**
      * Versions
      */

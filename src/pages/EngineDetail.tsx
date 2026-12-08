@@ -16,6 +16,7 @@ import {
   type EngineDetailOut,
   type EngineUpdateRequest,
   type EngineVersionOut,
+  type EngineVersionUpdateRequest,
   type GameOut,
   type RatingCategory,
 } from '../api'
@@ -28,15 +29,15 @@ import {
   formatRating,
   plural,
   RATING_CATEGORIES,
+  utcDate,
 } from '../format'
 import { leaderboard, outcomeFor } from '../games'
 import { FinishedMeta } from '../components'
 import { NewGameDialog } from '../NewGameDialog'
-import { button, deltaTone, row, tableHead } from '../styles'
+import { button, deltaTone, link, row, tableHead } from '../styles'
 import { ColorChip, RatingChips, ResultBadge } from '../chips'
 import { ConfirmButton, DangerZone, InlineEdit } from '../controls'
 import {
-  DateText,
   Hint,
   Loading,
   LoadError,
@@ -59,9 +60,12 @@ const parseTags = (raw: string): string[] =>
 const versionGrid = (editing: boolean) =>
   `grid gap-3 ${
     editing
-      ? 'grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[150px_minmax(0,1fr)_70px_auto]'
-      : 'grid-cols-[100px_minmax(0,1fr)_80px] sm:grid-cols-[100px_minmax(0,1fr)_70px_80px]'
+      ? 'grid-cols-[minmax(0,1fr)_auto_auto] sm:grid-cols-[150px_minmax(0,1fr)_auto_auto]'
+      : 'grid-cols-[100px_minmax(0,1fr)_92px] sm:grid-cols-[100px_minmax(0,1fr)_70px_92px]'
   }`
+
+const sourceLabel = (url: string) =>
+  url.replace(/^https?:\/\//, '').replace(/\/$/, '')
 
 function versionSizeTitle(v: EngineVersionOut): string {
   const unpacked = `${formatBytes(v.size_bytes)} unpacked`
@@ -73,12 +77,12 @@ function versionSizeTitle(v: EngineVersionOut): string {
 function VersionRow({
   version,
   editing,
-  onRename,
+  onEdit,
   onDelete,
 }: {
   version: EngineVersionOut
   editing: boolean
-  onRename: (label: string) => Promise<unknown>
+  onEdit: (patch: EngineVersionUpdateRequest) => Promise<unknown>
   onDelete: () => Promise<unknown>
 }) {
   return (
@@ -89,7 +93,7 @@ function VersionRow({
           value={version.version}
           label="Rename version"
           inputClass="w-36 font-mono"
-          onSave={onRename}
+          onSave={(label) => onEdit({ version: label })}
         >
           <span>{version.version}</span>
         </InlineEdit>
@@ -97,13 +101,29 @@ function VersionRow({
       <span className={editing ? 'hidden sm:block' : ''}>
         <RatingChips ratings={version.ratings} />
       </span>
+      {!editing && (
+        <span
+          className="num hidden text-right text-meta text-muted sm:block"
+          title={versionSizeTitle(version)}
+        >
+          {version.new_bytes === null ? '—' : `+${formatBytes(version.new_bytes)}`}
+        </span>
+      )}
       <span
-        className="num hidden text-right text-meta text-muted sm:block"
-        title={versionSizeTitle(version)}
+        className="text-right text-meta text-muted"
+        title={`Uploaded ${utcDate(version.created_at)}`}
       >
-        {version.new_bytes === null ? '—' : `+${formatBytes(version.new_bytes)}`}
+        <InlineEdit
+          editable={editing}
+          type="date"
+          value={version.released_on}
+          label="Change release date"
+          onSave={(released_on) => onEdit({ released_on })}
+        >
+          <time dateTime={version.released_on}>{utcDate(version.released_on)}</time>
+        </InlineEdit>
       </span>
-      {editing ? (
+      {editing && (
         <span className="text-right">
           <ConfirmButton
             label="Delete"
@@ -112,11 +132,84 @@ function VersionRow({
             onConfirm={onDelete}
           />
         </span>
-      ) : (
-        <span className="text-right text-meta text-muted">
-          <DateText iso={version.created_at} />
-        </span>
       )}
+    </div>
+  )
+}
+
+const CREDITS = [
+  { key: 'author', label: 'Author', placeholder: 'Who wrote it', width: 'w-56' },
+  { key: 'license', label: 'License', placeholder: 'GPL-3.0', width: 'w-32' },
+  {
+    key: 'source_url',
+    label: 'Source',
+    placeholder: 'https://github.com/…',
+    width: 'w-80',
+  },
+] as const
+
+function Credits({
+  engine,
+  editing,
+  onSave,
+}: {
+  engine: EngineDetailOut
+  editing: boolean
+  onSave: (patch: EngineUpdateRequest) => Promise<unknown>
+}) {
+  if (editing) {
+    return (
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-meta">
+        {CREDITS.map(({ key, label, placeholder, width }) => {
+          const value = engine[key]
+          const shown = key === 'source_url' ? sourceLabel(value) : value
+          return (
+            <InlineEdit
+              key={key}
+              editable
+              type={key === 'source_url' ? 'url' : 'text'}
+              value={value}
+              label={`Edit ${label.toLowerCase()}`}
+              placeholder={placeholder}
+              inputClass={width}
+              onSave={(next) => onSave({ [key]: next })}
+            >
+              <span className={value ? 'text-muted' : 'text-faint'}>
+                {value ? `${label}: ${shown}` : `Add ${label.toLowerCase()}`}
+              </span>
+            </InlineEdit>
+          )
+        })}
+      </div>
+    )
+  }
+  const { author, license, source_url: source } = engine
+  const items = [
+    author && <span key="author">By {author}</span>,
+    license && <span key="license">{license}</span>,
+    source && (
+      <a
+        key="source"
+        href={source}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${link} truncate underline decoration-line-strong underline-offset-2`}
+      >
+        {sourceLabel(source)}
+      </a>
+    ),
+  ].filter(Boolean)
+  if (items.length === 0) return null
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 text-meta text-muted">
+      {items.flatMap((item, i) => [
+        i > 0 && (
+          <span key={`dot${i}`} aria-hidden className="text-faint">
+            ·
+          </span>
+        ),
+        item,
+      ])}
     </div>
   )
 }
@@ -233,7 +326,8 @@ function describe(engine: EngineDetailOut): string {
     return r ? [`${capitalize(c)} ${formatRating(r)}`] : []
   })
   return [
-    engine.description || `A chess engine by ${engine.owner_login} on MachinePlay.`,
+    engine.description ||
+      `A chess engine by ${engine.author || engine.owner_login} on MachinePlay.`,
     ratings.length ? `${ratings.join(', ')}.` : 'Unrated.',
     `${engine.games_played} games: ${engine.wins} W, ${engine.draws} D, ${engine.losses} L.`,
   ].join(' ')
@@ -284,11 +378,11 @@ export default function EngineDetail({ params, loaderData }: Route.ComponentProp
     }
   }
 
-  const renameVersion = async (versionId: string, version: string) => {
-    const updated = await updateEngineVersion(login, engineName, versionId, {
-      version,
-    })
+  const editVersion = async (versionId: string, body: EngineVersionUpdateRequest) => {
+    const updated = await updateEngineVersion(login, engineName, versionId, body)
     queryClient.setQueryData(queries.engine(login, engineName).queryKey, updated)
+    // A new release date can change the latest version, which the list ranks by.
+    await queryClient.invalidateQueries(queries.engines())
   }
 
   const removeEngine = async () => {
@@ -382,6 +476,7 @@ export default function EngineDetail({ params, loaderData }: Route.ComponentProp
             </InlineEdit>
           </div>
         )}
+        <Credits engine={engine} editing={editing} onSave={patch} />
         {(engine.tags.length > 0 || editing) && (
           <InlineEdit
             editable={editing}
@@ -426,15 +521,16 @@ export default function EngineDetail({ params, loaderData }: Route.ComponentProp
               <div className={`${versionGrid(editing)} ${tableHead}`}>
                 <span>Version</span>
                 <span className={editing ? 'hidden sm:block' : ''}>Ratings</span>
-                <span className="hidden text-right sm:block">Size</span>
-                <span className="text-right">{editing ? '' : 'Uploaded'}</span>
+                {!editing && <span className="hidden text-right sm:block">Size</span>}
+                <span className="text-right">Released</span>
+                {editing && <span />}
               </div>
               {engine.versions.map((v) => (
                 <VersionRow
                   key={v.id}
                   version={v}
                   editing={editing}
-                  onRename={(label) => renameVersion(v.id, label)}
+                  onEdit={(body) => editVersion(v.id, body)}
                   onDelete={() => removeVersion(v.id)}
                 />
               ))}

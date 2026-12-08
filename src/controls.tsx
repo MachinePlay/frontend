@@ -291,6 +291,7 @@ export function InlineEdit({
   label,
   editable = false,
   multiline = false,
+  type = 'text',
   placeholder,
   hint,
   inputClass = '',
@@ -301,6 +302,7 @@ export function InlineEdit({
   label: string
   editable?: boolean
   multiline?: boolean
+  type?: 'text' | 'date' | 'url'
   placeholder?: string
   hint?: string
   inputClass?: string
@@ -367,6 +369,7 @@ export function InlineEdit({
   ) : (
     <input
       autoFocus
+      type={type}
       value={draft}
       placeholder={placeholder}
       onChange={(e) => setDraft(e.target.value)}

@@ -589,7 +589,7 @@
           "Engines"
         ],
         "summary": "Update Engine",
-        "description": "Edit an engine's name/description/tags (owner or admin).",
+        "description": "Edit an engine's name, description, tags and credits (owner or admin).",
         "operationId": "update_engine",
         "parameters": [
           {
@@ -694,7 +694,7 @@
           "Engines"
         ],
         "summary": "Update Engine Version",
-        "description": "Rename one uploaded version's label (owner or admin).",
+        "description": "Rename one uploaded version or change its release date (owner or admin).",
         "operationId": "update_engine_version",
         "parameters": [
           {
@@ -2314,6 +2314,18 @@
             ],
             "title": "Last Game At"
           },
+          "author": {
+            "type": "string",
+            "title": "Author"
+          },
+          "source_url": {
+            "type": "string",
+            "title": "Source Url"
+          },
+          "license": {
+            "type": "string",
+            "title": "License"
+          },
           "versions": {
             "items": {
               "$ref": "#/components/schemas/EngineVersionOut"
@@ -2349,6 +2361,9 @@
           "draws",
           "losses",
           "last_game_at",
+          "author",
+          "source_url",
+          "license",
           "versions",
           "stored_bytes",
           "games"
@@ -2608,6 +2623,45 @@
               }
             ],
             "title": "Tags"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License"
           }
         },
         "type": "object",
@@ -2706,6 +2760,11 @@
             "type": "object",
             "title": "Ratings"
           },
+          "released_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Released On"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2722,6 +2781,7 @@
           "image_repository",
           "image_digest",
           "ratings",
+          "released_on",
           "created_at"
         ],
         "title": "EngineVersionOut"
@@ -2739,6 +2799,18 @@
               }
             ],
             "title": "Version"
+          },
+          "released_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released On"
           }
         },
         "type": "object",
