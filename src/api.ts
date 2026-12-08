@@ -1,5 +1,6 @@
 import type {
   ApiTokenOut,
+  DiskUsageOut,
   BookOut,
   EngineDetailOut,
   EngineOut,
@@ -13,6 +14,7 @@ import type {
   NewGameResponse,
   PendingSignupOut,
   RunnerDetailOut,
+  ResourcesOut,
   RunnerOut,
   StartGameResponse,
   TokenOut,
@@ -254,6 +256,11 @@ export const cancelTournament = (id: string): Promise<void> =>
 
 export const createCliToken = async (): Promise<string> =>
   (await request<TokenOut>('/me/tokens', post())).token
+
+export const fetchResources = (): Promise<ResourcesOut> => request('/admin/resources')
+
+export const measureDisk = (): Promise<DiskUsageOut> =>
+  request('/admin/resources/disk', post())
 
 export const fetchTokens = (): Promise<ApiTokenOut[]> =>
   request('/me/tokens')

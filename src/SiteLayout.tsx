@@ -81,6 +81,11 @@ function UserMenu() {
           <Link role="menuitem" to="/engine/upload" onClick={close} className={item}>
             Upload an engine
           </Link>
+          {user.is_admin && (
+            <Link role="menuitem" to="/admin" onClick={close} className={item}>
+              Admin
+            </Link>
+          )}
           <button
             role="menuitem"
             type="button"

@@ -1484,6 +1484,70 @@
         }
       }
     },
+    "/admin/resources": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Resources",
+        "description": "The host's disk, memory, images and database, and each user's share.",
+        "operationId": "resources",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourcesOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/resources/disk": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Measure Disk",
+        "description": "Start a fresh `du` of the configured directories, unless one is running.",
+        "operationId": "measure_disk",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiskUsageOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/play/{game_id}": {
       "get": {
         "tags": [
@@ -2038,6 +2102,174 @@
         ],
         "title": "BookOut",
         "description": "One opening book in the catalog; `lines` is a count."
+      },
+      "CollectionOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "data_bytes": {
+            "type": "integer",
+            "title": "Data Bytes"
+          },
+          "storage_bytes": {
+            "type": "integer",
+            "title": "Storage Bytes"
+          },
+          "index_bytes": {
+            "type": "integer",
+            "title": "Index Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "count",
+          "data_bytes",
+          "storage_bytes",
+          "index_bytes"
+        ],
+        "title": "CollectionOut"
+      },
+      "DiskOut": {
+        "properties": {
+          "total_bytes": {
+            "type": "integer",
+            "title": "Total Bytes"
+          },
+          "used_bytes": {
+            "type": "integer",
+            "title": "Used Bytes"
+          },
+          "free_bytes": {
+            "type": "integer",
+            "title": "Free Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_bytes",
+          "used_bytes",
+          "free_bytes"
+        ],
+        "title": "DiskOut"
+      },
+      "DiskUsageOut": {
+        "properties": {
+          "paths": {
+            "items": {
+              "$ref": "#/components/schemas/PathSizeOut"
+            },
+            "type": "array",
+            "title": "Paths"
+          },
+          "measured_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measured At"
+          },
+          "measuring": {
+            "type": "boolean",
+            "title": "Measuring"
+          }
+        },
+        "type": "object",
+        "required": [
+          "paths",
+          "measured_at",
+          "measuring"
+        ],
+        "title": "DiskUsageOut",
+        "description": "`du` over the configured directories, cached: it takes ~20s on prod."
+      },
+      "DockerImageOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "unique_bytes": {
+            "type": "integer",
+            "title": "Unique Bytes"
+          },
+          "containers": {
+            "type": "integer",
+            "title": "Containers"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionRefOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created",
+          "size_bytes",
+          "unique_bytes",
+          "containers",
+          "version"
+        ],
+        "title": "DockerImageOut"
+      },
+      "DockerOut": {
+        "properties": {
+          "layers_bytes": {
+            "type": "integer",
+            "title": "Layers Bytes"
+          },
+          "running_containers": {
+            "type": "integer",
+            "title": "Running Containers"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/DockerImageOut"
+            },
+            "type": "array",
+            "title": "Images"
+          }
+        },
+        "type": "object",
+        "required": [
+          "layers_bytes",
+          "running_containers",
+          "images"
+        ],
+        "title": "DockerOut",
+        "description": "The docker daemon beside the backend: on prod, the runner's image cache."
       },
       "EngineDetailOut": {
         "properties": {
@@ -3274,6 +3506,53 @@
         ],
         "title": "HardwareInfo"
       },
+      "HostOut": {
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "cpus": {
+            "type": "integer",
+            "title": "Cpus"
+          },
+          "load": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Load"
+          },
+          "uptime_seconds": {
+            "type": "number",
+            "title": "Uptime Seconds"
+          },
+          "disk": {
+            "$ref": "#/components/schemas/DiskOut"
+          },
+          "memory": {
+            "$ref": "#/components/schemas/MemoryOut"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceMemoryOut"
+            },
+            "type": "array",
+            "title": "Services"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hostname",
+          "cpus",
+          "load",
+          "uptime_seconds",
+          "disk",
+          "memory",
+          "services"
+        ],
+        "title": "HostOut"
+      },
       "HumanGameOut": {
         "properties": {
           "id": {
@@ -3451,6 +3730,65 @@
         ],
         "title": "LiveStreamEvent"
       },
+      "MemoryOut": {
+        "properties": {
+          "total_bytes": {
+            "type": "integer",
+            "title": "Total Bytes"
+          },
+          "available_bytes": {
+            "type": "integer",
+            "title": "Available Bytes"
+          },
+          "swap_total_bytes": {
+            "type": "integer",
+            "title": "Swap Total Bytes"
+          },
+          "swap_free_bytes": {
+            "type": "integer",
+            "title": "Swap Free Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_bytes",
+          "available_bytes",
+          "swap_total_bytes",
+          "swap_free_bytes"
+        ],
+        "title": "MemoryOut"
+      },
+      "MongoOut": {
+        "properties": {
+          "data_bytes": {
+            "type": "integer",
+            "title": "Data Bytes"
+          },
+          "storage_bytes": {
+            "type": "integer",
+            "title": "Storage Bytes"
+          },
+          "index_bytes": {
+            "type": "integer",
+            "title": "Index Bytes"
+          },
+          "collections": {
+            "items": {
+              "$ref": "#/components/schemas/CollectionOut"
+            },
+            "type": "array",
+            "title": "Collections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data_bytes",
+          "storage_bytes",
+          "index_bytes",
+          "collections"
+        ],
+        "title": "MongoOut"
+      },
       "MoveEvent": {
         "properties": {
           "type": {
@@ -3550,6 +3888,31 @@
           "id"
         ],
         "title": "NewGameResponse"
+      },
+      "PathSizeOut": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "bytes"
+        ],
+        "title": "PathSizeOut"
       },
       "PendingSignupOut": {
         "properties": {
@@ -3684,6 +4047,34 @@
         ],
         "title": "RegisterRequest"
       },
+      "RegistryOut": {
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "referenced_bytes": {
+            "type": "integer",
+            "title": "Referenced Bytes"
+          },
+          "versions": {
+            "type": "integer",
+            "title": "Versions"
+          },
+          "missing_versions": {
+            "type": "integer",
+            "title": "Missing Versions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configured",
+          "referenced_bytes",
+          "versions",
+          "missing_versions"
+        ],
+        "title": "RegistryOut"
+      },
       "RegistryTokenOut": {
         "properties": {
           "token": {
@@ -3712,6 +4103,49 @@
         ],
         "title": "RegistryTokenOut",
         "description": "Docker Registry v2 token response (`GET /registry/token`)."
+      },
+      "ResourcesOut": {
+        "properties": {
+          "host": {
+            "$ref": "#/components/schemas/HostOut"
+          },
+          "disk_usage": {
+            "$ref": "#/components/schemas/DiskUsageOut"
+          },
+          "registry": {
+            "$ref": "#/components/schemas/RegistryOut"
+          },
+          "docker": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DockerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mongo": {
+            "$ref": "#/components/schemas/MongoOut"
+          },
+          "users": {
+            "items": {
+              "$ref": "#/components/schemas/UserUsageOut"
+            },
+            "type": "array",
+            "title": "Users"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "disk_usage",
+          "registry",
+          "docker",
+          "mongo",
+          "users"
+        ],
+        "title": "ResourcesOut"
       },
       "RunnerDetailOut": {
         "properties": {
@@ -4191,6 +4625,30 @@
         ],
         "title": "SearchInfo",
         "description": "One engine's search, distilled from `info` lines.\n\nScores are from the searching side's point of view, `score_cp` or\n`score_mate` but never both. `pv` is capped."
+      },
+      "ServiceMemoryOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "memory_bytes": {
+            "type": "integer",
+            "title": "Memory Bytes"
+          },
+          "swap_bytes": {
+            "type": "integer",
+            "title": "Swap Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "memory_bytes",
+          "swap_bytes"
+        ],
+        "title": "ServiceMemoryOut",
+        "description": "A systemd unit's cgroup; all engine containers together are one row."
       },
       "Side": {
         "type": "string",
@@ -5160,6 +5618,82 @@
         ],
         "title": "UserProfileOut",
         "description": "Public profile: the user plus their engines and those engines' games."
+      },
+      "UserUsageOut": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "title": "Login"
+          },
+          "engines": {
+            "type": "integer",
+            "title": "Engines"
+          },
+          "versions": {
+            "type": "integer",
+            "title": "Versions"
+          },
+          "registry_bytes": {
+            "type": "integer",
+            "title": "Registry Bytes"
+          },
+          "registry_exclusive_bytes": {
+            "type": "integer",
+            "title": "Registry Exclusive Bytes"
+          },
+          "games": {
+            "type": "integer",
+            "title": "Games"
+          },
+          "game_bytes": {
+            "type": "integer",
+            "title": "Game Bytes"
+          },
+          "tournaments": {
+            "type": "integer",
+            "title": "Tournaments"
+          },
+          "runners": {
+            "type": "integer",
+            "title": "Runners"
+          }
+        },
+        "type": "object",
+        "required": [
+          "login",
+          "engines",
+          "versions",
+          "registry_bytes",
+          "registry_exclusive_bytes",
+          "games",
+          "game_bytes",
+          "tournaments",
+          "runners"
+        ],
+        "title": "UserUsageOut"
+      },
+      "VersionRefOut": {
+        "properties": {
+          "owner_login": {
+            "type": "string",
+            "title": "Owner Login"
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "owner_login",
+          "engine",
+          "version"
+        ],
+        "title": "VersionRefOut"
       }
     }
   },

@@ -9,6 +9,7 @@ import {
   fetchHumanGame,
   fetchMe,
   fetchPendingSignup,
+  fetchResources,
   fetchRunner,
   fetchRunners,
   fetchTokens,
@@ -46,6 +47,14 @@ export const queries = {
   runners: () => queryOptions({ queryKey: ['runners'], queryFn: fetchRunners, staleTime: 5_000 }),
   runner: (id: string) =>
     queryOptions({ queryKey: ['runner', id], queryFn: () => fetchRunner(id), staleTime: 5_000 }),
+
+  /** Polled fast while a `du` runs, then once a minute. */
+  resources: () =>
+    queryOptions({
+      queryKey: ['admin-resources'],
+      queryFn: fetchResources,
+      refetchInterval: (q) => (q.state.data?.disk_usage.measuring ? 3_000 : 60_000),
+    }),
 
   // Static for the life of a deploy.
   books: () => queryOptions({ queryKey: ['books'], queryFn: fetchBooks, staleTime: Infinity }),

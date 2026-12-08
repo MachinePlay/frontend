@@ -15,6 +15,7 @@ export default [
     route('tournament/new', 'pages/TournamentNew.tsx'),
     route('tournament/:id', 'pages/TournamentDetail.tsx'),
     route('docs/:slug?', 'pages/Docs.tsx'),
+    route('admin', 'pages/Admin.tsx'),
     // Static routes win over these; see RESERVED_HANDLES.
     route(':login', 'pages/UserProfile.tsx'),
     route(':login/:engineName', 'pages/EngineDetail.tsx'),

@@ -59,6 +59,121 @@ export type BookOut = {
 };
 
 /**
+ * CollectionOut
+ */
+export type CollectionOut = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Data Bytes
+     */
+    data_bytes: number;
+    /**
+     * Storage Bytes
+     */
+    storage_bytes: number;
+    /**
+     * Index Bytes
+     */
+    index_bytes: number;
+};
+
+/**
+ * DiskOut
+ */
+export type DiskOut = {
+    /**
+     * Total Bytes
+     */
+    total_bytes: number;
+    /**
+     * Used Bytes
+     */
+    used_bytes: number;
+    /**
+     * Free Bytes
+     */
+    free_bytes: number;
+};
+
+/**
+ * DiskUsageOut
+ *
+ * `du` over the configured directories, cached: it takes ~20s on prod.
+ */
+export type DiskUsageOut = {
+    /**
+     * Paths
+     */
+    paths: Array<PathSizeOut>;
+    /**
+     * Measured At
+     */
+    measured_at: string | null;
+    /**
+     * Measuring
+     */
+    measuring: boolean;
+};
+
+/**
+ * DockerImageOut
+ */
+export type DockerImageOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Created
+     */
+    created: string;
+    /**
+     * Size Bytes
+     */
+    size_bytes: number;
+    /**
+     * Unique Bytes
+     */
+    unique_bytes: number;
+    /**
+     * Containers
+     */
+    containers: number;
+    version: VersionRefOut | null;
+};
+
+/**
+ * DockerOut
+ *
+ * The docker daemon beside the backend: on prod, the runner's image cache.
+ */
+export type DockerOut = {
+    /**
+     * Layers Bytes
+     */
+    layers_bytes: number;
+    /**
+     * Running Containers
+     */
+    running_containers: number;
+    /**
+     * Images
+     */
+    images: Array<DockerImageOut>;
+};
+
+/**
  * EngineDetailOut
  */
 export type EngineDetailOut = {
@@ -707,6 +822,34 @@ export type HardwareInfo = {
 };
 
 /**
+ * HostOut
+ */
+export type HostOut = {
+    /**
+     * Hostname
+     */
+    hostname: string;
+    /**
+     * Cpus
+     */
+    cpus: number;
+    /**
+     * Load
+     */
+    load: Array<number>;
+    /**
+     * Uptime Seconds
+     */
+    uptime_seconds: number;
+    disk: DiskOut;
+    memory: MemoryOut;
+    /**
+     * Services
+     */
+    services: Array<ServiceMemoryOut>;
+};
+
+/**
  * HumanGameOut
  */
 export type HumanGameOut = {
@@ -793,6 +936,50 @@ export type LiveStreamEvent = {
 };
 
 /**
+ * MemoryOut
+ */
+export type MemoryOut = {
+    /**
+     * Total Bytes
+     */
+    total_bytes: number;
+    /**
+     * Available Bytes
+     */
+    available_bytes: number;
+    /**
+     * Swap Total Bytes
+     */
+    swap_total_bytes: number;
+    /**
+     * Swap Free Bytes
+     */
+    swap_free_bytes: number;
+};
+
+/**
+ * MongoOut
+ */
+export type MongoOut = {
+    /**
+     * Data Bytes
+     */
+    data_bytes: number;
+    /**
+     * Storage Bytes
+     */
+    storage_bytes: number;
+    /**
+     * Index Bytes
+     */
+    index_bytes: number;
+    /**
+     * Collections
+     */
+    collections: Array<CollectionOut>;
+};
+
+/**
  * MoveEvent
  */
 export type MoveEvent = {
@@ -856,6 +1043,20 @@ export type NewGameResponse = {
      * Id
      */
     id: string;
+};
+
+/**
+ * PathSizeOut
+ */
+export type PathSizeOut = {
+    /**
+     * Path
+     */
+    path: string;
+    /**
+     * Bytes
+     */
+    bytes: number | null;
 };
 
 /**
@@ -955,6 +1156,28 @@ export type RegisterRequest = {
 };
 
 /**
+ * RegistryOut
+ */
+export type RegistryOut = {
+    /**
+     * Configured
+     */
+    configured: boolean;
+    /**
+     * Referenced Bytes
+     */
+    referenced_bytes: number;
+    /**
+     * Versions
+     */
+    versions: number;
+    /**
+     * Missing Versions
+     */
+    missing_versions: number;
+};
+
+/**
  * RegistryTokenOut
  *
  * Docker Registry v2 token response (`GET /registry/token`).
@@ -976,6 +1199,21 @@ export type RegistryTokenOut = {
      * Issued At
      */
     issued_at: string;
+};
+
+/**
+ * ResourcesOut
+ */
+export type ResourcesOut = {
+    host: HostOut;
+    disk_usage: DiskUsageOut;
+    registry: RegistryOut;
+    docker: DockerOut | null;
+    mongo: MongoOut;
+    /**
+     * Users
+     */
+    users: Array<UserUsageOut>;
 };
 
 /**
@@ -1213,6 +1451,26 @@ export type SearchInfo = {
      * Pv
      */
     pv: Array<string>;
+};
+
+/**
+ * ServiceMemoryOut
+ *
+ * A systemd unit's cgroup; all engine containers together are one row.
+ */
+export type ServiceMemoryOut = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Memory Bytes
+     */
+    memory_bytes: number;
+    /**
+     * Swap Bytes
+     */
+    swap_bytes: number;
 };
 
 export type Side = 'white' | 'black';
@@ -1798,6 +2056,66 @@ export type UserProfileOut = {
      * Tournament Count
      */
     tournament_count: number;
+};
+
+/**
+ * UserUsageOut
+ */
+export type UserUsageOut = {
+    /**
+     * Login
+     */
+    login: string;
+    /**
+     * Engines
+     */
+    engines: number;
+    /**
+     * Versions
+     */
+    versions: number;
+    /**
+     * Registry Bytes
+     */
+    registry_bytes: number;
+    /**
+     * Registry Exclusive Bytes
+     */
+    registry_exclusive_bytes: number;
+    /**
+     * Games
+     */
+    games: number;
+    /**
+     * Game Bytes
+     */
+    game_bytes: number;
+    /**
+     * Tournaments
+     */
+    tournaments: number;
+    /**
+     * Runners
+     */
+    runners: number;
+};
+
+/**
+ * VersionRefOut
+ */
+export type VersionRefOut = {
+    /**
+     * Owner Login
+     */
+    owner_login: string;
+    /**
+     * Engine
+     */
+    engine: string;
+    /**
+     * Version
+     */
+    version: string;
 };
 
 /**
@@ -3329,6 +3647,56 @@ export type RebuildRatingsResponses = {
 };
 
 export type RebuildRatingsResponse = RebuildRatingsResponses[keyof RebuildRatingsResponses];
+
+export type ResourcesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/resources';
+};
+
+export type ResourcesErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type ResourcesError = ResourcesErrors[keyof ResourcesErrors];
+
+export type ResourcesResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResourcesOut;
+};
+
+export type ResourcesResponse = ResourcesResponses[keyof ResourcesResponses];
+
+export type MeasureDiskData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/resources/disk';
+};
+
+export type MeasureDiskErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type MeasureDiskError = MeasureDiskErrors[keyof MeasureDiskErrors];
+
+export type MeasureDiskResponses = {
+    /**
+     * Successful Response
+     */
+    200: DiskUsageOut;
+};
+
+export type MeasureDiskResponse = MeasureDiskResponses[keyof MeasureDiskResponses];
 
 export type GetHumanGameData = {
     body?: never;
