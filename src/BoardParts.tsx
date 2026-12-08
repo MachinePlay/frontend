@@ -153,10 +153,15 @@ export const MoveList = memo(function MoveList({
 }) {
   const listRef = useRef<HTMLOListElement | null>(null)
 
+  // Not scrollIntoView: it scrolls the window too, dragging a phone's view off the board.
   useEffect(() => {
-    listRef.current
-      ?.querySelector('[data-active="true"]')
-      ?.scrollIntoView({ block: 'nearest' })
+    const list = listRef.current
+    const row = list?.querySelector('[data-active="true"]')
+    if (!list || !row) return
+    const l = list.getBoundingClientRect()
+    const r = row.getBoundingClientRect()
+    if (r.top < l.top) list.scrollTop += r.top - l.top
+    else if (r.bottom > l.bottom) list.scrollTop += r.bottom - l.bottom
   }, [activePly, moves.length])
 
   if (moves.length === 0) {
