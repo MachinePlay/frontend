@@ -347,6 +347,10 @@ export type EngineRegisterRequest = {
      * Size Bytes
      */
     size_bytes?: number;
+    /**
+     * Released On
+     */
+    released_on?: string | null;
 };
 
 /**
