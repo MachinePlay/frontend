@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import {
@@ -11,11 +11,10 @@ import {
   type ResourcesOut,
 } from '../api'
 import { useAuth } from '../auth-context'
-import { Segmented } from '../controls'
 import { formatBytes, formatCount, formatDuration } from '../format'
 import { pageMeta, siteTitle } from '../meta'
 import { queries } from '../queries'
-import { button, link, panel } from '../styles'
+import { button, panel } from '../styles'
 import { ErrorText, Hint, Loading, LoadError, Meter, Page, PageHeader, SectionHeader, TimeAgo } from '../ui'
 import { useAction } from '../useAction'
 import NotFound from './NotFound'
@@ -66,7 +65,7 @@ function Dashboard() {
       <Machine host={host} />
       <DiskBreakdown data={data} />
       <Users users={data.users} />
-      <Images data={data} />
+      <Engines data={data} />
       <Services host={host} />
       <Database mongo={data.mongo} />
     </Page>
@@ -219,104 +218,82 @@ function Users({ users }: { users: ResourcesOut['users'] }) {
   )
 }
 
-type ImageFilter = 'all' | 'stale'
-
-function Images({ data }: { data: ResourcesOut }) {
-  const [filter, setFilter] = useState<ImageFilter>('all')
-  const { registry, docker } = data
+function Engines({ data }: { data: ResourcesOut }) {
+  const { registry, docker, engines } = data
+  const max = Math.max(...engines.map((e) => e.registry_bytes), 0)
   return (
     <Section>
-      <SectionHeader title="Images" count={docker?.images.length}>
-        {docker && (
-          <Segmented
-            label="Images"
-            value={filter}
-            onChange={setFilter}
-            options={[
-              { value: 'all', label: 'All' },
-              { value: 'stale', label: 'No live version' },
-            ]}
-          />
-        )}
-      </SectionHeader>
+      <SectionHeader title="Engines" count={engines.length} />
       <p className="text-sm text-muted">
-        {registry.configured ? (
+        Live versions take{' '}
+        <span className="num text-fg">{formatBytes(registry.referenced_bytes)}</span> of the
+        registry, each layer stored once however many versions share it
+        {registry.unsized_versions > 0 && (
+          <span className="text-loss">; {registry.unsized_versions} versions have no recorded size</span>
+        )}
+        .{' '}
+        {docker ? (
           <>
-            The registry holds{' '}
-            <span className="num text-fg">{formatBytes(registry.referenced_bytes)}</span> for{' '}
-            {registry.versions} live versions
-            {registry.missing_versions > 0 && (
-              <span className="text-loss">, {registry.missing_versions} of them missing from it</span>
-            )}
-            .
+            The runner's docker pulls a version when a game first needs it, and keeps{' '}
+            <span className="num text-fg">{formatBytes(docker.layers_bytes)}</span> for{' '}
+            {docker.images} images, unpacked.
+            {docker.stale.length === 0 && ' Every one is a live version.'}
           </>
         ) : (
-          'No registry configured (REGISTRY_API_URL).'
-        )}{' '}
-        {docker && <DockerSummary docker={docker} />}
+          "Docker isn't reachable from the backend."
+        )}
       </p>
-      {docker ? <ImageTable docker={docker} filter={filter} /> : <Hint>Docker isn't reachable from the backend.</Hint>}
+      <Table
+        head={['Engine', 'Versions', 'Registry', '', 'On runner']}
+        align={['left', 'right', 'right', 'left', 'right']}
+      >
+        {engines.map((e) => (
+          <tr key={`${e.owner_login}/${e.name}`} className="border-b border-line-row">
+            <Td>
+              <Link to={engineUrl(e)} className="text-fg transition-colors hover:text-muted">
+                {e.owner_login}/{e.name}
+              </Link>
+            </Td>
+            <Td right num muted>{e.versions}</Td>
+            <Td right num>
+              {formatBytes(e.registry_bytes)}
+              {e.unsized_versions > 0 && <span className="text-loss"> +{e.unsized_versions} unsized</span>}
+            </Td>
+            <Td className="w-[30%]">
+              <Bar value={e.registry_bytes} max={max} />
+            </Td>
+            <Td right num muted>
+              {e.pulled_versions ? `${e.pulled_versions} of ${e.versions}` : ''}
+            </Td>
+          </tr>
+        ))}
+      </Table>
+      {docker && docker.stale.length > 0 && <StaleImages docker={docker} />}
     </Section>
   )
 }
 
-const isStale = (i: DockerOut['images'][number]) => i.version === null && i.containers === 0
-
-function DockerSummary({ docker }: { docker: DockerOut }) {
-  const stale = docker.images.filter(isStale)
+function StaleImages({ docker }: { docker: DockerOut }) {
   return (
     <>
-      Docker on this host keeps <span className="num text-fg">{formatBytes(docker.layers_bytes)}</span> of
-      layers and runs {docker.running_containers}{' '}
-      {docker.running_containers === 1 ? 'container' : 'containers'}.
-      {stale.length > 0 && (
-        <>
-          {' '}
-          {stale.length} unused {stale.length === 1 ? 'image belongs' : 'images belong'} to no live
-          version; at least{' '}
-          <span className="num text-fg">{formatBytes(stale.reduce((s, i) => s + i.unique_bytes, 0))}</span>{' '}
-          of it is theirs alone.
-        </>
-      )}
+      <p className="mt-2 text-sm text-muted">
+        These images on the runner are no live version, so removing them loses nothing.
+      </p>
+      <Table head={['Image', 'Size', 'Created']} align={['left', 'right', 'right']}>
+        {docker.stale.map((i) => (
+          <tr key={i.id} className="border-b border-line-row">
+            <Td className="max-w-[420px] truncate font-mono text-meta" title={i.name}>
+              {i.name}
+              {i.containers > 0 && <span className="ml-2 font-sans text-xs text-faint">in use</span>}
+            </Td>
+            <Td right num>{formatBytes(i.size_bytes)}</Td>
+            <Td right muted className="text-meta">
+              <TimeAgo iso={i.created} />
+            </Td>
+          </tr>
+        ))}
+      </Table>
     </>
-  )
-}
-
-function ImageTable({ docker, filter }: { docker: DockerOut; filter: ImageFilter }) {
-  const images = filter === 'stale' ? docker.images.filter(isStale) : docker.images
-  if (images.length === 0) return <Hint>No images</Hint>
-  return (
-    <Table
-      head={['Image', 'Engine version', 'Size', 'Unique', 'Created']}
-      align={['left', 'left', 'right', 'right', 'right']}
-    >
-      {images.map((i) => (
-        <tr key={i.id} className="border-b border-line-row">
-          <Td className="max-w-[320px] truncate font-mono text-meta" title={i.name}>
-            {i.name}
-            {i.containers > 0 && <span className="ml-2 font-sans text-xs text-faint">in use</span>}
-          </Td>
-          <Td>
-            {i.version ? (
-              <Link
-                to={engineUrl({ owner_login: i.version.owner_login, name: i.version.engine })}
-                className={link}
-              >
-                {i.version.owner_login}/{i.version.engine}{' '}
-                <span className="num text-xs text-faint">{i.version.version}</span>
-              </Link>
-            ) : (
-              <span className="text-faint">—</span>
-            )}
-          </Td>
-          <Td right num>{formatBytes(i.size_bytes)}</Td>
-          <Td right num muted>{formatBytes(i.unique_bytes)}</Td>
-          <Td right muted className="text-meta">
-            <TimeAgo iso={i.created} />
-          </Td>
-        </tr>
-      ))}
-    </Table>
   )
 }
 

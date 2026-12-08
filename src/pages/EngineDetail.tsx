@@ -63,6 +63,13 @@ const versionGrid = (editing: boolean) =>
       : 'grid-cols-[100px_minmax(0,1fr)_80px] sm:grid-cols-[100px_minmax(0,1fr)_70px_80px]'
   }`
 
+function versionSizeTitle(v: EngineVersionOut): string {
+  const unpacked = `${formatBytes(v.size_bytes)} unpacked`
+  return v.download_bytes === null
+    ? unpacked
+    : `New layers over older versions. Download ${formatBytes(v.download_bytes)}, ${unpacked}.`
+}
+
 function VersionRow({
   version,
   editing,
@@ -91,9 +98,10 @@ function VersionRow({
         <RatingChips ratings={version.ratings} />
       </span>
       <span
-        className="hidden text-right text-meta text-muted sm:block"
+        className="num hidden text-right text-meta text-muted sm:block"
+        title={versionSizeTitle(version)}
       >
-        {formatBytes(version.size_bytes)}
+        {version.new_bytes === null ? '—' : `+${formatBytes(version.new_bytes)}`}
       </span>
       {editing ? (
         <span className="text-right">
@@ -398,7 +406,15 @@ export default function EngineDetail({ params, loaderData }: Route.ComponentProp
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-2">
         <section className="flex min-w-0 flex-col gap-3">
           <SectionHeader title="Versions">
-            <span>{versionCount}</span>
+            <span>
+              {versionCount}
+              {engine.stored_bytes > 0 && (
+                <span title="Registry space, each shared layer counted once">
+                  {' · '}
+                  <span className="num">{formatBytes(engine.stored_bytes)}</span>
+                </span>
+              )}
+            </span>
           </SectionHeader>
           {versionCount === 0 ? (
             <p className="text-sm text-loss">

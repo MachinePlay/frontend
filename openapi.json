@@ -2194,56 +2194,6 @@
         "title": "DiskUsageOut",
         "description": "`du` over the configured directories, cached: it takes ~20s on prod."
       },
-      "DockerImageOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "created": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created"
-          },
-          "size_bytes": {
-            "type": "integer",
-            "title": "Size Bytes"
-          },
-          "unique_bytes": {
-            "type": "integer",
-            "title": "Unique Bytes"
-          },
-          "containers": {
-            "type": "integer",
-            "title": "Containers"
-          },
-          "version": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/VersionRefOut"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "created",
-          "size_bytes",
-          "unique_bytes",
-          "containers",
-          "version"
-        ],
-        "title": "DockerImageOut"
-      },
       "DockerOut": {
         "properties": {
           "layers_bytes": {
@@ -2255,18 +2205,23 @@
             "title": "Running Containers"
           },
           "images": {
+            "type": "integer",
+            "title": "Images"
+          },
+          "stale": {
             "items": {
-              "$ref": "#/components/schemas/DockerImageOut"
+              "$ref": "#/components/schemas/StaleImageOut"
             },
             "type": "array",
-            "title": "Images"
+            "title": "Stale"
           }
         },
         "type": "object",
         "required": [
           "layers_bytes",
           "running_containers",
-          "images"
+          "images",
+          "stale"
         ],
         "title": "DockerOut",
         "description": "The docker daemon beside the backend: on prod, the runner's image cache."
@@ -2366,6 +2321,10 @@
             "type": "array",
             "title": "Versions"
           },
+          "stored_bytes": {
+            "type": "integer",
+            "title": "Stored Bytes"
+          },
           "games": {
             "items": {
               "$ref": "#/components/schemas/GameOut"
@@ -2391,6 +2350,7 @@
           "losses",
           "last_game_at",
           "versions",
+          "stored_bytes",
           "games"
         ],
         "title": "EngineDetailOut"
@@ -2653,6 +2613,44 @@
         "type": "object",
         "title": "EngineUpdateRequest"
       },
+      "EngineUsageOut": {
+        "properties": {
+          "owner_login": {
+            "type": "string",
+            "title": "Owner Login"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "versions": {
+            "type": "integer",
+            "title": "Versions"
+          },
+          "registry_bytes": {
+            "type": "integer",
+            "title": "Registry Bytes"
+          },
+          "unsized_versions": {
+            "type": "integer",
+            "title": "Unsized Versions"
+          },
+          "pulled_versions": {
+            "type": "integer",
+            "title": "Pulled Versions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "owner_login",
+          "name",
+          "versions",
+          "registry_bytes",
+          "unsized_versions",
+          "pulled_versions"
+        ],
+        "title": "EngineUsageOut"
+      },
       "EngineVersionOut": {
         "properties": {
           "id": {
@@ -2667,6 +2665,28 @@
           "size_bytes": {
             "type": "integer",
             "title": "Size Bytes"
+          },
+          "download_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Download Bytes"
+          },
+          "new_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Bytes"
           },
           "image_repository": {
             "type": "string",
@@ -2697,6 +2717,8 @@
           "id",
           "version",
           "size_bytes",
+          "download_bytes",
+          "new_bytes",
           "image_repository",
           "image_digest",
           "ratings",
@@ -4049,10 +4071,6 @@
       },
       "RegistryOut": {
         "properties": {
-          "configured": {
-            "type": "boolean",
-            "title": "Configured"
-          },
           "referenced_bytes": {
             "type": "integer",
             "title": "Referenced Bytes"
@@ -4061,17 +4079,16 @@
             "type": "integer",
             "title": "Versions"
           },
-          "missing_versions": {
+          "unsized_versions": {
             "type": "integer",
-            "title": "Missing Versions"
+            "title": "Unsized Versions"
           }
         },
         "type": "object",
         "required": [
-          "configured",
           "referenced_bytes",
           "versions",
-          "missing_versions"
+          "unsized_versions"
         ],
         "title": "RegistryOut"
       },
@@ -4134,6 +4151,13 @@
             },
             "type": "array",
             "title": "Users"
+          },
+          "engines": {
+            "items": {
+              "$ref": "#/components/schemas/EngineUsageOut"
+            },
+            "type": "array",
+            "title": "Engines"
           }
         },
         "type": "object",
@@ -4143,7 +4167,8 @@
           "registry",
           "docker",
           "mongo",
-          "users"
+          "users",
+          "engines"
         ],
         "title": "ResourcesOut"
       },
@@ -4740,6 +4765,41 @@
           "status"
         ],
         "title": "SnapshotEvent"
+      },
+      "StaleImageOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "containers": {
+            "type": "integer",
+            "title": "Containers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created",
+          "size_bytes",
+          "containers"
+        ],
+        "title": "StaleImageOut",
+        "description": "An image on this host that no live engine version is: pruning it loses\nnothing."
       },
       "StandingRow": {
         "properties": {
@@ -5671,29 +5731,6 @@
           "runners"
         ],
         "title": "UserUsageOut"
-      },
-      "VersionRefOut": {
-        "properties": {
-          "owner_login": {
-            "type": "string",
-            "title": "Owner Login"
-          },
-          "engine": {
-            "type": "string",
-            "title": "Engine"
-          },
-          "version": {
-            "type": "string",
-            "title": "Version"
-          }
-        },
-        "type": "object",
-        "required": [
-          "owner_login",
-          "engine",
-          "version"
-        ],
-        "title": "VersionRefOut"
       }
     }
   },

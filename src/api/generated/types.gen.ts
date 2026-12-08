@@ -123,37 +123,6 @@ export type DiskUsageOut = {
 };
 
 /**
- * DockerImageOut
- */
-export type DockerImageOut = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Created
-     */
-    created: string;
-    /**
-     * Size Bytes
-     */
-    size_bytes: number;
-    /**
-     * Unique Bytes
-     */
-    unique_bytes: number;
-    /**
-     * Containers
-     */
-    containers: number;
-    version: VersionRefOut | null;
-};
-
-/**
  * DockerOut
  *
  * The docker daemon beside the backend: on prod, the runner's image cache.
@@ -170,7 +139,11 @@ export type DockerOut = {
     /**
      * Images
      */
-    images: Array<DockerImageOut>;
+    images: number;
+    /**
+     * Stale
+     */
+    stale: Array<StaleImageOut>;
 };
 
 /**
@@ -241,6 +214,10 @@ export type EngineDetailOut = {
      * Versions
      */
     versions: Array<EngineVersionOut>;
+    /**
+     * Stored Bytes
+     */
+    stored_bytes: number;
     /**
      * Games
      */
@@ -405,6 +382,36 @@ export type EngineUpdateRequest = {
 };
 
 /**
+ * EngineUsageOut
+ */
+export type EngineUsageOut = {
+    /**
+     * Owner Login
+     */
+    owner_login: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Versions
+     */
+    versions: number;
+    /**
+     * Registry Bytes
+     */
+    registry_bytes: number;
+    /**
+     * Unsized Versions
+     */
+    unsized_versions: number;
+    /**
+     * Pulled Versions
+     */
+    pulled_versions: number;
+};
+
+/**
  * EngineVersionOut
  */
 export type EngineVersionOut = {
@@ -420,6 +427,14 @@ export type EngineVersionOut = {
      * Size Bytes
      */
     size_bytes: number;
+    /**
+     * Download Bytes
+     */
+    download_bytes: number | null;
+    /**
+     * New Bytes
+     */
+    new_bytes: number | null;
     /**
      * Image Repository
      */
@@ -1160,10 +1175,6 @@ export type RegisterRequest = {
  */
 export type RegistryOut = {
     /**
-     * Configured
-     */
-    configured: boolean;
-    /**
      * Referenced Bytes
      */
     referenced_bytes: number;
@@ -1172,9 +1183,9 @@ export type RegistryOut = {
      */
     versions: number;
     /**
-     * Missing Versions
+     * Unsized Versions
      */
-    missing_versions: number;
+    unsized_versions: number;
 };
 
 /**
@@ -1214,6 +1225,10 @@ export type ResourcesOut = {
      * Users
      */
     users: Array<UserUsageOut>;
+    /**
+     * Engines
+     */
+    engines: Array<EngineUsageOut>;
 };
 
 /**
@@ -1520,6 +1535,35 @@ export type SnapshotEvent = {
      */
     result: string | null;
     status: GameStatus;
+};
+
+/**
+ * StaleImageOut
+ *
+ * An image on this host that no live engine version is: pruning it loses
+ * nothing.
+ */
+export type StaleImageOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Created
+     */
+    created: string;
+    /**
+     * Size Bytes
+     */
+    size_bytes: number;
+    /**
+     * Containers
+     */
+    containers: number;
 };
 
 /**
@@ -2101,24 +2145,6 @@ export type UserUsageOut = {
 };
 
 /**
- * VersionRefOut
- */
-export type VersionRefOut = {
-    /**
-     * Owner Login
-     */
-    owner_login: string;
-    /**
-     * Engine
-     */
-    engine: string;
-    /**
-     * Version
-     */
-    version: string;
-};
-
-/**
  * EngineDetailOut
  */
 export type EngineDetailOutWritable = {
@@ -2186,6 +2212,10 @@ export type EngineDetailOutWritable = {
      * Versions
      */
     versions: Array<EngineVersionOut>;
+    /**
+     * Stored Bytes
+     */
+    stored_bytes: number;
     /**
      * Games
      */
