@@ -84,10 +84,20 @@ body {
   color: rgba(72, 72, 72, 0.8);
 }
 
-/* The default `left: 24px` overflows the board and scrolls phones sideways.
-   `cg-container` outranks chessground's CSS, which is imported after ours. */
+/* chessground's offsets assume coords sit outside the board and a normal line
+   height; ours inherit 21px and the board clips. `cg-container` outranks
+   chessground's CSS, which is imported after ours. */
+.cg-wrap cg-container coords {
+  line-height: 1;
+}
 .cg-wrap cg-container coords.files {
   left: 0;
+  bottom: 4px;
+  height: auto;
+}
+.cg-wrap cg-container coords.files coord {
+  text-align: right;
+  padding-right: 4px;
 }
 
 .cg-wrap {
