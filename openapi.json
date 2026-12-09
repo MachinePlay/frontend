@@ -1410,7 +1410,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "maximum": 2000,
+              "maximum": 6000,
               "minimum": 0,
               "default": 0,
               "title": "Offset"

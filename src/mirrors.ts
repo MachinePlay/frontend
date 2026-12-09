@@ -1,6 +1,6 @@
 // The backend's own values, for forms that run before it answers. Its
 // tests/test_frontend.py checks they match.
-export const MAX_GAMES_PER_TOURNAMENT = 2000
+export const MAX_GAMES_PER_TOURNAMENT = 6000
 export const NO_BOOK = 'none'
 export const DELETED_LOGIN = '[deleted]'
 export const CATEGORY_MOVES = 40
