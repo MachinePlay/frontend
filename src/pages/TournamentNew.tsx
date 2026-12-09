@@ -12,10 +12,13 @@ import {
   memoryShortfall,
   takesGames,
   tournamentUrl,
+  type EngineOptionOutput,
   type EngineOut,
   type TournamentFormat,
 } from '../api'
 import { useEngineVersions } from '../useEngineVersions'
+import { OptionsPanel, OptionsToggle } from '../UciOptions'
+import { optionErrors, toRequest, type ChosenOptions } from '../engineOptions'
 import {
   DEFAULT_TC,
   estimateTournamentSeconds,
@@ -30,14 +33,24 @@ import { pageMeta, siteTitle } from '../meta'
 import { MAX_GAMES_PER_TOURNAMENT, NO_BOOK } from '../mirrors'
 
 // `key` keeps a row's identity (and the gauntlet head) across removals;
-// `versionId` '' means latest; `memoryMb` null, what fits the runner.
-type Entry = { key: string; engineId: string; versionId: string; memoryMb: number | null }
+// `versionId` '' means latest; `memoryMb` null, what fits the runner;
+// `declared`, the options of the version `options` were chosen for.
+type Entry = {
+  key: string
+  engineId: string
+  versionId: string
+  memoryMb: number | null
+  options: ChosenOptions
+  declared: EngineOptionOutput[]
+}
 
 const mkEntry = (engineId: string): Entry => ({
   key: crypto.randomUUID(),
   engineId,
   versionId: '',
   memoryMb: null,
+  options: {},
+  declared: [],
 })
 
 /** The most engine memory any one game of the tournament needs. */
@@ -69,6 +82,7 @@ function EntryRow({
   onVersion,
   memoryMb,
   onMemory,
+  onOptions,
   onMakeHead,
   onRemove,
 }: {
@@ -80,66 +94,87 @@ function EntryRow({
   onEngine: (engineId: string) => void
   onVersion: (versionId: string) => void
   onMemory: (mb: number) => void
+  onOptions: (options: ChosenOptions, declared: EngineOptionOutput[]) => void
   onMakeHead: () => void
   onRemove: () => void
 }) {
   const engine = engines.find((e) => e.id === entry.engineId)
   const versions = useEngineVersions(engine)
+  const [open, setOpen] = useState(false)
+  const declared =
+    (entry.versionId ? versions.find((v) => v.id === entry.versionId) : versions[0])
+      ?.options ?? []
   return (
-    <div className="flex items-center gap-2">
-      <Select
-        aria-label="Engine"
-        className="flex-1"
-        value={entry.engineId}
-        onChange={(e) => onEngine(e.target.value)}
-      >
-        {engines.map((e) => (
-          <option key={e.id} value={e.id}>
-            {e.owner_login}/{e.name}
-          </option>
-        ))}
-      </Select>
-      <Select
-        aria-label="Version"
-        title="Version to enter"
-        className="w-[120px] shrink-0"
-        value={entry.versionId}
-        onChange={(e) => onVersion(e.target.value)}
-      >
-        <option value="">latest</option>
-        {versions.map((v) => (
-          <option key={v.id} value={v.id}>
-            {v.version}
-          </option>
-        ))}
-      </Select>
-      <MemorySelect
-        label="Memory"
-        className="w-[88px] shrink-0"
-        value={memoryMb}
-        onChange={onMemory}
-      />
-      {gauntlet &&
-        (isHead ? (
-          <span className="w-20 shrink-0 text-center text-xs text-fg">Head</span>
-        ) : (
-          <button
-            type="button"
-            onClick={onMakeHead}
-            className={`${link} w-20 shrink-0 text-center text-xs`}
-          >
-            Make head
-          </button>
-        ))}
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label="Remove participant"
-        title="Remove"
-        className="w-5 shrink-0 text-center text-faint transition-colors hover:text-loss"
-      >
-        ✕
-      </button>
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-2">
+        <Select
+          aria-label="Engine"
+          className="flex-1"
+          value={entry.engineId}
+          onChange={(e) => onEngine(e.target.value)}
+        >
+          {engines.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.owner_login}/{e.name}
+            </option>
+          ))}
+        </Select>
+        <Select
+          aria-label="Version"
+          title="Version to enter"
+          className="w-[120px] shrink-0"
+          value={entry.versionId}
+          onChange={(e) => onVersion(e.target.value)}
+        >
+          <option value="">latest</option>
+          {versions.map((v) => (
+            <option key={v.id} value={v.id}>
+              {v.version}
+            </option>
+          ))}
+        </Select>
+        <MemorySelect
+          label="Memory"
+          className="w-[88px] shrink-0"
+          value={memoryMb}
+          onChange={onMemory}
+        />
+        <OptionsToggle
+          declared={declared}
+          chosen={entry.options}
+          open={open && declared.length > 0}
+          onToggle={() => setOpen(!open)}
+          className="w-[92px] shrink-0"
+        />
+        {gauntlet &&
+          (isHead ? (
+            <span className="w-20 shrink-0 text-center text-xs text-fg">Head</span>
+          ) : (
+            <button
+              type="button"
+              onClick={onMakeHead}
+              className={`${link} w-20 shrink-0 text-center text-xs`}
+            >
+              Make head
+            </button>
+          ))}
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label="Remove participant"
+          title="Remove"
+          className="w-5 shrink-0 text-center text-faint transition-colors hover:text-loss"
+        >
+          ✕
+        </button>
+      </div>
+      {open && declared.length > 0 && (
+        <OptionsPanel
+          declared={declared}
+          chosen={entry.options}
+          onChange={(options) => onOptions(options, declared)}
+        />
+      )}
     </div>
   )
 }
@@ -244,6 +279,7 @@ export default function TournamentNew() {
     gamesPerPairing >= 1 &&
     !tooManyGames &&
     shortfall === null &&
+    !entries.some((e) => optionErrors(e.declared, e.options)) &&
     selectedRunner !== undefined &&
     takesGames(selectedRunner) &&
     (format !== 'gauntlet' || effectiveHeadKey !== '')
@@ -258,6 +294,7 @@ export default function TournamentNew() {
           engine_id: e.engineId,
           version_id: e.versionId || null,
           memory_mb: e.memoryMb ?? defaultMemory(selectedRunner),
+          options: toRequest(e.declared, e.options),
         })),
         gauntlet_head_index:
           format === 'gauntlet'
@@ -383,9 +420,14 @@ export default function TournamentNew() {
                   gauntlet={format === 'gauntlet'}
                   isHead={effectiveHeadKey === entry.key}
                   onEngine={(engineId) =>
-                    updateEntry(entry.key, { engineId, versionId: '' })
+                    updateEntry(entry.key, { engineId, versionId: '', options: {} })
                   }
-                  onVersion={(versionId) => updateEntry(entry.key, { versionId })}
+                  onVersion={(versionId) =>
+                    updateEntry(entry.key, { versionId, options: {} })
+                  }
+                  onOptions={(options, declared) =>
+                    updateEntry(entry.key, { options, declared })
+                  }
                   memoryMb={entry.memoryMb ?? defaultMemory(selectedRunner)}
                   onMemory={(memoryMb) => updateEntry(entry.key, { memoryMb })}
                   onMakeHead={() => setHeadKey(entry.key)}

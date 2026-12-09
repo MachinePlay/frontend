@@ -258,6 +258,70 @@ export type EngineInfoEvent = {
 };
 
 /**
+ * EngineOption
+ *
+ * An `option` line of the engine's reply to `uci`.
+ */
+export type EngineOptionInput = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Type
+     */
+    type: string;
+    /**
+     * Default
+     */
+    default?: string | null;
+    /**
+     * Min
+     */
+    min?: number | null;
+    /**
+     * Max
+     */
+    max?: number | null;
+    /**
+     * Vars
+     */
+    vars?: Array<string>;
+};
+
+/**
+ * EngineOption
+ *
+ * An `option` line of the engine's reply to `uci`.
+ */
+export type EngineOptionOutput = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Type
+     */
+    type: string;
+    /**
+     * Default
+     */
+    default: string | null;
+    /**
+     * Min
+     */
+    min: number | null;
+    /**
+     * Max
+     */
+    max: number | null;
+    /**
+     * Vars
+     */
+    vars: Array<string>;
+};
+
+/**
  * EngineOut
  */
 export type EngineOut = {
@@ -347,6 +411,10 @@ export type EngineRegisterRequest = {
      * Size Bytes
      */
     size_bytes?: number;
+    /**
+     * Options
+     */
+    options: Array<EngineOptionInput>;
     /**
      * Released On
      */
@@ -481,6 +549,10 @@ export type EngineVersionOut = {
      * Image Digest
      */
     image_digest: string;
+    /**
+     * Options
+     */
+    options: Array<EngineOptionOutput>;
     /**
      * Ratings
      */
@@ -617,6 +689,14 @@ export type GameDetailOut = {
      * Black Memory Mb
      */
     black_memory_mb: number;
+    /**
+     * White Options
+     */
+    white_options: Array<UciOption>;
+    /**
+     * Black Options
+     */
+    black_options: Array<UciOption>;
     /**
      * Creator Id
      */
@@ -793,6 +873,14 @@ export type GameOut = {
      * Black Memory Mb
      */
     black_memory_mb: number;
+    /**
+     * White Options
+     */
+    white_options: Array<UciOption>;
+    /**
+     * Black Options
+     */
+    black_options: Array<UciOption>;
     /**
      * Creator Id
      */
@@ -1725,6 +1813,14 @@ export type StartGameRequest = {
      * Black Memory Mb
      */
     black_memory_mb?: number;
+    /**
+     * White Options
+     */
+    white_options?: Array<UciOption>;
+    /**
+     * Black Options
+     */
+    black_options?: Array<UciOption>;
 };
 
 /**
@@ -1884,6 +1980,10 @@ export type TournamentEntry = {
      * Memory Mb
      */
     memory_mb?: number;
+    /**
+     * Options
+     */
+    options?: Array<UciOption>;
 };
 
 /**
@@ -2040,6 +2140,10 @@ export type TournamentParticipantOut = {
      * Memory Mb
      */
     memory_mb: number;
+    /**
+     * Options
+     */
+    options: Array<UciOption>;
 };
 
 /**
@@ -2112,6 +2216,22 @@ export type UciLogEvent = {
      * Lines
      */
     lines: Array<UciLine>;
+};
+
+/**
+ * UciOption
+ *
+ * Sent as `setoption name <name> value <value>` before the game.
+ */
+export type UciOption = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Value
+     */
+    value: string;
 };
 
 /**
@@ -2400,6 +2520,14 @@ export type GameDetailOutWritable = {
      */
     black_memory_mb: number;
     /**
+     * White Options
+     */
+    white_options: Array<UciOption>;
+    /**
+     * Black Options
+     */
+    black_options: Array<UciOption>;
+    /**
      * Creator Id
      */
     creator_id: string;
@@ -2551,6 +2679,14 @@ export type GameOutWritable = {
      * Black Memory Mb
      */
     black_memory_mb: number;
+    /**
+     * White Options
+     */
+    white_options: Array<UciOption>;
+    /**
+     * Black Options
+     */
+    black_options: Array<UciOption>;
     /**
      * Creator Id
      */

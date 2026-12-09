@@ -18,12 +18,14 @@ import {
   type TournamentDetailOut,
   type TournamentGamesOut,
   type TournamentProgress,
+  type UciOption,
 } from '../api'
 import { GameList, LiveGameGrid, TournamentStatusPill } from '../components'
 import { useAuth } from '../auth-context'
 import { applyLiveEvent, missedMove } from '../live'
 import { openStream } from '../stream'
 import { formatDuration, formatLabel, formatRating, plural } from '../format'
+import { formatOptions } from '../engineOptions'
 import { link, row, tableHead } from '../styles'
 import { formatTc } from '../tc'
 import { RatingDelta } from '../chips'
@@ -58,10 +60,13 @@ function StandingsTable({
   standings,
   headVersionId,
   rated,
+  options,
 }: {
   standings: StandingRow[]
   headVersionId: string | null
   rated: boolean
+  // UCI options by version id; a version enters a tournament once.
+  options: Map<string, UciOption[]>
 }) {
   if (standings.length === 0) return <Hint>No results yet</Hint>
   const grid = rated
@@ -93,6 +98,11 @@ function StandingsTable({
           <span className="min-w-0 truncate">
             {s.engine_name}{' '}
             <span className="num text-xs text-faint">{s.version_name}</span>
+            {(options.get(s.version_id) ?? []).length > 0 && (
+              <span className="ml-2 text-xs text-faint">
+                {formatOptions(options.get(s.version_id) ?? [])}
+              </span>
+            )}
             {headVersionId === s.version_id && (
               <span className="ml-2 text-xs text-muted">head</span>
             )}
@@ -368,6 +378,7 @@ export default function TournamentDetail({ params, loaderData }: Route.Component
             standings={t.standings}
             headVersionId={t.gauntlet_head_version_id}
             rated={t.rated}
+            options={new Map(t.participants.map((p) => [p.version_id, p.options]))}
           />
         </section>
         {t.live_games.length > 0 && (

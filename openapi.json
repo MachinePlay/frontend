@@ -2466,6 +2466,128 @@
         "title": "EngineInfoEvent",
         "description": "A search in progress, never persisted."
       },
+      "EngineOption-Input": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "default": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "vars": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Vars"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "title": "EngineOption",
+        "description": "An `option` line of the engine's reply to `uci`."
+      },
+      "EngineOption-Output": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "default": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "vars": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Vars"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "default",
+          "min",
+          "max",
+          "vars"
+        ],
+        "title": "EngineOption",
+        "description": "An `option` line of the engine's reply to `uci`."
+      },
       "EngineOut": {
         "properties": {
           "id": {
@@ -2602,6 +2724,14 @@
             "title": "Size Bytes",
             "default": 0
           },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/EngineOption-Input"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Options"
+          },
           "released_on": {
             "anyOf": [
               {
@@ -2620,7 +2750,8 @@
           "name",
           "version",
           "repository",
-          "digest"
+          "digest",
+          "options"
         ],
         "title": "EngineRegisterRequest"
       },
@@ -2837,6 +2968,13 @@
             "type": "string",
             "title": "Image Digest"
           },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/EngineOption-Output"
+            },
+            "type": "array",
+            "title": "Options"
+          },
           "ratings": {
             "additionalProperties": {
               "$ref": "#/components/schemas/Rating"
@@ -2867,6 +3005,7 @@
           "new_bytes",
           "image_repository",
           "image_digest",
+          "options",
           "ratings",
           "released_on",
           "created_at"
@@ -3037,6 +3176,20 @@
           "black_memory_mb": {
             "type": "integer",
             "title": "Black Memory Mb"
+          },
+          "white_options": {
+            "items": {
+              "$ref": "#/components/schemas/UciOption"
+            },
+            "type": "array",
+            "title": "White Options"
+          },
+          "black_options": {
+            "items": {
+              "$ref": "#/components/schemas/UciOption"
+            },
+            "type": "array",
+            "title": "Black Options"
           },
           "creator_id": {
             "type": "string",
@@ -3275,6 +3428,8 @@
           "tc",
           "white_memory_mb",
           "black_memory_mb",
+          "white_options",
+          "black_options",
           "creator_id",
           "runner_id",
           "tournament_id",
@@ -3457,6 +3612,20 @@
             "type": "integer",
             "title": "Black Memory Mb"
           },
+          "white_options": {
+            "items": {
+              "$ref": "#/components/schemas/UciOption"
+            },
+            "type": "array",
+            "title": "White Options"
+          },
+          "black_options": {
+            "items": {
+              "$ref": "#/components/schemas/UciOption"
+            },
+            "type": "array",
+            "title": "Black Options"
+          },
           "creator_id": {
             "type": "string",
             "format": "uuid",
@@ -3602,6 +3771,8 @@
           "tc",
           "white_memory_mb",
           "black_memory_mb",
+          "white_options",
+          "black_options",
           "creator_id",
           "runner_id",
           "tournament_id",
@@ -5148,6 +5319,22 @@
             "minimum": 16.0,
             "title": "Black Memory Mb",
             "default": 256
+          },
+          "white_options": {
+            "items": {
+              "$ref": "#/components/schemas/UciOption"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "White Options"
+          },
+          "black_options": {
+            "items": {
+              "$ref": "#/components/schemas/UciOption"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Black Options"
           }
         },
         "type": "object",
@@ -5439,6 +5626,14 @@
             "minimum": 16.0,
             "title": "Memory Mb",
             "default": 256
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/UciOption"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Options"
           }
         },
         "type": "object",
@@ -5681,6 +5876,13 @@
           "memory_mb": {
             "type": "integer",
             "title": "Memory Mb"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/UciOption"
+            },
+            "type": "array",
+            "title": "Options"
           }
         },
         "type": "object",
@@ -5689,7 +5891,8 @@
           "engine_name",
           "version_id",
           "version_name",
-          "memory_mb"
+          "memory_mb",
+          "options"
         ],
         "title": "TournamentParticipantOut"
       },
@@ -5791,6 +5994,25 @@
           "lines"
         ],
         "title": "UciLogEvent"
+      },
+      "UciOption": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "value"
+        ],
+        "title": "UciOption",
+        "description": "Sent as `setoption name <name> value <value>` before the game."
       },
       "UserOut": {
         "properties": {

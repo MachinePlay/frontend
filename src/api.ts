@@ -23,6 +23,7 @@ import type {
   TournamentDetailOut,
   TournamentGamesOut,
   TournamentOut,
+  UciOption,
   UserOut,
   UserProfileOut,
 } from './api/generated'
@@ -191,6 +192,8 @@ export const startGame = async (req: {
   tc?: string
   whiteMemoryMb: number
   blackMemoryMb: number
+  whiteOptions: UciOption[]
+  blackOptions: UciOption[]
 }): Promise<string> => {
   const r = await request<StartGameResponse>(
     '/game',
@@ -203,6 +206,8 @@ export const startGame = async (req: {
       tc: req.tc,
       white_memory_mb: req.whiteMemoryMb,
       black_memory_mb: req.blackMemoryMb,
+      white_options: req.whiteOptions,
+      black_options: req.blackOptions,
     }),
   )
   return r.id

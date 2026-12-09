@@ -26,6 +26,7 @@ import { EngineSearch, EvalGraph } from '../GameLines'
 import { MoreFromTournament } from '../MoreFromTournament'
 import { panel } from '../styles'
 import { formatTc } from '../tc'
+import { formatOptions } from '../engineOptions'
 import { ConfirmButton, Tabs } from '../controls'
 import { LiveDot, LoadError, Page } from '../ui'
 import { useGame } from '../useGame'
@@ -258,6 +259,20 @@ function GameView({
             </span>
           </>
         )}
+        {detail &&
+          (['white', 'black'] as const).map((side) => {
+            const options = side === 'white' ? detail.white_options : detail.black_options
+            return (
+              options.length > 0 && (
+                <span key={side} className="contents">
+                  <Dot />
+                  <span title={`UCI options ${side} played with`}>
+                    {side} {formatOptions(options)}
+                  </span>
+                </span>
+              )
+            )
+          })}
         {runnerId && (
           <>
             <Dot />

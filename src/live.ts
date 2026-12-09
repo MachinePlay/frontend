@@ -29,6 +29,8 @@ function freshGame(id: string, partial: Partial<GameOut>): GameOut {
     tc: '',
     white_memory_mb: 0,
     black_memory_mb: 0,
+    white_options: [],
+    black_options: [],
     rating_category: 'bullet',
     creator_id: '',
     status: 'playing',
