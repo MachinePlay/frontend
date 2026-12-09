@@ -11,6 +11,7 @@ import {
   gameUrl,
   isNotFound,
   profileUrl,
+  transferEngine,
   updateEngine,
   updateEngineVersion,
   type EngineDetailOut,
@@ -34,7 +35,7 @@ import {
 import { leaderboard, outcomeFor } from '../games'
 import { FinishedMeta } from '../components'
 import { NewGameDialog } from '../NewGameDialog'
-import { button, deltaTone, link, row, tableHead } from '../styles'
+import { button, deltaTone, field, link, row, tableHead } from '../styles'
 import { ColorChip, RatingChips, ResultBadge } from '../chips'
 import { ConfirmButton, DangerZone, InlineEdit } from '../controls'
 import {
@@ -46,6 +47,8 @@ import {
   TagPills,
   TimeAgo,
 } from '../ui'
+import { ErrorText } from '../ui'
+import { useAction } from '../useAction'
 import NotFound from './NotFound'
 import type { Route } from './+types/EngineDetail'
 import { pageMeta, siteTitle } from '../meta'
@@ -310,6 +313,102 @@ function EngineGameRow({ game, engineId }: { game: GameOut; engineId: string }) 
   )
 }
 
+function TransferEngine({
+  engine,
+  onTransfer,
+}: {
+  engine: EngineDetailOut
+  onTransfer: (newOwner: string) => Promise<unknown>
+}) {
+  const [open, setOpen] = useState(false)
+  const [newOwner, setNewOwner] = useState('')
+  const { busy, error, setError, run } = useAction()
+  const target = newOwner.trim().toLowerCase()
+  const versionCount = engine.versions.length
+
+  const close = () => {
+    setOpen(false)
+    setNewOwner('')
+    setError(null)
+  }
+
+  return (
+    <div className="flex flex-col gap-4 rounded-lg border border-line px-5 py-4">
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-sm">Transfer engine</span>
+          <span className="text-xs text-faint">
+            Gives it to another account with its versions, ratings and games.
+          </span>
+        </div>
+        {!open && (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className={`${button.small} ml-auto`}
+          >
+            Transfer…
+          </button>
+        )}
+      </div>
+      {open && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void run(() => onTransfer(target))
+          }}
+          className="flex flex-col gap-3 border-t border-line pt-4"
+        >
+          <p className="text-sm">
+            Moves{' '}
+            <span className="font-mono">
+              {engine.owner_login}/{engine.name}
+            </span>{' '}
+            to{' '}
+            <span className="font-mono">
+              {target || 'new-owner'}/{engine.name}
+            </span>
+            , with its {versionCount} {plural(versionCount, 'version')}, their
+            images and ratings, and every game it played. From then on only the
+            new owner can edit it or upload versions, and links to the old
+            address stop working.
+          </p>
+          <p className="text-xs text-faint">
+            Refused while any of its games is pending or playing, or when the
+            new owner already has an engine of this name.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              autoFocus
+              value={newOwner}
+              onChange={(e) => setNewOwner(e.target.value)}
+              placeholder="new owner's handle"
+              aria-label="New owner's handle"
+              className={`${field} font-mono`}
+            />
+            <button
+              type="submit"
+              disabled={!target || target === engine.owner_login || busy}
+              className={button.small}
+            >
+              {busy ? 'Transferring…' : 'Transfer engine'}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={close}
+              className={button.small}
+            >
+              Cancel
+            </button>
+          </div>
+          {error && <ErrorText>{error}</ErrorText>}
+        </form>
+      )}
+    </div>
+  )
+}
+
 export async function loader({ params }: Route.LoaderArgs) {
   const [engine, engines] = await Promise.all([
     orNotFound(fetchEngineByName(params.login, params.engineName)),
@@ -389,6 +488,13 @@ export default function EngineDetail({ params, loaderData }: Route.ComponentProp
     await deleteEngine(login, engineName)
     await queryClient.invalidateQueries(queries.engines())
     await navigate(profileUrl(login))
+  }
+
+  const transfer = async (newOwner: string) => {
+    const moved = await transferEngine(login, engineName, { new_owner: newOwner })
+    queryClient.setQueryData(queries.engine(moved.owner_login, moved.name).queryKey, moved)
+    await queryClient.invalidateQueries(queries.engines())
+    await navigate(engineUrl(moved), { replace: true })
   }
 
   const removeVersion = async (versionId: string) => {
@@ -555,6 +661,10 @@ export default function EngineDetail({ params, loaderData }: Route.ComponentProp
           )}
         </section>
       </div>
+
+      {canEdit && (
+        <TransferEngine key={engine.owner_login} engine={engine} onTransfer={transfer} />
+      )}
 
       {canEdit && (
         <DangerZone

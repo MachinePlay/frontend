@@ -380,6 +380,16 @@ export type EngineRegisterResponse = {
 };
 
 /**
+ * EngineTransferRequest
+ */
+export type EngineTransferRequest = {
+    /**
+     * New Owner
+     */
+    new_owner: string;
+};
+
+/**
  * EngineUpdateRequest
  */
 export type EngineUpdateRequest = {
@@ -2075,7 +2085,7 @@ export type UserOut = {
     /**
      * Github Id
      */
-    github_id: number;
+    github_id: number | null;
     /**
      * Login
      */
@@ -3208,6 +3218,40 @@ export type UpdateEngineResponses = {
 };
 
 export type UpdateEngineResponse = UpdateEngineResponses[keyof UpdateEngineResponses];
+
+export type TransferEngineData = {
+    body: EngineTransferRequest;
+    path: {
+        /**
+         * Login
+         */
+        login: string;
+        /**
+         * Engine Name
+         */
+        engine_name: string;
+    };
+    query?: never;
+    url: '/user/{login}/{engine_name}/transfer';
+};
+
+export type TransferEngineErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type TransferEngineError = TransferEngineErrors[keyof TransferEngineErrors];
+
+export type TransferEngineResponses = {
+    /**
+     * Successful Response
+     */
+    200: EngineDetailOut;
+};
+
+export type TransferEngineResponse = TransferEngineResponses[keyof TransferEngineResponses];
 
 export type DeleteEngineVersionData = {
     body?: never;

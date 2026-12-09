@@ -688,6 +688,68 @@
         }
       }
     },
+    "/user/{login}/{engine_name}/transfer": {
+      "post": {
+        "tags": [
+          "Engines"
+        ],
+        "summary": "Transfer Engine",
+        "description": "Give an engine, with its versions, images, ratings and games, to another\naccount (owner or admin). Refused while it has games pending or playing.",
+        "operationId": "transfer_engine",
+        "parameters": [
+          {
+            "name": "login",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Login"
+            }
+          },
+          {
+            "name": "engine_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Engine Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EngineTransferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineDetailOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/user/{login}/{engine_name}/version/{version_id}": {
       "patch": {
         "tags": [
@@ -2595,6 +2657,19 @@
           "url"
         ],
         "title": "EngineRegisterResponse"
+      },
+      "EngineTransferRequest": {
+        "properties": {
+          "new_owner": {
+            "type": "string",
+            "title": "New Owner"
+          }
+        },
+        "type": "object",
+        "required": [
+          "new_owner"
+        ],
+        "title": "EngineTransferRequest"
       },
       "EngineUpdateRequest": {
         "properties": {
@@ -5653,7 +5728,14 @@
             "title": "Id"
           },
           "github_id": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Github Id"
           },
           "login": {

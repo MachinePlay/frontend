@@ -4,6 +4,7 @@ import type {
   BookOut,
   EngineDetailOut,
   EngineOut,
+  EngineTransferRequest,
   EngineUpdateRequest,
   EngineVersionUpdateRequest,
   GameDetailOut,
@@ -128,6 +129,16 @@ export const updateEngine = (
   patch: EngineUpdateRequest,
 ): Promise<EngineDetailOut> =>
   request(`/user/${encodeURIComponent(login)}/${encodeURIComponent(name)}`, json('PATCH', patch))
+
+export const transferEngine = (
+  login: string,
+  name: string,
+  body: EngineTransferRequest,
+): Promise<EngineDetailOut> =>
+  request(
+    `/user/${encodeURIComponent(login)}/${encodeURIComponent(name)}/transfer`,
+    json('POST', body),
+  )
 
 export const deleteEngine = (login: string, name: string): Promise<void> =>
   request(`/user/${encodeURIComponent(login)}/${encodeURIComponent(name)}`, DELETE)
