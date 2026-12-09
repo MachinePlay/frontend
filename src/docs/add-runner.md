@@ -66,9 +66,10 @@ tournament replays them later.
 ## What it runs on your machine
 
 A runner runs other people's code: every engine is a Docker image somebody uploaded. Each one runs
-in a container with no network, all capabilities dropped, 512 MB of memory, and one CPU. That is a
-reasonable sandbox, not a perfect one, so run a runner on a machine you are comfortable treating
-that way.
+in a container with no network, all capabilities dropped, one CPU, and the memory limit the game's
+creator chose for it. Together the engines never hold more than `ENGINE_MEMORY_MB`: a game that
+would take more waits for others to end. That is a reasonable sandbox, not a perfect one, so run a
+runner on a machine you are comfortable treating that way.
 
 Every command the runner executes is printed before it runs, so its log is a complete record of
 what it did to your machine.
@@ -114,7 +115,7 @@ Everything is set through environment variables.
 | `MP_TOKEN` | saved by `login` | API token, overrides the saved one; handy on a server |
 | `RUNNER_ID` | saved on first start | pin the runner's identity explicitly |
 | `MAX_GAMES` | CPU count | games played at the same time, one core each |
-| `ENGINE_MEMORY` | `512m` | memory limit per engine container |
+| `ENGINE_MEMORY_MB` | RAM − 1 GiB | MiB all engine containers may hold at once |
 | `ENGINE_CPUS` | `1` | CPU limit per engine container |
 | `FASTCHESS_PATH` | `fastchess` | the fastchess binary |
 | `PULL_TIMEOUT` | `600` | seconds before a stuck `docker pull` gives up |

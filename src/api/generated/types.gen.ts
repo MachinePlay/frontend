@@ -610,6 +610,14 @@ export type GameDetailOut = {
      */
     tc: string;
     /**
+     * White Memory Mb
+     */
+    white_memory_mb: number;
+    /**
+     * Black Memory Mb
+     */
+    black_memory_mb: number;
+    /**
      * Creator Id
      */
     creator_id: string;
@@ -777,6 +785,14 @@ export type GameOut = {
      * Tc
      */
     tc: string;
+    /**
+     * White Memory Mb
+     */
+    white_memory_mb: number;
+    /**
+     * Black Memory Mb
+     */
+    black_memory_mb: number;
     /**
      * Creator Id
      */
@@ -1310,6 +1326,10 @@ export type RunnerDetailOut = {
      */
     max_games: number;
     /**
+     * Engine Memory Mb
+     */
+    engine_memory_mb: number | null;
+    /**
      * Active Games
      */
     active_games: number;
@@ -1399,6 +1419,10 @@ export type RunnerOut = {
      * Max Games
      */
     max_games: number;
+    /**
+     * Engine Memory Mb
+     */
+    engine_memory_mb: number | null;
     /**
      * Active Games
      */
@@ -1693,6 +1717,14 @@ export type StartGameRequest = {
      * Book
      */
     book?: string;
+    /**
+     * White Memory Mb
+     */
+    white_memory_mb?: number;
+    /**
+     * Black Memory Mb
+     */
+    black_memory_mb?: number;
 };
 
 /**
@@ -1848,6 +1880,10 @@ export type TournamentEntry = {
      * Version Id
      */
     version_id?: string | null;
+    /**
+     * Memory Mb
+     */
+    memory_mb?: number;
 };
 
 /**
@@ -2000,6 +2036,10 @@ export type TournamentParticipantOut = {
      * Version Name
      */
     version_name: string;
+    /**
+     * Memory Mb
+     */
+    memory_mb: number;
 };
 
 /**
@@ -2352,6 +2392,14 @@ export type GameDetailOutWritable = {
      */
     tc: string;
     /**
+     * White Memory Mb
+     */
+    white_memory_mb: number;
+    /**
+     * Black Memory Mb
+     */
+    black_memory_mb: number;
+    /**
      * Creator Id
      */
     creator_id: string;
@@ -2496,6 +2544,14 @@ export type GameOutWritable = {
      */
     tc: string;
     /**
+     * White Memory Mb
+     */
+    white_memory_mb: number;
+    /**
+     * Black Memory Mb
+     */
+    black_memory_mb: number;
+    /**
      * Creator Id
      */
     creator_id: string;
@@ -2572,6 +2628,10 @@ export type RunnerDetailOutWritable = {
      * Max Games
      */
     max_games: number;
+    /**
+     * Engine Memory Mb
+     */
+    engine_memory_mb: number | null;
     /**
      * Active Games
      */

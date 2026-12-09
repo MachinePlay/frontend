@@ -73,6 +73,10 @@ export function relativeTime(iso: string): string {
   return `${d}d ago`
 }
 
+/** An engine memory limit, in MiB: "256 MB", "2 GB". */
+export const formatMemory = (mb: number): string =>
+  mb >= 1024 && mb % 1024 === 0 ? `${mb / 1024} GB` : `${mb} MB`
+
 export function formatBytes(n: number): string {
   const TB = 1024 ** 4
   const GB = 1024 ** 3

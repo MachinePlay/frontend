@@ -38,6 +38,8 @@ export const game = (id: string, fields: Partial<GameOut> = {}): GameOut => ({
   white_clock: 30,
   black_clock: 30,
   tc: '30+0.3',
+  white_memory_mb: 256,
+  black_memory_mb: 256,
   rating_category: 'bullet',
   creator_id: 'creator',
   runner_id: null,

@@ -3,13 +3,15 @@ import { useNavigate } from 'react-router'
 import { useAction } from './useAction'
 import {
   gameUrl,
+  defaultMemory,
+  memoryShortfall,
   startGame,
   takesGames,
   type EngineOut,
   type EngineVersionOut,
 } from './api'
 import { button } from './styles'
-import { RunnerSelect, TcSelect } from './GameSetup'
+import { MemorySelect, RunnerSelect, TcSelect } from './GameSetup'
 import { usePlayableEngines, useRunnerPick } from './useGameSetup'
 import { DEFAULT_TC } from './tc'
 import { Select } from './controls'
@@ -24,6 +26,8 @@ function SideRow({
   versions,
   versionId,
   onVersion,
+  memoryMb,
+  onMemory,
 }: {
   label: string
   engines: EngineOut[]
@@ -32,9 +36,11 @@ function SideRow({
   versions: EngineVersionOut[]
   versionId: string
   onVersion: (id: string) => void
+  memoryMb: number
+  onMemory: (mb: number) => void
 }) {
   return (
-    <div className="grid grid-cols-[64px_minmax(0,1fr)_112px] items-center gap-2">
+    <div className="grid grid-cols-[64px_minmax(0,1fr)_112px_88px] items-center gap-2">
       <span className="text-sm text-muted">{label}</span>
       <Select
         aria-label={`${label} engine`}
@@ -63,6 +69,7 @@ function SideRow({
           ))
         )}
       </Select>
+      <MemorySelect label={`${label} memory`} value={memoryMb} onChange={onMemory} />
     </div>
   )
 }
@@ -77,6 +84,9 @@ function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
   const [whiteVerSel, setWhiteVerSel] = useState('')
   const [blackVerSel, setBlackVerSel] = useState('')
   const [tc, setTc] = useState(DEFAULT_TC)
+  // null means "what fits the runner".
+  const [whiteMemSel, setWhiteMemory] = useState<number | null>(null)
+  const [blackMemSel, setBlackMemory] = useState<number | null>(null)
   const { busy: starting, error, run } = useAction()
 
   const whiteId = whiteSel || engines[0]?.id || ''
@@ -87,9 +97,12 @@ function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
   const blackVersions = useEngineVersions(engines.find((e) => e.id === blackId))
   const whiteVersionId = whiteVerSel || whiteVersions[0]?.id || ''
   const blackVersionId = blackVerSel || blackVersions[0]?.id || ''
+  const whiteMemory = whiteMemSel ?? defaultMemory(runner)
+  const blackMemory = blackMemSel ?? defaultMemory(runner)
+  const shortfall = memoryShortfall(runner, whiteMemory + blackMemory)
 
   const start = async () => {
-    if (!whiteId || !blackId || !runner || !takesGames(runner)) return
+    if (!whiteId || !blackId || !runner || !takesGames(runner) || shortfall) return
     await run(async () => {
       const id = await startGame({
         whiteEngineId: whiteId,
@@ -98,6 +111,8 @@ function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
         whiteVersionId: whiteVersionId || undefined,
         blackVersionId: blackVersionId || undefined,
         tc,
+        whiteMemoryMb: whiteMemory,
+        blackMemoryMb: blackMemory,
       })
       await navigate(gameUrl(id))
     })
@@ -126,6 +141,8 @@ function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
         versions={whiteVersions}
         versionId={whiteVersionId}
         onVersion={setWhiteVerSel}
+        memoryMb={whiteMemory}
+        onMemory={setWhiteMemory}
       />
       <SideRow
         label="Black"
@@ -138,8 +155,10 @@ function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
         versions={blackVersions}
         versionId={blackVersionId}
         onVersion={setBlackVerSel}
+        memoryMb={blackMemory}
+        onMemory={setBlackMemory}
       />
-      <div className="grid grid-cols-[64px_minmax(0,1fr)_112px] items-center gap-2">
+      <div className="grid grid-cols-[64px_minmax(0,1fr)_208px] items-center gap-2">
         <span className="text-sm text-muted">Runner</span>
         <RunnerSelect runners={runners} runner={runner} onChange={pick} />
         <TcSelect value={tc} onChange={setTc} />
@@ -149,11 +168,12 @@ function NewGameForm({ whiteEngineId }: { whiteEngineId?: string }) {
           Runner {runner.name} is {runner.online ? 'shutting down' : 'offline'}
         </ErrorText>
       )}
+      {shortfall && <ErrorText>{shortfall}</ErrorText>}
       {error && <ErrorText>{error}</ErrorText>}
       <div className="mt-2 flex items-center gap-3">
         <button
           type="submit"
-          disabled={starting || !runner || !takesGames(runner)}
+          disabled={starting || !runner || !takesGames(runner) || shortfall !== null}
           className={button.primary}
         >
           {starting ? 'Starting…' : 'Start game'}

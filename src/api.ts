@@ -26,7 +26,8 @@ import type {
   UserOut,
   UserProfileOut,
 } from './api/generated'
-import { DELETED_LOGIN } from './mirrors'
+import { DEFAULT_ENGINE_MEMORY_MB, DELETED_LOGIN } from './mirrors'
+import { formatMemory, plural } from './format'
 
 // Server renders reach the backend directly, not through the public hostname.
 export const API_URL = import.meta.env.SSR
@@ -188,6 +189,8 @@ export const startGame = async (req: {
   whiteVersionId?: string
   blackVersionId?: string
   tc?: string
+  whiteMemoryMb: number
+  blackMemoryMb: number
 }): Promise<string> => {
   const r = await request<StartGameResponse>(
     '/game',
@@ -198,6 +201,8 @@ export const startGame = async (req: {
       white_version_id: req.whiteVersionId ?? null,
       black_version_id: req.blackVersionId ?? null,
       tc: req.tc,
+      white_memory_mb: req.whiteMemoryMb,
+      black_memory_mb: req.blackMemoryMb,
     }),
   )
   return r.id
@@ -309,7 +314,28 @@ export const runnerOptionLabel = (r: RunnerOut): string =>
   (r.draining
     ? ' (shutting down)'
     : r.online
-      ? ` · ${r.max_games} slots`
+      ? ` · ${r.max_games} ${plural(r.max_games, 'slot')}` +
+        (r.engine_memory_mb !== null ? ` · ${formatMemory(r.engine_memory_mb)}` : '')
       : ' (offline)')
+
+export const MEMORY_PRESETS_MB = [64, 128, 256, 512, 1024, 2048, 4096]
+
+/** Each engine's limit until the user picks one: the default, or less where
+ * two of those wouldn't fit the runner. */
+export function defaultMemory(runner: RunnerOut | undefined): number {
+  const budget = runner?.engine_memory_mb
+  if (budget == null) return DEFAULT_ENGINE_MEMORY_MB
+  const fitting = MEMORY_PRESETS_MB.filter(
+    (mb) => mb <= DEFAULT_ENGINE_MEMORY_MB && 2 * mb <= budget,
+  )
+  return fitting.at(-1) ?? 64
+}
+
+/** Why `r` can't take a game whose engines need `mb` together, if it can't. */
+export const memoryShortfall = (r: RunnerOut | undefined, mb: number): string | null =>
+  r?.engine_memory_mb != null && mb > r.engine_memory_mb
+    ? `A game's engines need ${formatMemory(mb)} together; runner ${r.name} lets its ` +
+      `engines hold ${formatMemory(r.engine_memory_mb)}`
+    : null
 
 export type * from './api/generated'

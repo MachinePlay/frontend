@@ -11,7 +11,7 @@ import {
 import { GameList, GameRow } from '../components'
 import { useAuth } from '../auth-context'
 import { useRunnerStream } from '../useRunnerStream'
-import { formatBytes, formatCount, plural } from '../format'
+import { formatBytes, formatCount, formatMemory, plural } from '../format'
 import { moveNumber } from '../games'
 import { button, panel } from '../styles'
 import { InlineEdit } from '../controls'
@@ -270,6 +270,12 @@ export default function RunnerDetail({ params, loaderData }: Route.ComponentProp
                 ['CPU', hw.cpu_model],
                 ['Cores', `${hw.cpu_physical_cores} physical / ${hw.cpu_logical_cores} logical`],
                 ['Memory', formatBytes(hw.ram_total_bytes)],
+                [
+                  'For engines',
+                  runner.engine_memory_mb !== null
+                    ? formatMemory(runner.engine_memory_mb)
+                    : 'not reported',
+                ],
               ]}
             />
           ) : (

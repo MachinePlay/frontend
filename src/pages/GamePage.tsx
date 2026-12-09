@@ -19,7 +19,7 @@ import {
 import { useAuth } from '../auth-context'
 import { EvalBar } from '../EvalBar'
 import { evalsAt, formatEval, toWhite } from '../eval'
-import { capitalize, formatResult, utcDate } from '../format'
+import { capitalize, formatMemory, formatResult, utcDate } from '../format'
 import { moveNumber } from '../games'
 import { GameDebug } from '../GameDebug'
 import { EngineSearch, EvalGraph } from '../GameLines'
@@ -245,6 +245,17 @@ function GameView({
             <span>{detail?.rated ? `rated ${detail.rating_category}` : 'unrated'}</span>
             <Dot />
             <span className="num">{formatTc(tc)}</span>
+          </>
+        )}
+        {detail && (
+          <>
+            <Dot />
+            <span className="num" title="Memory limit of each engine's container (white / black)">
+              memory{' '}
+              {detail.white_memory_mb === detail.black_memory_mb
+                ? `${formatMemory(detail.white_memory_mb)} each`
+                : `${formatMemory(detail.white_memory_mb)} / ${formatMemory(detail.black_memory_mb)}`}
+            </span>
           </>
         )}
         {runnerId && (

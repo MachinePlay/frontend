@@ -4,10 +4,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAction } from '../useAction'
 import { queries } from '../queries'
 import { useAuth } from '../auth-context'
-import { RunnerSelect, TcSelect } from '../GameSetup'
+import { MemorySelect, RunnerSelect, TcSelect } from '../GameSetup'
 import { usePlayableEngines, useRunnerPick } from '../useGameSetup'
 import {
   createTournament,
+  defaultMemory,
+  memoryShortfall,
   takesGames,
   tournamentUrl,
   type EngineOut,
@@ -28,14 +30,29 @@ import { pageMeta, siteTitle } from '../meta'
 import { MAX_GAMES_PER_TOURNAMENT, NO_BOOK } from '../mirrors'
 
 // `key` keeps a row's identity (and the gauntlet head) across removals;
-// `versionId` '' means latest.
-type Entry = { key: string; engineId: string; versionId: string }
+// `versionId` '' means latest; `memoryMb` null, what fits the runner.
+type Entry = { key: string; engineId: string; versionId: string; memoryMb: number | null }
 
 const mkEntry = (engineId: string): Entry => ({
   key: crypto.randomUUID(),
   engineId,
   versionId: '',
+  memoryMb: null,
 })
+
+/** The most engine memory any one game of the tournament needs. */
+function largestPairingMemory(
+  entries: Entry[],
+  headKey: string | null,
+  fallback: number,
+): number {
+  const memory = (e: Entry) => e.memoryMb ?? fallback
+  const head = entries.find((e) => e.key === headKey)
+  const rest = entries.filter((e) => e !== head).map(memory)
+  if (head) return rest.length > 0 ? memory(head) + Math.max(...rest) : 0
+  const [a = 0, b = 0] = rest.sort((x, y) => y - x)
+  return a + b
+}
 
 function pairingCount(format: TournamentFormat, n: number): number {
   if (n < 2) return 0
@@ -50,15 +67,19 @@ function EntryRow({
   isHead,
   onEngine,
   onVersion,
+  memoryMb,
+  onMemory,
   onMakeHead,
   onRemove,
 }: {
   entry: Entry
+  memoryMb: number
   engines: EngineOut[]
   gauntlet: boolean
   isHead: boolean
   onEngine: (engineId: string) => void
   onVersion: (versionId: string) => void
+  onMemory: (mb: number) => void
   onMakeHead: () => void
   onRemove: () => void
 }) {
@@ -92,6 +113,12 @@ function EntryRow({
           </option>
         ))}
       </Select>
+      <MemorySelect
+        label="Memory"
+        className="w-[88px] shrink-0"
+        value={memoryMb}
+        onChange={onMemory}
+      />
       {gauntlet &&
         (isHead ? (
           <span className="w-20 shrink-0 text-center text-xs text-fg">Head</span>
@@ -183,6 +210,18 @@ export default function TournamentNew() {
     new Set(entries.map((e) => `${e.engineId}|${e.versionId}`)).size !==
     entries.length
 
+  const shortfall =
+    entries.length >= 2
+      ? memoryShortfall(
+          selectedRunner,
+          largestPairingMemory(
+            entries,
+            format === 'gauntlet' ? effectiveHeadKey : null,
+            defaultMemory(selectedRunner),
+          ),
+        )
+      : null
+
   const pairings = pairingCount(format, entries.length)
   const games = pairings * gamesPerPairing
   const maxPerPairing = pairings > 0 ? Math.floor(MAX_GAMES_PER_TOURNAMENT / pairings) : MAX_GAMES_PER_TOURNAMENT
@@ -204,6 +243,7 @@ export default function TournamentNew() {
     !dup &&
     gamesPerPairing >= 1 &&
     !tooManyGames &&
+    shortfall === null &&
     selectedRunner !== undefined &&
     takesGames(selectedRunner) &&
     (format !== 'gauntlet' || effectiveHeadKey !== '')
@@ -217,6 +257,7 @@ export default function TournamentNew() {
         entries: entries.map((e) => ({
           engine_id: e.engineId,
           version_id: e.versionId || null,
+          memory_mb: e.memoryMb ?? defaultMemory(selectedRunner),
         })),
         gauntlet_head_index:
           format === 'gauntlet'
@@ -345,6 +386,8 @@ export default function TournamentNew() {
                     updateEntry(entry.key, { engineId, versionId: '' })
                   }
                   onVersion={(versionId) => updateEntry(entry.key, { versionId })}
+                  memoryMb={entry.memoryMb ?? defaultMemory(selectedRunner)}
+                  onMemory={(memoryMb) => updateEntry(entry.key, { memoryMb })}
                   onMakeHead={() => setHeadKey(entry.key)}
                   onRemove={() =>
                     setEntries((prev) => prev.filter((e) => e.key !== entry.key))
@@ -362,6 +405,7 @@ export default function TournamentNew() {
             {dup && (
               <ErrorText>The same engine and version is entered more than once</ErrorText>
             )}
+            {shortfall && <ErrorText>{shortfall}</ErrorText>}
           </>
         )}
       </div>

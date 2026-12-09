@@ -10,3 +10,4 @@ export const BLITZ_UNDER_SECONDS = 480
 export const RAPID_UNDER_SECONDS = 1500
 export const ETA_MOVES_PER_SIDE = 40
 export const ETA_STARTUP_SECONDS = 10
+export const DEFAULT_ENGINE_MEMORY_MB = 256

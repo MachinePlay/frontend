@@ -287,7 +287,7 @@ export function Modal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-[560px] rounded-lg border border-line bg-bg p-0 text-fg backdrop:bg-black/60"
+      className="m-auto w-[calc(100%-2rem)] max-w-[640px] rounded-lg border border-line bg-bg p-0 text-fg backdrop:bg-black/60"
     >
       {open && (
         <div className="flex flex-col gap-5 p-6">
