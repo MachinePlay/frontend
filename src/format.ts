@@ -1,6 +1,12 @@
 import type { Rating, RatingCategory, TournamentFormat } from './api'
 
-export const RATING_CATEGORIES: RatingCategory[] = ['bullet', 'blitz', 'rapid']
+export const RATING_CATEGORIES: RatingCategory[] = [
+  'ultrabullet',
+  'bullet',
+  'blitz',
+  'rapid',
+  'classical',
+]
 
 export const formatLabel = (f: TournamentFormat): string =>
   f === 'round_robin' ? 'Round robin' : 'Gauntlet'

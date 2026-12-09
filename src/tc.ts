@@ -5,6 +5,8 @@ import {
   CATEGORY_MOVES,
   ETA_MOVES_PER_SIDE,
   ETA_STARTUP_SECONDS,
+  RAPID_UNDER_SECONDS,
+  ULTRABULLET_UNDER_SECONDS,
 } from './mirrors'
 
 // "base+inc" in seconds, shared by the new-game and new-tournament forms.
@@ -14,6 +16,8 @@ export const TC_PRESETS = [
   { value: '60+1', label: '1m + 1' },
   { value: '180+2', label: '3m + 2' },
   { value: '300+3', label: '5m + 3' },
+  { value: '600+5', label: '10m + 5' },
+  { value: '1800+20', label: '30m + 20' },
 ]
 
 export const DEFAULT_TC = '30+0.3'
@@ -30,9 +34,11 @@ export function formatTc(tc: string): string {
 export function ratingCategory(tc: string): RatingCategory {
   const [base, inc] = tc.split('+')
   const estimate = Number(base) + CATEGORY_MOVES * Number(inc ?? 0)
+  if (estimate < ULTRABULLET_UNDER_SECONDS) return 'ultrabullet'
   if (estimate < BULLET_UNDER_SECONDS) return 'bullet'
   if (estimate < BLITZ_UNDER_SECONDS) return 'blitz'
-  return 'rapid'
+  if (estimate < RAPID_UNDER_SECONDS) return 'rapid'
+  return 'classical'
 }
 
 // The backend's `estimate_game_seconds` (app/tournaments/standings.py).

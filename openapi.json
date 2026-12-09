@@ -4178,9 +4178,11 @@
       "RatingCategory": {
         "type": "string",
         "enum": [
+          "ultrabullet",
           "bullet",
           "blitz",
-          "rapid"
+          "rapid",
+          "classical"
         ],
         "title": "RatingCategory"
       },

@@ -1,5 +1,6 @@
 import { runnerOptionLabel, takesGames, type RunnerOut } from './api'
-import { TC_PRESETS } from './tc'
+import { capitalize, RATING_CATEGORIES } from './format'
+import { ratingCategory, TC_PRESETS } from './tc'
 import { Select } from './controls'
 import { StatusDot } from './ui'
 
@@ -53,10 +54,14 @@ export function TcSelect({
       value={value}
       onChange={(e) => onChange(e.target.value)}
     >
-      {TC_PRESETS.map((p) => (
-        <option key={p.value} value={p.value}>
-          {p.label}
-        </option>
+      {RATING_CATEGORIES.map((c) => (
+        <optgroup key={c} label={capitalize(c)}>
+          {TC_PRESETS.filter((p) => ratingCategory(p.value) === c).map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </optgroup>
       ))}
     </Select>
   )

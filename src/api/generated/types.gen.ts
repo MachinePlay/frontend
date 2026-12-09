@@ -1180,7 +1180,7 @@ export type Rating = {
 /**
  * RatingCategory
  */
-export type RatingCategory = 'bullet' | 'blitz' | 'rapid';
+export type RatingCategory = 'ultrabullet' | 'bullet' | 'blitz' | 'rapid' | 'classical';
 
 /**
  * RatingChange

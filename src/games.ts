@@ -1,5 +1,6 @@
 import type { EngineOut, GameOut, Rating, RatingCategory } from './api'
 import { RATING_CATEGORIES, formatResult } from './format'
+import { DEFAULT_TC, ratingCategory } from './tc'
 
 export type Outcome = 'W' | 'D' | 'L' | 'live'
 
@@ -50,8 +51,11 @@ export function leaderboard(
     .sort((a, b) => b.rating.mu - a.rating.mu)
 }
 
-/** The category most engines are rated in. */
+/** The category most engines are rated in, or else the default time control's. */
 export function busiestCategory(engines: EngineOut[]): RatingCategory {
   const rated = (c: RatingCategory) => engines.filter((e) => e.ratings[c]).length
-  return RATING_CATEGORIES.reduce((best, c) => (rated(c) > rated(best) ? c : best))
+  return RATING_CATEGORIES.reduce(
+    (best, c) => (rated(c) > rated(best) ? c : best),
+    ratingCategory(DEFAULT_TC),
+  )
 }

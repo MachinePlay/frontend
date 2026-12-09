@@ -225,21 +225,20 @@ function StatsStrip({
   ranks: { [key in RatingCategory]?: { rank: number; of: number } }
 }) {
   const { ratings, games_played: played, wins, draws, losses } = engine
-  const categories = [...RATING_CATEGORIES].sort(
-    (a, b) => (ratings[b]?.games ?? -1) - (ratings[a]?.games ?? -1),
-  )
+  const rated = RATING_CATEGORIES.flatMap((c) => {
+    const r = ratings[c]
+    return r ? [{ c, r }] : []
+  }).sort((a, b) => b.r.games - a.r.games)
   const cells = [
-    ...categories.map((c) => {
-      const r = ratings[c]
+    ...rated.map(({ c, r }) => {
       const rank = ranks[c]
       return {
         label: capitalize(c),
-        value: r ? formatRating(r) : '—',
-        sub: r
-          ? `±${Math.round(r.phi)}${rank ? ` · #${rank.rank} of ${rank.of}` : ''}`
-          : 'Unrated',
+        value: formatRating(r),
+        sub: `±${Math.round(r.phi)}${rank ? ` · #${rank.rank} of ${rank.of}` : ''}`,
       }
     }),
+    ...(rated.length ? [] : [{ label: 'Rating', value: '—', sub: 'Unrated' }]),
     {
       label: 'Games',
       value: String(played),
@@ -258,7 +257,7 @@ function StatsStrip({
     },
   ]
   return (
-    <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-line sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-line sm:grid-cols-3 lg:grid-flow-col lg:grid-cols-none lg:auto-cols-fr">
       {cells.map((c) => (
         <div
           key={c.label}

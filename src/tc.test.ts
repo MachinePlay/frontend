@@ -12,9 +12,11 @@ describe('formatTc', () => {
 
 describe('ratingCategory', () => {
   it("matches the backend's cut-offs", () => {
-    expect(ratingCategory('30+0.3')).toBe('bullet')
-    expect(ratingCategory('60+1')).toBe('blitz')
-    expect(ratingCategory('300+3')).toBe('rapid')
+    expect(ratingCategory('10+0.1')).toBe('ultrabullet')
+    expect(ratingCategory('60+1')).toBe('bullet')
+    expect(ratingCategory('300+3')).toBe('blitz')
+    expect(ratingCategory('600+5')).toBe('rapid')
+    expect(ratingCategory('1800+20')).toBe('classical')
   })
 })
 
