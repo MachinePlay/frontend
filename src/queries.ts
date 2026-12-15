@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import {
   checkHandle,
+  fetchAdminUsers,
   fetchBooks,
   fetchEngineByName,
   fetchEngines,
@@ -55,6 +56,8 @@ export const queries = {
       queryFn: fetchResources,
       refetchInterval: (q) => (q.state.data?.disk_usage.measuring ? 3_000 : 60_000),
     }),
+
+  adminUsers: () => queryOptions({ queryKey: ['admin-users'], queryFn: fetchAdminUsers }),
 
   // Static for the life of a deploy.
   books: () => queryOptions({ queryKey: ['books'], queryFn: fetchBooks, staleTime: Infinity }),

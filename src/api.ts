@@ -1,4 +1,5 @@
 import type {
+  AdminUserOut,
   ApiTokenOut,
   DiskUsageOut,
   BookOut,
@@ -282,6 +283,8 @@ export const fetchResources = (): Promise<ResourcesOut> => request('/admin/resou
 
 export const measureDisk = (): Promise<DiskUsageOut> =>
   request('/admin/resources/disk', post())
+
+export const fetchAdminUsers = (): Promise<AdminUserOut[]> => request('/admin/users')
 
 export const fetchTokens = (): Promise<ApiTokenOut[]> =>
   request('/me/tokens')

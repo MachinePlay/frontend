@@ -5,6 +5,36 @@ export type ClientOptions = {
 };
 
 /**
+ * AdminUserOut
+ */
+export type AdminUserOut = {
+    /**
+     * Login
+     */
+    login: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Avatar Url
+     */
+    avatar_url: string;
+    /**
+     * Github Login
+     */
+    github_login: string | null;
+    /**
+     * Is Admin
+     */
+    is_admin: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
  * ApiTokenOut
  */
 export type ApiTokenOut = {
@@ -4015,6 +4045,33 @@ export type MeasureDiskResponses = {
 };
 
 export type MeasureDiskResponse = MeasureDiskResponses[keyof MeasureDiskResponses];
+
+export type UsersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/users';
+};
+
+export type UsersErrors = {
+    /**
+     * Error
+     */
+    default: ErrorOut;
+};
+
+export type UsersError = UsersErrors[keyof UsersErrors];
+
+export type UsersResponses = {
+    /**
+     * Response Users
+     *
+     * Successful Response
+     */
+    200: Array<AdminUserOut>;
+};
+
+export type UsersResponse = UsersResponses[keyof UsersResponses];
 
 export type GetHumanGameData = {
     body?: never;

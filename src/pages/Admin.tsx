@@ -1,4 +1,3 @@
-import { type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import {
@@ -10,14 +9,13 @@ import {
   type HostOut,
   type ResourcesOut,
 } from '../api'
-import { useAuth } from '../auth-context'
+import { AdminNav, Section, Table, Td } from '../admin'
 import { formatBytes, formatCount, formatDuration } from '../format'
 import { pageMeta, siteTitle } from '../meta'
 import { queries } from '../queries'
 import { button, panel } from '../styles'
 import { ErrorText, Hint, Loading, LoadError, Meter, Page, PageHeader, SectionHeader, TimeAgo } from '../ui'
 import { useAction } from '../useAction'
-import NotFound from './NotFound'
 import type { Route } from './+types/Admin'
 
 export const meta: Route.MetaFunction = () =>
@@ -27,22 +25,6 @@ export const meta: Route.MetaFunction = () =>
 const LOW_DISK_BYTES = 2 * 1024 ** 3
 
 export default function Admin() {
-  const { user, loading, login } = useAuth()
-  if (loading) return <Loading />
-  if (!user) {
-    return (
-      <Page className="items-center sm:!pt-36">
-        <button type="button" onClick={login} className={`${button.primary} h-[34px] px-4`}>
-          Sign in with GitHub
-        </button>
-      </Page>
-    )
-  }
-  if (!user.is_admin) return <NotFound />
-  return <Dashboard />
-}
-
-function Dashboard() {
   const { data, error, refetch, dataUpdatedAt } = useQuery(queries.resources())
   if (error) return <LoadError what="resources" error={error} onRetry={() => void refetch()} />
   if (!data) return <Loading />
@@ -50,7 +32,7 @@ function Dashboard() {
   return (
     <Page>
       <PageHeader
-        title="Resources"
+        title={<AdminNav />}
         subtitle={
           <span className="num">
             {host.hostname} · {host.cpus} {host.cpus === 1 ? 'core' : 'cores'} · up{' '}
@@ -70,10 +52,6 @@ function Dashboard() {
       <Database mongo={data.mongo} />
     </Page>
   )
-}
-
-function Section({ children }: { children: ReactNode }) {
-  return <section className="flex flex-col gap-4">{children}</section>
 }
 
 function Bar({ value, max }: { value: number; max: number }) {
@@ -130,7 +108,7 @@ function DiskBreakdown({ data }: { data: ResourcesOut }) {
     .map((p) => ({ label: p.path, bytes: p.bytes }))
   if (usage.measured_at && used > known) rows.push({ label: 'Everything else', bytes: used - known })
 
-  const remeasure = () =>
+  const measure = () =>
     run(async () => {
       await measureDisk()
       await queryClient.invalidateQueries({ queryKey: queries.resources().queryKey })
@@ -146,15 +124,17 @@ function DiskBreakdown({ data }: { data: ResourcesOut }) {
             <>
               Measured <TimeAgo iso={usage.measured_at} />
             </>
-          ) : null}
+          ) : (
+            'Not measured since the backend started'
+          )}
         </span>
         <button
           type="button"
           className={button.small}
           disabled={busy || usage.measuring}
-          onClick={() => void remeasure()}
+          onClick={() => void measure()}
         >
-          Measure again
+          {usage.measured_at ? 'Measure again' : 'Measure'}
         </button>
       </SectionHeader>
       {error && <ErrorText>{error}</ErrorText>}
@@ -347,62 +327,5 @@ function Database({ mongo }: { mongo: ResourcesOut['mongo'] }) {
         ))}
       </Table>
     </Section>
-  )
-}
-
-function Table({
-  head,
-  align,
-  widths = 'w-full min-w-[560px]',
-  children,
-}: {
-  head: string[]
-  align: ('left' | 'right')[]
-  widths?: string
-  children: ReactNode
-}) {
-  return (
-    <div className="overflow-x-auto">
-      <table className={`${widths} border-collapse text-sm`}>
-        <thead>
-          <tr className="border-b border-line">
-            {head.map((h, i) => (
-              <th
-                key={i}
-                className={`whitespace-nowrap pb-2 pr-4 text-xs font-normal text-faint last:pr-0 ${align[i] === 'right' ? 'text-right' : 'text-left'}`}
-              >
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
-    </div>
-  )
-}
-
-function Td({
-  children,
-  right = false,
-  num = false,
-  muted = false,
-  className = '',
-  title,
-}: {
-  children?: ReactNode
-  right?: boolean
-  num?: boolean
-  muted?: boolean
-  className?: string
-  title?: string
-}) {
-  return (
-    <td
-      title={title}
-      className={`whitespace-nowrap py-2.5 pr-4 align-middle last:pr-0 ${right ? 'text-right' : ''} ${num ? 'num' : ''} ${muted ? 'text-muted' : ''} ${className}`}
-    >
-      {children}
-    </td>
   )
 }
